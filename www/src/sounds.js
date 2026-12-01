@@ -9,3 +9,6 @@ window.SOUND_BAGS = [
   { key: 'step', keys: ['sfx_step1', 'sfx_step2', 'sfx_step3'] },
   { key: 'heart', keys: ['sfx_heart', 'sfx_heart2'] }
 ];
+
+// Popeye'nin sonradan eklenen poz kareleri (ayakta duruş ölçeğinde kesildi; player.setFacing bunları sabit oranla basar)
+window.POPEYE_POSES = ['popeye_jump_0', 'popeye_jump_1', 'popeye_drop_0', 'popeye_land_0', 'popeye_hurt_0', 'popeye_dizzy_0', 'popeye_victory_0', 'popeye_power_0'];

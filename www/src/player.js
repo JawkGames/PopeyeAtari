@@ -33,7 +33,8 @@ window.PopeyePlayer = class PopeyePlayer {
     if (key.startsWith('popeye_ladder_')) th = 67;
     else if (key === 'popeye_climb_0') th = 72;
     else if (key === 'popeye_climb_01') th = 75;
-    const s = th / (this.sprite.height || 178);
+    // Yeni poz kareleri (v0.017) ayakta duruş ölçeğiyle kesildi: hepsi aynı oranla basılır (çömelme kısa görünür)
+    const s = window.POPEYE_POSES.includes(key) ? this.targetHeight / 178 : th / (this.sprite.height || 178);
     this.sprite.setScale(this.facing * s, s);
   }
 
@@ -46,7 +47,8 @@ window.PopeyePlayer = class PopeyePlayer {
   triggerPunch() {
     if (this.state === 'dead' || this.state === 'win' || this.punchTimer > 0) return false;
     this.punchTimer = 0.30;
-    this.sprite.play('popeye_punch', true);
+    this.sprite.play(this.hasSpinach ? 'popeye_power' : 'popeye_punch', true);
+    this.setFacing(this.facing);
     return true;
   }
 
@@ -55,7 +57,8 @@ window.PopeyePlayer = class PopeyePlayer {
     this.state = 'launch';
     this.launchTargetY = targetY;
     this.vy = -560;
-    this.sprite.play('popeye_flex', true);
+    this.sprite.play('popeye_jump', true);
+    this.setFacing(this.facing);
     window.AudioManager.play(this.scene, 'sfx_seesaw');
   }
 
@@ -75,7 +78,9 @@ window.PopeyePlayer = class PopeyePlayer {
     this.deadTimer = 1.6;
     this.spinachTimer = 0;
     this.sprite.clearTint();
-    this.sprite.play('popeye_fall', true);
+    this.sprite.play('popeye_hurt', true);       // önce darbe karesi, sonra dönerek düşüş
+    this.setFacing(this.facing);
+    this.hurtT = 0.35;
     window.AudioManager.play(this.scene, 'sfx_die');
     return true;
   }
@@ -179,6 +184,7 @@ window.PopeyePlayer = class PopeyePlayer {
     if (this.punchTimer > 0) this.punchTimer -= dt;
 
     if (this.state === 'dead') {
+      if (this.hurtT > 0) { this.hurtT -= dt; if (this.hurtT <= 0) { this.sprite.play('popeye_fall', true); this.setFacing(this.facing); } }
       this.vy += window.GAME_CONFIG.gravity * dt;
       this.sprite.y += this.vy * dt;
       this.deadTimer -= dt;
@@ -186,7 +192,8 @@ window.PopeyePlayer = class PopeyePlayer {
     }
 
     if (this.state === 'win') {
-      this.sprite.play('popeye_win', true);
+      this.sprite.play('popeye_victory', true);
+      this.setFacing(this.facing);
       return;
     }
 
@@ -195,6 +202,7 @@ window.PopeyePlayer = class PopeyePlayer {
     const moveSpeed = (window.GAME_CONFIG.playerSpeed + speedBonus) * spinachMult;
 
     if (this.state === 'launch') {
+      if (this.vy <= 0 && this.vy + window.GAME_CONFIG.gravity * dt > 0) { this.sprite.play('popeye_drop', true); this.setFacing(this.facing); }
       this.vy += window.GAME_CONFIG.gravity * dt;
       this.sprite.y += this.vy * dt;
       if (this.vy > 0 && this.sprite.y >= this.launchTargetY - 4) {
@@ -275,6 +283,7 @@ window.PopeyePlayer = class PopeyePlayer {
       const hit = this.findPlatformBelow(this.sprite.x, prevY, this.sprite.y);
       if (hit) {
         if (this.vy > 140) window.AudioManager.play(this.scene, 'sfx_land', 0.5);
+        if (this.vy > 220) this.landT = 0.16;        // sert iniş: kısa çömelme karesi
         this.sprite.y = hit.y;
         this.vy = 0;
         this.state = 'ground';
@@ -287,7 +296,12 @@ window.PopeyePlayer = class PopeyePlayer {
     if (input.up && this.tryStartClimb(-1)) return;
     if (input.down && this.tryStartClimb(1)) return;
 
-    if (input.dirX !== 0) {
+    if (this.landT > 0 && input.dirX === 0 && this.punchTimer <= 0) {
+      this.landT -= dt;
+      this.sprite.play('popeye_land', true);
+      this.setFacing(this.facing);
+    } else if (input.dirX !== 0) {
+      this.landT = 0;
       if (this.punchTimer <= 0) this.sprite.play('popeye_walk', true);
       this.setFacing(input.dirX);
       this.sprite.x += input.dirX * moveSpeed * dt;

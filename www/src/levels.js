@@ -23,16 +23,19 @@ window.LEVEL_DATA = {
       { id: 'f1',   y: 621, x1: -50, x2: 1330 }
     ],
     ladders: [
-      // dx / dy: Popeye'nin merdivende izlediği çizginin kaydırması (px). Uçlarda 0, ortada tam uygulanır.
-      { xTop: 100, yTop: 324, xBot: 195, yBot: 421, dy: -8 },
-      { xTop: 100, yTop: 421, xBot: 195, yBot: 525, dy: -8 },
-      { xTop: 100, yTop: 525, xBot: 195, yBot: 621, dy: -8 },
-      { xTop: 1170, yTop: 324, xBot: 1070, yBot: 421, dx: 8 },
-      { xTop: 1170, yTop: 421, xBot: 1070, yBot: 525, dx: 8 },
-      { xTop: 1170, yTop: 525, xBot: 1070, yBot: 621, dx: 8 },
+      // Çapraz merdiven kuralı (v0.017): Popeye'nin ayak çizgisi, basamakların merdiven gövdesine (alt kiriş)
+      // birleştiği çizgi ile trabzan tarafındaki basamak uçları çizgisinin TAM ORTASIndan geçer; alt kirişin
+      // altına asla inmez, trabzanın altına da çıkmaz. Uçlar platform yüksekliğinde, arka plan görselinden ölçüldü.
+      // (dx / dy hâlâ desteklenir: çizgiyi ortada kaydırır, uçlarda 0.)
+      { xTop: 88, yTop: 324, xBot: 185, yBot: 421 },
+      { xTop: 88, yTop: 421, xBot: 185, yBot: 525 },
+      { xTop: 88, yTop: 525, xBot: 185, yBot: 621 },
+      { xTop: 1171, yTop: 324, xBot: 1073, yBot: 421 },
+      { xTop: 1171, yTop: 421, xBot: 1073, yBot: 525 },
+      { xTop: 1171, yTop: 525, xBot: 1073, yBot: 621 },
       { xTop: 632, yTop: 421, xBot: 632, yBot: 525 },
-      { xTop: 580, yTop: 525, xBot: 495, yBot: 621, dx: -8 },
-      { xTop: 695, yTop: 525, xBot: 785, yBot: 621, dy: -8 }
+      { xTop: 581, yTop: 525, xBot: 495, yBot: 621 },
+      { xTop: 695, yTop: 525, xBot: 786, yBot: 621 }
     ]
   },
   2: {
@@ -51,16 +54,16 @@ window.LEVEL_DATA = {
       { x: 104, y: 130 }, { x: 136, y: 130 }, { x: 168, y: 130 }, { x: 200, y: 130 }
     ],
     platforms: [
-      { id: 'f3', y: 282, x1: 280, x2: 1020 },
+      { id: 'f3', y: 282, x1: 280, x2: 1120 },
       { id: 'f2', y: 390, x1: 200, x2: 1140 },
       { id: 'f1', y: 495, x1: 0, x2: 1280 }
     ],
     ladders: [
       { xTop: 605, yTop: 168, xBot: 605, yBot: 495 },
-      { xTop: 395, yTop: 282, xBot: 335, yBot: 390 },
-      { xTop: 235, yTop: 390, xBot: 170, yBot: 495 },
-      { xTop: 840, yTop: 282, xBot: 910, yBot: 390 },
-      { xTop: 870, yTop: 390, xBot: 940, yBot: 495 }
+      { xTop: 405, yTop: 282, xBot: 338, yBot: 390 },
+      { xTop: 257, yTop: 390, xBot: 186, yBot: 495 },
+      { xTop: 1029, yTop: 282, xBot: 1110, yBot: 390 },
+      { xTop: 1045, yTop: 390, xBot: 1124, yBot: 495 }
     ]
   },
   3: {
@@ -88,8 +91,8 @@ window.LEVEL_DATA = {
       { xTop: 340, yTop: 320, xBot: 340, yBot: 430 },
       { xTop: 340, yTop: 535, xBot: 340, yBot: 635 },
       { xTop: 790, yTop: 535, xBot: 790, yBot: 635 },
-      { xTop: 1120, yTop: 430, xBot: 1015, yBot: 535 },
-      { xTop: 1120, yTop: 535, xBot: 1015, yBot: 635 }
+      { xTop: 1210, yTop: 430, xBot: 1105, yBot: 535 },
+      { xTop: 1205, yTop: 535, xBot: 1105, yBot: 635 }
     ]
   }
 };

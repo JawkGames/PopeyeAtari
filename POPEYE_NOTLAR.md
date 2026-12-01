@@ -1,7 +1,10 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.016` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
+- **Sürüm:** `v0.017` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
 - **Paket:** `air.popeye` (Play'deki Popeye Atari Reboot; Unity sürümünün yerine güncelleme olarak çıkar). İmza: JawkGames ortak upload anahtarı (org secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEY_PASSWORD`, alias `upload`). AAB: Actions > Android AAB > Run workflow (sadece elle), Releases'e zipsiz `.aab`.
+- **Değişiklik Notu (v0.017):**
+  - **Çapraz merdiven kuralı:** Popeye'nin ayak çizgisi, basamakların alt kirişe birleştiği çizgi (kırmızı) ile trabzan tarafındaki basamak uçları çizgisinin (sarı) tam ortasından geçer; kırmızının altına asla inmez. Uçlar platform yüksekliğinde, arka plan görsellerinden ölçüldü (`levels.js`). Level 2 sağ merdivenler (~200 px yanlış yerdeydi) ve Level 3 tuğla merdivenler (~90 px) düzeltildi, Level 2 üst kat sağa (1120) uzatıldı.
+  - Yeni Popeye pozları (kullanıcının verdiği 9'lu sayfa, `assets/sprites/popeye_{jump_0,jump_1,drop_0,land_0,hurt_0,dizzy_0,victory_0,power_0}.png`, ayakta duruş ölçeğinde kesildi; liste `sounds.js` `POPEYE_POSES`, `setFacing` sabit oranla basar): tahterevalli zıplaması, düşüş, sert inişte kısa çömelme, ölürken önce darbe karesi sonra dönüş, bölüm sonu zafer, ıspanaklı yumruk. `dizzy` henüz kullanılmıyor (ileride sersemleme için).
 - **Değişiklik Notu (v0.016):**
   - Merdiven çizgi kaydırması: `levels.js` merdivenlerde `dx` / `dy` (px). Uçlarda 0, ilk/son %15'te yumuşakça tam değere çıkar (platforma iniş/çıkış noktası bozulmaz). Level 1: sol çaprazlar `dy:-8`, sağ çaprazlar `dx:+8`, orta sol `dx:-8`, orta sağ `dy:-8`.
   - Dikey merdivende sağ/sol basılırsa merdiven bırakılır, o yöne düşülür. Normal düşüş `popeye_drop` (şimdilik `popeye_walk_2` karesi; ölüm dönüşü `popeye_fall` sadece ölümde).

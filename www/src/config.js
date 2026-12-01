@@ -1,5 +1,5 @@
 window.GAME_CONFIG = {
-  version: 'v0.016',
+  version: 'v0.017',
   width: 1280,
   height: 720,
   targetHearts: 12,

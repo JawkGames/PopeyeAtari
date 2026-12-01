@@ -31,6 +31,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('popeye_flex_0', 'assets/sprites/popeye_flex_0.png');
     this.load.image('popeye_punch_0', 'assets/sprites/popeye_punch_0.png');
     this.load.image('popeye_win_0', 'assets/sprites/popeye_win_0.png');
+    window.POPEYE_POSES.forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
 
     for (let i = 0; i < 6; i++) this.load.image(`bluto_walk_${i}`, `assets/sprites/bluto_walk_${i}.png`);
     for (let i = 0; i < 5; i++) this.load.image(`bluto_fall_${i}`, `assets/sprites/bluto_fall_${i}.png`);
@@ -93,7 +94,13 @@ window.BootScene = class BootScene extends Phaser.Scene {
       frameRate: 8, repeat: -1
     });
     this.anims.create({ key: 'popeye_fall', frames: seq('popeye_fall', 4), frameRate: 8, repeat: -1 });
-    this.anims.create({ key: 'popeye_drop', frames: [{ key: 'popeye_walk_2' }], frameRate: 1, repeat: -1 });
+    const one = (key, img) => this.anims.create({ key, frames: [{ key: img }], frameRate: 1, repeat: -1 });
+    one('popeye_drop', 'popeye_drop_0');
+    one('popeye_land', 'popeye_land_0');
+    one('popeye_hurt', 'popeye_hurt_0');
+    one('popeye_power', 'popeye_power_0');
+    this.anims.create({ key: 'popeye_jump', frames: [{ key: 'popeye_jump_0' }, { key: 'popeye_jump_1' }], frameRate: 8, repeat: 0 });
+    one('popeye_victory', 'popeye_victory_0');
     this.anims.create({ key: 'popeye_idle', frames: [{ key: 'popeye_idle_0' }], frameRate: 1, repeat: -1 });
     this.anims.create({ key: 'popeye_flex', frames: [{ key: 'popeye_flex_0' }], frameRate: 1, repeat: -1 });
     this.anims.create({ key: 'popeye_punch', frames: [{ key: 'popeye_punch_0' }], frameRate: 1, repeat: 0 });
@@ -546,7 +553,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
   winLevel() {
     this.levelWon = true;
     this.player.state = 'win';
-    this.player.sprite.play('popeye_win', true);
+    this.player.sprite.play('popeye_victory', true);
+    this.player.setFacing(this.player.facing);
     this.olive.sprite.setTexture('olive_win_0');
     this.bluto.sprite.setVisible(false);
 
