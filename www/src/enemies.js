@@ -29,7 +29,7 @@ window.BlutoEnemy = class BlutoEnemy {
   }
 
   putBucketOnHead(duration = 4.5) {
-    if (this.state === 'knocked') return false;
+    if (!this.active) return false;
     this.state = 'bucketed';
     this.bucketTimer = duration;
     this.vy = 0;
@@ -37,8 +37,11 @@ window.BlutoEnemy = class BlutoEnemy {
     return true;
   }
 
+  // Ekranda ve dokunulabilir mi (bayılıp uçmuş / yokken değil)
+  get active() { return this.state !== 'knocked' && this.state !== 'away'; }
+
   knockOut(fromX) {
-    if (this.state === 'knocked' || this.state === 'respawn') return false;
+    if (this.state === 'knocked' || this.state === 'away') return false;
     this.state = 'knocked';
     this.vy = -380;
     this.dir = this.sprite.x >= fromX ? 1 : -1;
@@ -90,10 +93,22 @@ window.BlutoEnemy = class BlutoEnemy {
       this.vy += window.GAME_CONFIG.gravity * dt;
       this.sprite.y += this.vy * dt;
       this.knockTimer -= dt;
-      if (this.knockTimer <= 0) {
-        this.state = 'patrol';
-        this.sprite.setPosition(this.spawnPos.x, this.spawnPos.y);
+      if (this.knockTimer <= 0) {          // uçup gitti: bir süre ekranda yok
+        this.state = 'away';
+        this.awayTimer = window.GAME_CONFIG.blutoAwaySec;
+        this.sprite.setVisible(false);
         this.vy = 0;
+      }
+      return;
+    }
+
+    if (this.state === 'away') {
+      this.awayTimer -= dt;
+      if (this.awayTimer <= 0) {           // başlangıç yerinde belirerek geri gelir
+        this.state = 'patrol';
+        this.sprite.setPosition(this.spawnPos.x, this.spawnPos.y).setVisible(true).setAlpha(0);
+        this.scene.tweens.add({ targets: this.sprite, alpha: 1, duration: 600 });
+        this.throwTimer = 2.5;
       }
       return;
     }

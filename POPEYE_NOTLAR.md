@@ -1,7 +1,11 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.017` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
+- **Sürüm:** `v0.018` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
 - **Paket:** `air.popeye` (Play'deki Popeye Atari Reboot; Unity sürümünün yerine güncelleme olarak çıkar). İmza: JawkGames ortak upload anahtarı (org secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEY_PASSWORD`, alias `upload`). AAB: Actions > Android AAB > Run workflow (sadece elle), Releases'e zipsiz `.aab`.
+- **Değişiklik Notu (v0.018):**
+  - Kabasakal bayılınca (ıspanak vb.) uçup gider ve `blutoAwaySec` (30) sn ekranda yok olur, sonra başlangıç yerinde belirerek döner (`state 'away'`, `bluto.active`). Kova sersemletmesi `bucketStunSec` (9 sn, önce 4.5).
+  - Level 2 platform boşlukları görseldeki gibi: orta kat 743–825 (düşen alt güverteye iner), güverte 397–492 (düşen suya düşer).
+- **Bekleyen görseller (kullanıcıdan gelecek):** kova (asılı + kafada ters, içi görünmeyen), boks torbası (asılı + sallanan), tahterevalli (2 hal), kırık kalp yarıları, boş konuşma balonu, arayüz düğmeleri seti (kontrol tuşlarına benzemeyen, denizci temalı; yazılar kodla basılacak). Gelince eskilerinin yerine konacak; reklam panelleri yazısız arka plan + kodla 17 dil yazı olacak.
 - **Değişiklik Notu (v0.017):**
   - **Çapraz merdiven kuralı:** Popeye'nin ayak çizgisi, basamakların alt kirişe birleştiği çizgi (kırmızı) ile trabzan tarafındaki basamak uçları çizgisinin (sarı) tam ortasından geçer; kırmızının altına asla inmez. Uçlar platform yüksekliğinde, arka plan görsellerinden ölçüldü (`levels.js`). Level 2 sağ merdivenler (~200 px yanlış yerdeydi) ve Level 3 tuğla merdivenler (~90 px) düzeltildi, Level 2 üst kat sağa (1120) uzatıldı.
   - Yeni Popeye pozları (kullanıcının verdiği 9'lu sayfa, `assets/sprites/popeye_{jump_0,jump_1,drop_0,land_0,hurt_0,dizzy_0,victory_0,power_0}.png`, ayakta duruş ölçeğinde kesildi; liste `sounds.js` `POPEYE_POSES`, `setFacing` sabit oranla basar): tahterevalli zıplaması, düşüş, sert inişte kısa çömelme, ölürken önce darbe karesi sonra dönüş, bölüm sonu zafer, ıspanaklı yumruk. `dizzy` henüz kullanılmıyor (ileride sersemleme için).

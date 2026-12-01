@@ -448,7 +448,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       }
     }
 
-    if (this.bluto.state !== 'knocked' && this.bluto.state !== 'bucketed' && Math.hypot(this.bluto.x - px, (this.bluto.y - 36) - py) < 42) {
+    if (this.bluto.active && this.bluto.state !== 'bucketed' && Math.hypot(this.bluto.x - px, (this.bluto.y - 36) - py) < 42) {
       if (this.player.hasSpinach) {
         if (this.bluto.knockOut(this.player.x)) {
           this.addScore(500);
@@ -485,14 +485,14 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.bucketVy += 520 * dt;
       this.bucketSprite.y += this.bucketVy * dt;
 
-      if (this.bluto.state !== 'knocked' && this.bluto.state !== 'bucketed') {
+      if (this.bluto.active && this.bluto.state !== 'bucketed') {
         const bx = this.bluto.x;
         const by = this.bluto.y - 68;
         if (Math.abs(this.bucketSprite.x - bx) < 48 && Math.abs(this.bucketSprite.y - by) < 48) {
           this.bucketState = 'on_bluto';
           window.AudioManager.play(this, 'sfx_bucket_hit');
-          this.bucketTimer = 4.5;
-          this.bluto.putBucketOnHead(4.5);
+          this.bucketTimer = window.GAME_CONFIG.bucketStunSec;
+          this.bluto.putBucketOnHead(window.GAME_CONFIG.bucketStunSec);
           this.bucketSprite.setOrigin(0.5, 0.5);
           this.bucketSprite.setAngle(180);
           this.addScore(500);

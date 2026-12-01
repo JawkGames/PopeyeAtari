@@ -55,8 +55,11 @@ window.LEVEL_DATA = {
     ],
     platforms: [
       { id: 'f3', y: 282, x1: 280, x2: 1120 },
-      { id: 'f2', y: 390, x1: 200, x2: 1140 },
-      { id: 'f1', y: 495, x1: 0, x2: 1280 }
+      // v0.018: görseldeki boşluklar (orta kat 743-825, güverte 397-492) oyuna eklendi
+      { id: 'f2a', y: 390, x1: 200, x2: 743 },
+      { id: 'f2b', y: 390, x1: 825, x2: 1200 },
+      { id: 'f1a', y: 495, x1: 0, x2: 397 },
+      { id: 'f1b', y: 495, x1: 492, x2: 1280 }
     ],
     ladders: [
       { xTop: 605, yTop: 168, xBot: 605, yBot: 495 },
