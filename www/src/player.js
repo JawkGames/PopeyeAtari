@@ -204,6 +204,10 @@ window.PopeyePlayer = class PopeyePlayer {
 
     if (this.state === 'launch') {
       if (this.vy <= 0 && this.vy + window.GAME_CONFIG.gravity * dt > 0) { this.sprite.play('popeye_drop', true); this.setFacing(this.facing); }
+      if (input.dirX !== 0) {
+        this.setFacing(input.dirX);
+        this.sprite.x += input.dirX * moveSpeed * 0.75 * dt;
+      }
       this.vy += window.GAME_CONFIG.gravity * dt;
       this.sprite.y += this.vy * dt;
       if (this.vy > 0 && this.sprite.y >= this.launchTargetY - 4) {

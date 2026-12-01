@@ -124,7 +124,6 @@ window.LEVEL_DATA = {
     oliveBounds: [340, 760],
     playerSpawn: { x: 640, y: 495 },
     blutoSpawn: { x: 380, y: 390 },
-    seesaw: { x: 130, y: 495, targetY: 282, wimpy: false },
     hasHag: true,
     hasVulture: true,
     heartSlots: [], // Merdiven basamakları rescueLadder boyunca otomatik hesaplanır

@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.030`
+- **Sürüm:** `v0.031`
+- **Değişiklik Notu (v0.031):** 3. bölümdeki (Gemi) hatalı tahterevalli kaldırıldı (orijinal oyundaki gibi sadece 2. bölüm Sokak'ta var). 2. bölümde tahterevalli fırlatması (`launch`) sırasında havada sağ/sol yön kontrolü eklendi.
 - **Değişiklik Notu (v0.030):** Suya düşen batan nesne (`Item Sinking`) görünürlüğü ve kurtarma mesafesi düzeltildi: `waterY - 26` hizasında `1.45x` büyür, etrafında yanıp sönen kırmızı/sarı uyarı halkası ve `!` işareti çıkar, alt platformdan kurtarma yarıçapı `74 px` yapıldı.
 - **Değişiklik Notu (v0.029 — Orijinal 1982 Nintendo Popeye Tamamlaması):**
   - **Yedek dal:** Değişiklik öncesi `yedek-v0.028` dalı oluşturuldu ve GitHub'a push edildi.
