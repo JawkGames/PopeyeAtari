@@ -24,7 +24,9 @@ jobs:
       - name: Surum bilgisi
         run: |
           SURUM=$(grep -o "version: 'v[^']*'" www/src/config.js | sed "s/version: 'v//;s/'//")
-          echo "SURUM_AD=${SURUM#v}" >> $GITHUB_ENV
+          # Play sürüm adı 5.0.N (eski mağaza sürümü 4.2 idi; oyundaki v0.0NN -> 5.0.NN)
+          N=$((10#${SURUM##*.}))
+          echo "SURUM_AD=5.0.${N}" >> $GITHUB_ENV
           echo "SURUM_KODU=$(( ${{ vars.SURUM_TABAN || 3000000 }} + ${{ github.run_number }} ))" >> $GITHUB_ENV
 
       - name: Imza anahtari
