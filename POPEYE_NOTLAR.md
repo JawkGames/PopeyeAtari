@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.029`
+- **Sürüm:** `v0.030`
+- **Değişiklik Notu (v0.030):** Suya düşen batan nesne (`Item Sinking`) görünürlüğü ve kurtarma mesafesi düzeltildi: `waterY - 26` hizasında `1.45x` büyür, etrafında yanıp sönen kırmızı/sarı uyarı halkası ve `!` işareti çıkar, alt platformdan kurtarma yarıçapı `74 px` yapıldı.
 - **Değişiklik Notu (v0.029 — Orijinal 1982 Nintendo Popeye Tamamlaması):**
   - **Yedek dal:** Değişiklik öncesi `yedek-v0.028` dalı oluşturuldu ve GitHub'a push edildi.
   - **Bölüm sırası düzeltildi (`levels.js`):** 1. Bölüm Liman (`level1.jpg`, kalp), 2. Bölüm Sokak/Bina (`level3.jpg`, müzik notası + Wimpy tahterevallisi + Swee'Pea bonusu), 3. Bölüm Gemi (`level2.jpg`, H-E-L-P harfleri + merdiven inşası + Akbaba Bernard kaçırma sahnesi).

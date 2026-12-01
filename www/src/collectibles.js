@@ -86,10 +86,17 @@ window.OliveManager = class OliveManager {
   clearSinkingItems() {
     for (let i = this.items.length - 1; i >= 0; i--) {
       if (this.items[i].sinking) {
-        this.items[i].sprite.destroy();
+        this.destroyItemVisuals(this.items[i]);
         this.items.splice(i, 1);
       }
     }
+  }
+
+  destroyItemVisuals(it) {
+    if (!it) return;
+    if (it.sprite) it.sprite.destroy();
+    if (it.warnRing) it.warnRing.destroy();
+    if (it.warnText) it.warnText.destroy();
   }
 
   update(dt) {
@@ -127,24 +134,39 @@ window.OliveManager = class OliveManager {
         if (!it.sinking) {
           it.sprite.y += it.vy * dt;
           it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
-          if (it.sprite.y >= this.levelDef.waterY - 14) {
-            // Orijinal "Item Sinking" mekaniği: hemen kaybolmaz, suda batmaya başlar!
+          if (it.sprite.y >= this.levelDef.waterY - 26) {
+            // Orijinal "Item Sinking" mekaniği: su yüzeyinde belirgin uyarı halkasıyla batmaya başlar
             it.sinking = true;
             it.sinkTimer = window.GAME_CONFIG.itemSinkSec;
-            it.sinkBaseY = this.levelDef.waterY - 14;
+            it.sinkBaseY = this.levelDef.waterY - 26;
+            it.sprite.setDepth(26);
+            it.sprite.setScale((this.cDef.dropSize * 1.45) / it.sprite.height);
+            it.warnRing = this.scene.add.circle(it.sprite.x, it.sinkBaseY, 24, 0xff2e2e, 0.30)
+              .setStrokeStyle(3, 0xff4757, 1).setDepth(25);
+            it.warnText = this.scene.add.text(it.sprite.x, it.sinkBaseY - 34, '!', {
+              fontSize: '26px', fontFamily: window.FONT_TITLE, color: '#ff4757', stroke: '#07111e', strokeThickness: 5
+            }).setOrigin(0.5).setDepth(27);
           }
         } else {
           it.sinkTimer -= dt;
           const progress = 1 - Math.max(0, it.sinkTimer / window.GAME_CONFIG.itemSinkSec);
-          it.sprite.y = it.sinkBaseY + progress * 22 + Math.sin(it.t * 10) * 2.5;
-          // Batarken dikkat çekici kırmızı/beyaz yanıp sönme
+          it.sprite.y = it.sinkBaseY + progress * 16 + Math.sin(it.t * 10) * 2.5;
           const flash = Math.floor(it.t * 10) % 2 === 0;
-          if (flash) it.sprite.setTint(0xff5252);
+          if (it.warnRing) {
+            it.warnRing.setPosition(it.sprite.x, it.sprite.y);
+            it.warnRing.setScale(flash ? 1.18 : 0.92);
+            it.warnRing.setFillStyle(flash ? 0xff2e2e : 0xffd32a, 0.35);
+          }
+          if (it.warnText) {
+            it.warnText.setPosition(it.sprite.x, it.sprite.y - 32);
+            it.warnText.setVisible(flash);
+          }
+          if (flash) it.sprite.setTint(0xff6b6b);
           else it.sprite.clearTint();
           if (it.sinkTimer <= 0) {
             const sx = it.sprite.x;
             this.spawnSinkEffect(sx, this.levelDef.waterY - 6);
-            it.sprite.destroy();
+            this.destroyItemVisuals(it);
             this.items.splice(i, 1);
             if (this.onItemSunk) this.onItemSunk(sx, this.levelDef.waterY - 10);
           }
@@ -170,7 +192,7 @@ window.OliveManager = class OliveManager {
 
   removeItem(idx) {
     const it = this.items[idx];
-    if (it) { it.sprite.destroy(); this.items.splice(idx, 1); }
+    if (it) { this.destroyItemVisuals(it); this.items.splice(idx, 1); }
   }
 };
 
