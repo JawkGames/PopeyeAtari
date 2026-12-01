@@ -138,4 +138,16 @@ public class MainActivity extends BridgeActivity {
 }
 """ % paket)
         print('tam ekran:',ma)
+# 6) Saydam simge (v0.025, kullanıcı isteği): uyarlanabilir simgenin zemini saydam, telefonda Popeye zeminsiz görünür.
+# Ön katman (assets/icon-foreground.png) logoyu Android'in kesmediği iç daireye sığdırır.
+import glob
+for xml in glob.glob('android/app/src/main/res/mipmap-anydpi*/ic_launcher*.xml'):
+    yaz(xml, """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@android:color/transparent"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+""")
+    print('saydam simge:', xml)
+
 print('ayarlandi', kod, ad)
