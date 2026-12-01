@@ -8,8 +8,9 @@
   - Level 2 platform boşlukları görseldeki gibi: orta kat 743–825 (düşen alt güverteye iner), güverte 397–492 (düşen suya düşer).
 - **Yapılacaklar (kullanıcı "yap" deyince):**
   1. `catch`, `saveMe`, `speedAd` yazılarını 17 dilin hepsine çevir (`i18n.js`; şu an sadece en + tr).
-  2. 2. ve 3. bölüme direk ıspanağı (`spinachSpots`): kullanıcı arka planda yerleri işaretleyince eklenecek.
 - **Bekleyen görseller (kullanıcıdan gelecek):** uygulama simgesi (512) + Play tanıtım görseli (1024x500). `assets/` içindeki simgeler geçici, AAB'ye girmemeli.
+- **Değişiklik Notu (v0.023):** Direk ıspanağı 2. bölüm (gemi: en sağdaki iki eğik borunun üstü, 1194/348 ve 1194/456) ve 3. bölümde (bina: sol pencerenin pervazı, 252/402 ve 252/504).
+- **Plan:** 3. bölümden sonra platform oyununa geçiş şimdilik iptal (kullanıcı, 2026-12-02).
 - **Değişiklik Notu (v0.021):**
   - Level 1 sol merdivenler 12 px sağa (100/197): çizgi alt kirişteydi, Popeye basamağın solunda çıkıyordu.
   - Ispanak: boyu `config.spinachSize` (v0.022: 44 px'e geri döndü), sallanmaz, sadece **yumrukla** alınır (dokunmak almaz). Level 1'de Olive ıspanak atmaz; sol kenardaki iki direğin üstünde çıkar (`levels.js` `spinachSpots`, `collectibles.js` `SpinachSpots`): tek sayaç (`spinachSpawnSec` 20 sn), %50 alt/üst, ekrandayken sayaç durur ve ikincisi çıkmaz, alınınca yeniden sayar; alınmazsa `spinachSwapSec` (30 sn) bir diğer direğe geçer.

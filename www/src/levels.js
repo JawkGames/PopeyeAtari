@@ -56,6 +56,8 @@ window.LEVEL_DATA = {
       { x: 168, y: 98 }, { x: 200, y: 98 }, { x: 40, y: 130 }, { x: 72, y: 130 },
       { x: 104, y: 130 }, { x: 136, y: 130 }, { x: 168, y: 130 }, { x: 200, y: 130 }
     ],
+    // Ispanak: en sağdaki iki eğik borunun üstü (2. ve 1. kat)
+    spinachSpots: [{ x: 1194, y: 348 }, { x: 1194, y: 456 }],
     platforms: [
       { id: 'f3', y: 282, x1: 280, x2: 1120 },
       // v0.018: görseldeki boşluklar (orta kat 743-825, güverte 397-492) oyuna eklendi
@@ -87,6 +89,8 @@ window.LEVEL_DATA = {
       { x: 437, y: 168 }, { x: 507, y: 168 }, { x: 577, y: 168 }, { x: 647, y: 168 },
       { x: 717, y: 168 }, { x: 787, y: 168 }, { x: 857, y: 168 }, { x: 927, y: 168 }
     ],
+    // Ispanak: sol pencerenin pervazı (2. ve 1. kat)
+    spinachSpots: [{ x: 252, y: 402 }, { x: 252, y: 504 }],
     platforms: [
       { id: 'f3', y: 320, x1: 0, x2: 585 },
       { id: 'f2', y: 430, x1: 0, x2: 1280 },
