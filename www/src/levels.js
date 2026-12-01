@@ -81,7 +81,7 @@ window.LEVEL_DATA = {
     bgKey: 'bg_level3',
     collectibleType: 'note',
     collectionMode: 'staff',
-    staffPos: { x: 545, y: 162, width: 820 },
+    staffPos: { x: 640, y: 104, width: 760 },
     waterY: 655,
     oliveY: 195,
     oliveBounds: [160, 950],
@@ -92,17 +92,17 @@ window.LEVEL_DATA = {
     hasHag: true,
     hasVulture: false,
     heartSlots: [
-      { x: 205, y: 166 }, { x: 266, y: 158 }, { x: 327, y: 164 }, { x: 388, y: 154 },
-      { x: 449, y: 162 }, { x: 510, y: 156 }, { x: 571, y: 166 }, { x: 632, y: 154 },
-      { x: 693, y: 162 }, { x: 754, y: 158 }, { x: 815, y: 166 }, { x: 876, y: 156 }
+      { x: 318, y: 108 }, { x: 374, y: 100 }, { x: 430, y: 106 }, { x: 486, y: 96 },
+      { x: 542, y: 104 }, { x: 598, y: 98 },  { x: 654, y: 108 }, { x: 710, y: 96 },
+      { x: 766, y: 104 }, { x: 822, y: 100 }, { x: 878, y: 108 }, { x: 934, y: 98 }
     ],
     // Ispanak: sol pencerenin pervazı (2. ve 1. kat)
     spinachSpots: [{ x: 252, y: 402 }, { x: 252, y: 504 }],
     platforms: [
-      { id: 'f3', y: 320, x1: 0, x2: 585 },
-      { id: 'f2', y: 430, x1: 0, x2: 1280 },
-      { id: 'f1', y: 535, x1: 200, x2: 1280 },
-      { id: 'f0', y: 635, x1: 0, x2: 1280 }
+      { id: 'f3', y: 320, x1: 20, x2: 585 },
+      { id: 'f2', y: 430, x1: -50, x2: 1330 },   // THRU katı (sol/sağ geçiş)
+      { id: 'f1', y: 535, x1: 200, x2: 1260 },
+      { id: 'f0', y: 635, x1: -50, x2: 1330 }    // Alt rıhtım (sol/sağ geçiş)
     ],
     ladders: [
       { xTop: 340, yTop: 320, xBot: 340, yBot: 430 },
@@ -134,8 +134,8 @@ window.LEVEL_DATA = {
       { id: 'f3', y: 282, x1: 280, x2: 1120 },
       { id: 'f2a', y: 390, x1: 200, x2: 743 },
       { id: 'f2b', y: 390, x1: 825, x2: 1200 },
-      { id: 'f1a', y: 495, x1: 0, x2: 397 },
-      { id: 'f1b', y: 495, x1: 492, x2: 1280 }
+      { id: 'f1a', y: 495, x1: -50, x2: 397 },
+      { id: 'f1b', y: 495, x1: 492, x2: 1330 }
     ],
     ladders: [
       // Üst merdiven (y=168..282) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!

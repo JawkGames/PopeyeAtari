@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.031`
+- **Sürüm:** `v0.032`
+- **Değişiklik Notu (v0.032):** 2. bölümde nota çizgisi (porte) yukarı gökyüzüne (`y: 104`, `x: 640`, `w: 760`) alındı. 2. ve 3. bölümdeki THRU/kenar platformları `-50..1330` aralığına uzatılarak sağ/sol kenardan geçerken boşluğa düşüp ölme hatası düzeltildi.
 - **Değişiklik Notu (v0.031):** 3. bölümdeki (Gemi) hatalı tahterevalli kaldırıldı (orijinal oyundaki gibi sadece 2. bölüm Sokak'ta var). 2. bölümde tahterevalli fırlatması (`launch`) sırasında havada sağ/sol yön kontrolü eklendi.
 - **Değişiklik Notu (v0.030):** Suya düşen batan nesne (`Item Sinking`) görünürlüğü ve kurtarma mesafesi düzeltildi: `waterY - 26` hizasında `1.45x` büyür, etrafında yanıp sönen kırmızı/sarı uyarı halkası ve `!` işareti çıkar, alt platformdan kurtarma yarıçapı `74 px` yapıldı.
 - **Değişiklik Notu (v0.029 — Orijinal 1982 Nintendo Popeye Tamamlaması):**
