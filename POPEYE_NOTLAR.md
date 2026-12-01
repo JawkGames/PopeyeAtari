@@ -6,6 +6,8 @@
 - **Değişiklik Notu (v0.018):**
   - Kabasakal bayılınca (ıspanak vb.) uçup gider ve `blutoAwaySec` (30) sn ekranda yok olur, sonra başlangıç yerinde belirerek döner (`state 'away'`, `bluto.active`). Kova sersemletmesi `bucketStunSec` (9 sn, önce 4.5).
   - Level 2 platform boşlukları görseldeki gibi: orta kat 743–825 (düşen alt güverteye iner), güverte 397–492 (düşen suya düşer).
+- **Yapılacaklar (kullanıcı "yap" deyince):**
+  1. `catch`, `saveMe`, `speedAd` yazılarını 17 dilin hepsine çevir (`i18n.js`; şu an sadece en + tr).
 - **Bekleyen görseller (kullanıcıdan gelecek):** uygulama simgesi (512) + Play tanıtım görseli (1024x500). `assets/` içindeki simgeler geçici, AAB'ye girmemeli.
 - **Değişiklik Notu (v0.020):** Denizci arayüz seti bağlandı (`assets/ui`). Ortak düğmeler `ui.js`: `ImgButton(scene, görsel, yazı, en, fn, {ad})` (yeşil/kırmızı tahta düğme + kodla yazı, `ad` = köşede reklam rozeti) ve `UtilButton(scene, ikon, fn)` (yuvarlak ikon: ses aç/kapa, duraklat, tam ekran, dil + dil kodu). Duraklatma paneli `panel_board`, canlar `medal_popeye`, teklif düğmesinde `badge_life/x2/slow` + `badge_ad`. Menü hız kartı, bölüm sonu bonusu ve "beni kurtar" artık yazısız düğme + 17 dil yazı (eski İngilizce yazılı paneller silindi). Kova: halatlı asılı (`bucket`, en 46 px), koparken ters kova (`bucket_head`) düşer ve Kabasakal'ın kafasında öyle kalır. Torba vurulunca `punchbag_swing`. "Yakala" balonu `bubble` + kodla yazı (`catch`).
 - **Değişiklik Notu (v0.017):**
