@@ -27,7 +27,7 @@ window.OfferManager = class OfferManager {
     const ring = scene.add.circle(0, 0, 42, 0x0c243b, 0.92).setStrokeStyle(4, 0xffd32a).setInteractive({ useHandCursor: true });
     this.icon = scene.add.image(0, -4, 'spinach');
     const play = scene.add.triangle(30, 28, 0, 0, 0, 18, 15, 9, 0x2ed573).setStrokeStyle(2, 0x000000);
-    this.label = scene.add.text(0, 58, '', { fontSize: '17px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5);
+    this.label = scene.add.text(0, 58, '', { fontSize: '17px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 4 }).setOrigin(0.5);
     this.btn.add([glow, ring, this.icon, play, this.label]);
     ring.on('pointerdown', (p) => { p.event?.stopPropagation?.(); this.take(); });
     scene.tweens.add({ targets: glow, scale: 1.25, alpha: 0.1, duration: 700, yoyo: true, repeat: -1 });

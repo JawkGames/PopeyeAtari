@@ -1,5 +1,8 @@
+// Yazı stili (Popeye 1929 ile aynı): başlık ve sayılar Bangers, küçük yazılar Nunito 800; kontur #07111e
+window.FONT_TITLE = "Bangers, 'Arial Black', Impact, sans-serif";
+window.FONT_BODY = "Nunito, 'Segoe UI', Arial, sans-serif";
 window.GAME_CONFIG = {
-  version: 'v0.018',
+  version: 'v0.019',
   width: 1280,
   height: 720,
   targetHearts: 12,

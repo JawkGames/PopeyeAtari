@@ -9,7 +9,7 @@ window.GameUI = class GameUI {
     this.lastLevel = levelNum;
     this.lastHearts = initialHearts;
     const F = (o) => window.Layout.fixed(o);
-    const txt = (size, color) => ({ fontSize: size, fontStyle: 'bold', color, stroke: '#000', strokeThickness: 4 });
+    const txt = (size, color) => ({ fontSize: size, fontFamily: window.FONT_TITLE, color, stroke: '#07111e', strokeThickness: 4 });
 
     // ---- sol üst HUD ----
     this.hudBox = F(scene.add.rectangle(16, 12, GameUI.HUD_W, 56, 0x081a2b, 0.72)
@@ -42,7 +42,7 @@ window.GameUI = class GameUI {
       icon.setScale(34 / icon.height);
       this.lifeIcons.push(icon);
     }
-    this.versionText = F(scene.add.text(0, 72, window.GAME_CONFIG.version, { fontSize: '13px', color: '#9bb8d3' })
+    this.versionText = F(scene.add.text(0, 72, window.GAME_CONFIG.version, { fontSize: '13px', fontFamily: window.FONT_BODY, color: '#9bb8d3' })
       .setOrigin(1, 0).setDepth(91));
 
     this.createTouchControls();
@@ -76,7 +76,7 @@ window.GameUI = class GameUI {
     const bg = window.Layout.fixed(this.scene.add.circle(0, 0, 24, 0x0c243b, 0.85)
       .setDepth(95).setStrokeStyle(2, 0x54a0ff, 0.9).setInteractive({ useHandCursor: true }));
     const label = window.Layout.fixed(this.scene.add.text(0, 0, text, {
-      fontSize: '16px', fontStyle: 'bold', color: '#ffffff'
+      fontSize: '16px', fontFamily: window.FONT_TITLE, color: '#ffffff'
     }).setOrigin(0.5).setDepth(96));
     bg.on('pointerdown', (pointer) => {
       pointer.event?.stopPropagation?.();
@@ -139,11 +139,11 @@ window.GameUI = class GameUI {
     const c = s.add.container(0, 0).setDepth(200).setScrollFactor(0).setVisible(false);
     const shade = s.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.6).setInteractive();
     const box = s.add.rectangle(0, 0, 420, 260, 0x081a2b, 0.95).setStrokeStyle(3, 0x3fa9f5);
-    this.pauseTitle = s.add.text(0, -80, '', { fontSize: '40px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
+    this.pauseTitle = s.add.text(0, -80, '', { fontSize: '40px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 6 }).setOrigin(0.5);
     const items = [shade, box, this.pauseTitle];
     const mkBtn = (y, color, fn) => {
       const r = s.add.rectangle(0, y, 260, 58, color, 1).setStrokeStyle(2, 0xffffff).setInteractive({ useHandCursor: true });
-      const t = s.add.text(0, y, '', { fontSize: '24px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5);
+      const t = s.add.text(0, y, '', { fontSize: '24px', fontFamily: window.FONT_TITLE, color: '#fff', stroke: '#07111e', strokeThickness: 4 }).setOrigin(0.5);
       r.on('pointerdown', fn);
       items.push(r, t);
       return t;

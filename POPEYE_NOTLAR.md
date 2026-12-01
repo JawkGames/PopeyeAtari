@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.018` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
+- **Sürüm:** `v0.019`
+- **Yazı stili (kalıcı kural):** Popeye 1929 ile aynı. Başlık/sayılar `Bangers` (`window.FONT_TITLE`), küçük yazılar `Nunito 800` (`window.FONT_BODY`), kontur `#07111e`. Fontlar `www/fonts/` (yerel), `main.js` fontlar yüklenmeden oyunu başlatmaz. Yeni yazı eklerken bu iki sabiti kullan. (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
 - **Paket:** `air.popeye` (Play'deki Popeye Atari Reboot; Unity sürümünün yerine güncelleme olarak çıkar). İmza: JawkGames ortak upload anahtarı (org secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEY_PASSWORD`, alias `upload`). AAB: Actions > Android AAB > Run workflow (sadece elle), Releases'e zipsiz `.aab`.
 - **Değişiklik Notu (v0.018):**
   - Kabasakal bayılınca (ıspanak vb.) uçup gider ve `blutoAwaySec` (30) sn ekranda yok olur, sonra başlangıç yerinde belirerek döner (`state 'away'`, `bluto.active`). Kova sersemletmesi `bucketStunSec` (9 sn, önce 4.5).

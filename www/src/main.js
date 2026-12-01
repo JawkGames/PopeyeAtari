@@ -1,4 +1,11 @@
-window.addEventListener('load', () => {
+window.addEventListener('load', async () => {
+  // Phaser yazıları bir kez çizer: fontlar yüklenmeden oyun başlamasın (en çok 2,5 sn bekler)
+  try {
+    await Promise.race([
+      Promise.all(['400 40px Bangers', '800 20px Nunito'].map((f) => document.fonts.load(f))),
+      new Promise((r) => setTimeout(r, 2500))
+    ]);
+  } catch (e) {}
   const config = {
     type: Phaser.AUTO,
     parent: 'game-container',

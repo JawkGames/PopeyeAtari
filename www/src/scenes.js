@@ -145,7 +145,7 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     const speedCard = this.add.image(210, 82, 'panel_speed_ad').setInteractive({ useHandCursor: true });
     speedCard.setScale(360 / speedCard.width);
     const speedBadge = this.add.text(210, 140, '', {
-      fontSize: '18px', fontStyle: 'bold', color: '#2ed573', stroke: '#000', strokeThickness: 4
+      fontSize: '18px', fontFamily: window.FONT_TITLE, color: '#2ed573', stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5);
 
     // Hız bonusu ödüllü reklamla (oyun başına bir kez)
@@ -172,11 +172,11 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     });
     btns.push(muteBtn);
     const ver = window.Layout.fixed(this.add.text(0, 72, window.GAME_CONFIG.version, {
-      fontSize: '14px', color: '#ffffff', stroke: '#000', strokeThickness: 3
+      fontSize: '14px', fontFamily: window.FONT_BODY, color: '#ffffff', stroke: '#07111e', strokeThickness: 3
     }).setOrigin(1, 0));
     const best = window.Best.get();
     if (best > 0) this.add.text(640, 690, `${window.I18N.t('best')}: ${best}`, {
-      fontSize: '24px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 5
+      fontSize: '24px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 5
     }).setOrigin(0.5);
     window.Layout.setup(this, 'bg_start', (s) => {
       btns.forEach((b, i) => { const x = s.W - 36 - i * 58; b.bg.setPosition(x, 40); b.label.setPosition(x, 40); });
@@ -192,7 +192,7 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
 
   makeUtilBtn(text, fn) {
     const bg = window.Layout.fixed(this.add.circle(0, 0, 24, 0x0c243b, 0.85).setStrokeStyle(2, 0x54a0ff).setInteractive({ useHandCursor: true }));
-    const label = window.Layout.fixed(this.add.text(0, 0, text, { fontSize: '16px', fontStyle: 'bold', color: '#fff' }).setOrigin(0.5));
+    const label = window.Layout.fixed(this.add.text(0, 0, text, { fontSize: '16px', fontFamily: window.FONT_TITLE, color: '#fff' }).setOrigin(0.5));
     bg.on('pointerdown', fn);
     return { bg, label };
   }
@@ -281,7 +281,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     // Bölüm başı yazısı
     const intro = this.add.text(640, 300, `${window.I18N.t('level')} ${this.levelNum}`, {
-      fontSize: '56px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 8
+      fontSize: '56px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
     }).setOrigin(0.5).setDepth(80).setScale(0.6);
     this.tweens.add({ targets: intro, scale: 1, duration: 300, ease: 'Back.easeOut' });
     this.tweens.add({ targets: intro, alpha: 0, delay: 1100, duration: 400, onComplete: () => intro.destroy() });
@@ -545,7 +545,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   showPopup(x, y, text, color) {
     const t = this.add.text(x, y, text, {
-      fontSize: '20px', fontStyle: 'bold', color, stroke: '#000', strokeThickness: 4
+      fontSize: '20px', fontFamily: window.FONT_TITLE, color, stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5).setDepth(50);
     this.tweens.add({ targets: t, y: y - 35, alpha: 0, duration: 750, onComplete: () => t.destroy() });
   }
@@ -559,7 +559,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.bluto.sprite.setVisible(false);
 
     const banner = this.add.text(640, 320, window.I18N.t('levelClear'), {
-      fontSize: '52px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 8
+      fontSize: '52px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
     }).setOrigin(0.5).setDepth(80);
 
     window.AudioManager.play(this, 'sfx_win');
@@ -572,7 +572,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const bonusPts = window.GAME_CONFIG.levelBonus * (this.loop + 1);
     let decided = false;
     const bonusBtn = window.Layout.fixed(this.add.text(0, 0, `▶ +${bonusPts} ${window.I18N.t('bonus')}`, {
-      fontSize: '30px', fontStyle: 'bold', color: '#fff', backgroundColor: '#2e8b57', padding: { x: 18, y: 10 }, stroke: '#000', strokeThickness: 4
+      fontSize: '30px', fontFamily: window.FONT_TITLE, color: '#fff', backgroundColor: '#2e8b57', padding: { x: 18, y: 10 }, stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5).setDepth(85).setInteractive({ useHandCursor: true }));
     const s = window.Layout.size(this);
     bonusBtn.setPosition(s.W / 2, s.H / 2 + 70);
@@ -614,7 +614,7 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
     window.Back.onHide = null;
 
     this.add.text(640, 415, `${window.I18N.t('score')}: ${this.lastScore}   ${window.I18N.t('best')}: ${window.Best.get()}`, {
-      fontSize: '28px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 5
+      fontSize: '28px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 5
     }).setOrigin(0.5);
 
     const tryZone = this.add.zone(640, 515, 340, 88).setInteractive({ useHandCursor: true });
@@ -637,7 +637,7 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
     });
 
     const ver = window.Layout.fixed(this.add.text(0, 20, window.GAME_CONFIG.version, {
-      fontSize: '14px', color: '#ffffff', stroke: '#000', strokeThickness: 3
+      fontSize: '14px', fontFamily: window.FONT_BODY, color: '#ffffff', stroke: '#07111e', strokeThickness: 3
     }).setOrigin(1, 0));
     window.Layout.setup(this, 'bg_lose', (s) => ver.setPosition(s.W - 12, 20));
   }
@@ -647,7 +647,7 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
 window.toast = (scene, msg) => {
   const s = window.Layout.size(scene);
   const t = window.Layout.fixed(scene.add.text(s.W / 2, s.H / 2, msg, {
-    fontSize: '24px', fontStyle: 'bold', color: '#fff', backgroundColor: '#000000aa', padding: { x: 14, y: 8 }
+    fontSize: '24px', fontFamily: window.FONT_TITLE, color: '#fff', backgroundColor: '#000000aa', padding: { x: 14, y: 8 }
   }).setOrigin(0.5).setDepth(300));
   scene.tweens.add({ targets: t, alpha: 0, delay: 1400, duration: 400, onComplete: () => t.destroy() });
 };
