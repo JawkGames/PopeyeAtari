@@ -2,7 +2,7 @@
 window.FONT_TITLE = "Bangers, 'Arial Black', Impact, sans-serif";
 window.FONT_BODY = "Nunito, 'Segoe UI', Arial, sans-serif";
 window.GAME_CONFIG = {
-  version: 'v0.021',
+  version: 'v0.022',
   width: 1280,
   height: 720,
   targetHearts: 12,
@@ -12,7 +12,7 @@ window.GAME_CONFIG = {
   climbSpeed: 95,
   gravity: 650,
   spinachDuration: 6.0,
-  spinachSize: 11,          // ıspanak boyu (px), v0.021: %75 küçültüldü (44 -> 11)
+  spinachSize: 44,          // ıspanak boyu (px)
   spinachSpawnSec: 20,      // direkte ıspanak çıkma süresi (alınınca yeniden sayar, ekrandayken saymaz)
   spinachSwapSec: 30,       // alınmazsa bu kadar sürede bir alt/üst direk yer değiştirir
   invulnDuration: 2.5,
