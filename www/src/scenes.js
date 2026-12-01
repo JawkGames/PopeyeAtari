@@ -12,15 +12,15 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('bg_level2', 'assets/bg/level2.jpg');
     this.load.image('bg_level3', 'assets/bg/level3.jpg');
 
-    this.load.image('popeye_head', 'assets/ui/popeye_head.png');
-    this.load.image('catch_bubble', 'assets/ui/catch_bubble.png');
     this.load.image('btn_up', 'assets/ui/btn_up.png');
     this.load.image('btn_down', 'assets/ui/btn_down.png');
     this.load.image('btn_left', 'assets/ui/btn_left.png');
     this.load.image('btn_right', 'assets/ui/btn_right.png');
     this.load.image('btn_punch', 'assets/ui/btn_punch.png');
-    this.load.image('panel_speed_ad', 'assets/ui/panel_speed_ad.png');
-    this.load.image('panel_saveme_ad', 'assets/ui/panel_saveme_ad.png');
+    // v0.020 denizci arayüz seti (yazılar kodla, 17 dil)
+    ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_play', 'ic_home', 'ic_fullscreen', 'ic_globe', 'ic_restart',
+      'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble']
+      .forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
 
     for (let i = 0; i < 6; i++) this.load.image(`popeye_walk_${i}`, `assets/sprites/popeye_walk_${i}.png`);
     for (let i = 0; i < 5; i++) this.load.image(`popeye_climb_${i}`, `assets/sprites/popeye_climb_${i}.png`);
@@ -64,7 +64,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('seesaw_L', 'assets/sprites/seesaw_L.png');
     this.load.image('seesaw_R', 'assets/sprites/seesaw_R.png');
     this.load.image('bucket', 'assets/sprites/bucket.png');
+    this.load.image('bucket_head', 'assets/sprites/bucket_head.png');
     this.load.image('punchbag', 'assets/sprites/punchbag.png');
+    this.load.image('punchbag_swing', 'assets/sprites/punchbag_swing.png');
     this.load.image('l1_handrails', 'assets/sprites/l1_handrails.png');
   }
 
@@ -142,34 +144,36 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       });
     });
 
-    const speedCard = this.add.image(210, 82, 'panel_speed_ad').setInteractive({ useHandCursor: true });
-    speedCard.setScale(360 / speedCard.width);
-    const speedBadge = this.add.text(210, 140, '', {
+    const speedCard = window.ImgButton(this, 'btn_green', window.I18N.t('speedAd'), 230, () => this.takeSpeed(), { ad: true, size: 30 }).setPosition(150, 70);
+    const speedBadge = this.add.text(150, 130, '', {
       fontSize: '18px', fontFamily: window.FONT_TITLE, color: '#2ed573', stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5);
 
     // Hız bonusu ödüllü reklamla (oyun başına bir kez)
-    speedCard.on('pointerdown', () => {
+    this.takeSpeed = () => {
       if (this.speedBoost) return;
-      this.tweens.add({ targets: speedCard, scale: speedCard.scale * 0.95, yoyo: true, duration: 100 });
       window.Ads.rewarded((ok) => {
         if (!ok) { window.toast(this, window.I18N.t('adNotReady')); return; }
         this.speedBoost = true;
+        speedCard.setVisible(false);
         speedBadge.setText(window.I18N.t('speedActive'));
       });
-    });
+    };
 
     const btns = [];
-    if (!window.PLATFORM.app) btns.push(this.makeUtilBtn('⛶', () => window.Fullscreen.toggle()));
-    const langBtn = this.makeUtilBtn(window.I18N.lang.toUpperCase(), () => {
+    if (!window.PLATFORM.app) btns.push(window.UtilButton(this, 'ic_fullscreen', () => window.Fullscreen.toggle()));
+    const langBtn = window.UtilButton(this, 'ic_globe', () => {
       const l = window.I18N.toggle();
-      langBtn.label.setText(l.toUpperCase());
+      langCode.setText(l.toUpperCase());
+      speedCard.setLabel(window.I18N.t('speedAd'));
       if (this.speedBoost) speedBadge.setText(window.I18N.t('speedActive'));
     });
+    const langCode = window.Layout.fixed(this.add.text(0, 0, window.I18N.lang.toUpperCase(), {
+      fontSize: '15px', fontFamily: window.FONT_TITLE, color: '#ffffff', stroke: '#07111e', strokeThickness: 4
+    }).setOrigin(0.5).setDepth(97));
     btns.push(langBtn);
-    const muteBtn = this.makeUtilBtn(window.AudioManager.muted ? '🔇' : '🔊', () => {
-      muteBtn.label.setText(window.AudioManager.toggleMute() ? '🔇' : '🔊');
-    });
+    const soundKey = () => (window.AudioManager.muted ? 'ic_sound_off' : 'ic_sound_on');
+    const muteBtn = window.UtilButton(this, soundKey(), () => { window.AudioManager.toggleMute(); muteBtn.setIcon(soundKey()); });
     btns.push(muteBtn);
     const ver = window.Layout.fixed(this.add.text(0, 72, window.GAME_CONFIG.version, {
       fontSize: '14px', fontFamily: window.FONT_BODY, color: '#ffffff', stroke: '#07111e', strokeThickness: 3
@@ -179,7 +183,8 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       fontSize: '24px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 5
     }).setOrigin(0.5);
     window.Layout.setup(this, 'bg_start', (s) => {
-      btns.forEach((b, i) => { const x = s.W - 36 - i * 58; b.bg.setPosition(x, 40); b.label.setPosition(x, 40); });
+      btns.forEach((b, i) => b.setPosition(s.W - 36 - i * 58, 40));
+      langCode.setPosition(langBtn.x, 62);
       ver.setPosition(s.W - 12, 72);
     });
 
@@ -190,12 +195,6 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     }
   }
 
-  makeUtilBtn(text, fn) {
-    const bg = window.Layout.fixed(this.add.circle(0, 0, 24, 0x0c243b, 0.85).setStrokeStyle(2, 0x54a0ff).setInteractive({ useHandCursor: true }));
-    const label = window.Layout.fixed(this.add.text(0, 0, text, { fontSize: '16px', fontFamily: window.FONT_TITLE, color: '#fff' }).setOrigin(0.5));
-    bg.on('pointerdown', fn);
-    return { bg, label };
-  }
 };
 
 window.GameScene = class GameScene extends Phaser.Scene {
@@ -256,7 +255,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.levelDef.bucket) {
       this.bucketSprite = this.add.sprite(this.levelDef.bucket.x, this.levelDef.bucket.y, 'bucket')
         .setOrigin(0.5, 0).setDepth(22);
-      this.bucketBaseScale = 56 / this.bucketSprite.height;
+      this.bucketBaseScale = 46 / this.bucketSprite.width;
       this.bucketSprite.setScale(this.bucketBaseScale);
       this.bucketState = 'hanging';
     }
@@ -286,8 +285,14 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: intro, scale: 1, duration: 300, ease: 'Back.easeOut' });
     this.tweens.add({ targets: intro, alpha: 0, delay: 1100, duration: 400, onComplete: () => intro.destroy() });
 
-    const bubble = this.add.image(this.olive.sprite.x - 120, this.olive.sprite.y - 60, 'catch_bubble').setDepth(40);
-    bubble.setScale(170 / bubble.width);
+    const bubble = this.add.container(this.olive.sprite.x - 120, this.olive.sprite.y - 60).setDepth(40);
+    const bIm = this.add.image(0, 0, 'bubble');
+    bIm.setScale(190 / bIm.width);
+    const bTx = this.add.text(0, -8, window.I18N.t('catch'), {
+      fontSize: '22px', fontFamily: window.FONT_TITLE, color: '#c0392b', align: 'center', lineSpacing: -2
+    }).setOrigin(0.5);
+    if (bTx.width > 150) bTx.setScale(150 / bTx.width);
+    bubble.add([bIm, bTx]);
     this.tweens.add({ targets: bubble, alpha: 0, delay: 1800, duration: 500, onComplete: () => bubble.destroy() });
   }
 
@@ -369,7 +374,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
         const hitX = (this.levelDef.bucket ? this.levelDef.bucket.x : 640) + 34;
         this.tweens.killTweensOf(this.punchBagSprite);
         this.punchBagSprite.x = startX;
+        this.punchBagSprite.setTexture('punchbag_swing').setFlipX(hitX < startX);
+        this.punchBagSprite.setScale(95 / this.punchBagSprite.height);
+        const bagRest = () => { this.punchBagSprite.setTexture('punchbag').setFlipX(false); this.punchBagSprite.setScale(95 / this.punchBagSprite.height); };
         this.tweens.add({
+          onComplete: bagRest,
           targets: this.punchBagSprite,
           x: hitX,
           duration: 280,
@@ -380,9 +389,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
               this.bucketState = 'falling';
               window.AudioManager.play(this, 'sfx_bucket_drop');
               this.bucketVy = 30;
-              this.bucketSprite.setOrigin(0.5, 0.5);
-              this.bucketSprite.y += this.bucketSprite.displayHeight * 0.5;
-              this.tweens.add({ targets: this.bucketSprite, angle: 180, duration: 220, ease: 'Quad.easeOut' });
+              // halattan kopar: ters kova görseli, kovanın gövdesinin ortasından düşer
+              const top = this.bucketSprite.y, h = this.bucketSprite.displayHeight;
+              this.bucketSprite.setTexture('bucket_head').setOrigin(0.5, 0.5);
+              this.bucketSprite.setScale(46 / this.bucketSprite.width);
+              this.bucketSprite.y = top + h - this.bucketSprite.displayHeight * 0.5;
             }
           }
         });
@@ -493,8 +504,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
           window.AudioManager.play(this, 'sfx_bucket_hit');
           this.bucketTimer = window.GAME_CONFIG.bucketStunSec;
           this.bluto.putBucketOnHead(window.GAME_CONFIG.bucketStunSec);
-          this.bucketSprite.setOrigin(0.5, 0.5);
-          this.bucketSprite.setAngle(180);
           this.addScore(500);
           this.showPopup(bx, by - 25, '+500', '#ffd32a');
           return;
@@ -525,8 +534,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
       if (this.bucketTimer <= 0) {
         this.bucketState = 'hanging';
         this.bucketVy = 0;
-        this.bucketSprite.setOrigin(0.5, 0);
-        this.bucketSprite.setAngle(0);
+        this.bucketSprite.setTexture('bucket').setOrigin(0.5, 0).setAngle(0);
+        this.bucketSprite.setScale(this.bucketBaseScale);
         this.bucketSprite.setPosition(this.levelDef.bucket.x, this.levelDef.bucket.y);
         this.bucketSprite.setVisible(true);
       }
@@ -571,13 +580,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     // Bölüm sonu bonusu: ödüllü reklam izlenirse +bonus ve bu sefer geçiş reklamı yok
     const bonusPts = window.GAME_CONFIG.levelBonus * (this.loop + 1);
     let decided = false;
-    const bonusBtn = window.Layout.fixed(this.add.text(0, 0, `▶ +${bonusPts} ${window.I18N.t('bonus')}`, {
-      fontSize: '30px', fontFamily: window.FONT_TITLE, color: '#fff', backgroundColor: '#2e8b57', padding: { x: 18, y: 10 }, stroke: '#07111e', strokeThickness: 4
-    }).setOrigin(0.5).setDepth(85).setInteractive({ useHandCursor: true }));
     const s = window.Layout.size(this);
-    bonusBtn.setPosition(s.W / 2, s.H / 2 + 70);
-    this.tweens.add({ targets: bonusBtn, scale: 1.08, duration: 420, yoyo: true, repeat: -1 });
-    bonusBtn.on('pointerdown', () => {
+    const bonusBtn = window.Layout.fixed(window.ImgButton(this, 'btn_green', `+${bonusPts} ${window.I18N.t('bonus')}`, 270, () => {
       if (decided) return;
       decided = true;
       bonusBtn.destroy();
@@ -586,7 +590,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
         window.AudioManager.play(this, 'sfx_spinach');
         next(bonusPts);
       });
-    });
+    }, { ad: true, size: 30, depth: 85 }));
+    bonusBtn.setPosition(s.W / 2, s.H / 2 + 80);
+    this.tweens.add({ targets: bonusBtn, scale: 1.06, duration: 420, yoyo: true, repeat: -1 });
     this.time.delayedCall(3200, () => {
       if (decided) return;
       decided = true;
@@ -624,17 +630,16 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
       }), 'retry');
     });
 
-    const saveCard = this.add.image(640, 640, 'panel_saveme_ad').setInteractive({ useHandCursor: true });
-    saveCard.setScale(440 / saveCard.width);
     // Beni kurtar: ödüllü reklam izlenirse kaldığı bölümden 1 canla devam (oyun başına bir kez değil, her seferinde)
-    saveCard.on('pointerdown', () => {
+    const saveCard = window.ImgButton(this, 'btn_green', window.I18N.t('saveMe'), 300, () => {
       window.Ads.rewarded((ok) => {
         if (!ok) { window.toast(this, window.I18N.t('adNotReady')); return; }
         this.scene.start('GameScene', {
           level: this.lastLevel, score: this.lastScore, lives: 1, speedBoost: this.speedBoost
         });
       });
-    });
+    }, { ad: true, size: 34 }).setPosition(640, 640);
+    this.tweens.add({ targets: saveCard, scale: 1.05, duration: 500, yoyo: true, repeat: -1 });
 
     const ver = window.Layout.fixed(this.add.text(0, 20, window.GAME_CONFIG.version, {
       fontSize: '14px', fontFamily: window.FONT_BODY, color: '#ffffff', stroke: '#07111e', strokeThickness: 3

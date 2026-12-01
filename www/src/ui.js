@@ -1,3 +1,38 @@
+// Ortak görsel düğme (v0.020 denizci seti): arka plan görseli + üstüne kodla yazı (17 dil) + istenirse sağ üstte reklam rozeti.
+// Hepsi tek fonksiyondan: yeni düğme = window.ImgButton(...).
+window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
+  const c = scene.add.container(0, 0).setDepth(opts.depth || 96);
+  const bg = scene.add.image(0, 0, key);
+  bg.setScale(width / bg.width).setInteractive({ useHandCursor: true });
+  const label = scene.add.text(0, opts.textDy || 4, text, {
+    fontSize: (opts.size || 26) + 'px', fontFamily: window.FONT_TITLE, color: opts.color || '#ffffff',
+    stroke: '#07111e', strokeThickness: 5, align: 'center'
+  }).setOrigin(0.5);
+  const fit = () => { const m = width * 0.78; label.setScale(label.width > m ? m / label.width : 1); };
+  fit();
+  c.add([bg, label]);
+  if (opts.ad) {
+    const b = scene.add.image(width * 0.44, -bg.displayHeight * 0.36, 'badge_ad');
+    b.setScale(Math.min(46, width * 0.22) / b.width);
+    c.add(b);
+  }
+  c.once('destroy', () => scene.tweens.killTweensOf(c));
+  bg.on('pointerdown', (p) => { p.event?.stopPropagation?.(); fn(); if (c.active) scene.tweens.add({ targets: bg, scale: bg.scale * 0.92, duration: 70, yoyo: true }); });
+  c.setLabel = (t) => { label.setText(t); fit(); };
+  c.bg = bg;
+  return c;
+};
+
+// Ortak yuvarlak ikon düğmesi (ekrana sabit): ses, duraklat, tam ekran, dil...
+window.UtilButton = (scene, key, onClick, size = 54) => {
+  const im = window.Layout.fixed(scene.add.image(0, 0, key).setDepth(96).setInteractive({ useHandCursor: true }));
+  const base = size / im.width;
+  im.setScale(base);
+  im.on('pointerdown', (p) => { p.event?.stopPropagation?.(); im.setScale(base * 0.88); scene.time.delayedCall(90, () => im.setScale(base)); onClick(); });
+  im.setIcon = (k) => { im.setTexture(k); im.setScale(size / im.width); };
+  return im;
+};
+
 // Oyun içi arayüz: HUD, sağ üst düğmeler, dokunmatik kontroller, duraklatma paneli.
 // Hepsi ekrana sabit (Layout.fixed) ve ekran kenarına göre yerleşir (layout()).
 window.GameUI = class GameUI {
@@ -28,18 +63,20 @@ window.GameUI = class GameUI {
 
     // ---- sağ üst: düğmeler (sağdan sola) + canlar ----
     this.utilBtns = [];
-    if (!window.PLATFORM.app) this.utilBtns.push(this.createUtilityButton('⛶', () => window.Fullscreen.toggle()));
-    this.pauseBtn = this.createUtilityButton('II', () => this.setPaused(true));
+    if (!window.PLATFORM.app) this.utilBtns.push(this.createUtilityButton('ic_fullscreen', () => window.Fullscreen.toggle()));
+    this.pauseBtn = this.createUtilityButton('ic_pause', () => this.setPaused(true));
     this.utilBtns.push(this.pauseBtn);
-    this.muteBtn = this.createUtilityButton(window.AudioManager.muted ? '🔇' : '🔊', () => {
-      this.muteBtn.label.setText(window.AudioManager.toggleMute() ? '🔇' : '🔊');
+    const soundKey = () => (window.AudioManager.muted ? 'ic_sound_off' : 'ic_sound_on');
+    this.muteBtn = this.createUtilityButton(soundKey(), () => {
+      window.AudioManager.toggleMute();
+      this.muteBtn.setIcon(soundKey());
     });
     this.utilBtns.push(this.muteBtn);
 
     this.lifeIcons = [];
     for (let i = 0; i < 3; i++) {
-      const icon = F(scene.add.image(0, 40, 'popeye_head').setDepth(91));
-      icon.setScale(34 / icon.height);
+      const icon = F(scene.add.image(0, 40, 'medal_popeye').setDepth(91));
+      icon.setScale(38 / icon.height);
       this.lifeIcons.push(icon);
     }
     this.versionText = F(scene.add.text(0, 72, window.GAME_CONFIG.version, { fontSize: '13px', fontFamily: window.FONT_BODY, color: '#9bb8d3' })
@@ -54,7 +91,7 @@ window.GameUI = class GameUI {
   // Ekran kenarlarına göre yerleştir (ilk açılışta ve ekran boyu değişince)
   layout(s) {
     const W = s.W, H = s.H;
-    this.utilBtns.forEach((b, i) => { const x = W - 36 - i * 58; b.bg.setPosition(x, 40); b.label.setPosition(x, 40); });
+    this.utilBtns.forEach((b, i) => b.setPosition(W - 36 - i * 58, 40));
     const livesRight = W - 36 - this.utilBtns.length * 58 + 10;
     this.lifeIcons.forEach((ic, i) => ic.setPosition(livesRight - (2 - i) * 38, 40));
     this.livesLeft = livesRight - 2 * 38 - 20;
@@ -72,18 +109,7 @@ window.GameUI = class GameUI {
     return 16 + GameUI.HUD_W < W / 2 - half && this.livesLeft > W / 2 + half;
   }
 
-  createUtilityButton(text, onClick) {
-    const bg = window.Layout.fixed(this.scene.add.circle(0, 0, 24, 0x0c243b, 0.85)
-      .setDepth(95).setStrokeStyle(2, 0x54a0ff, 0.9).setInteractive({ useHandCursor: true }));
-    const label = window.Layout.fixed(this.scene.add.text(0, 0, text, {
-      fontSize: '16px', fontFamily: window.FONT_TITLE, color: '#ffffff'
-    }).setOrigin(0.5).setDepth(96));
-    bg.on('pointerdown', (pointer) => {
-      pointer.event?.stopPropagation?.();
-      onClick();
-    });
-    return { bg, label };
-  }
+  createUtilityButton(key, onClick) { return window.UtilButton(this.scene, key, onClick); }
 
   createTouchControls() {
     const alpha = 0.78;
@@ -138,19 +164,12 @@ window.GameUI = class GameUI {
     const s = this.scene;
     const c = s.add.container(0, 0).setDepth(200).setScrollFactor(0).setVisible(false);
     const shade = s.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.6).setInteractive();
-    const box = s.add.rectangle(0, 0, 420, 260, 0x081a2b, 0.95).setStrokeStyle(3, 0x3fa9f5);
-    this.pauseTitle = s.add.text(0, -80, '', { fontSize: '40px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 6 }).setOrigin(0.5);
-    const items = [shade, box, this.pauseTitle];
-    const mkBtn = (y, color, fn) => {
-      const r = s.add.rectangle(0, y, 260, 58, color, 1).setStrokeStyle(2, 0xffffff).setInteractive({ useHandCursor: true });
-      const t = s.add.text(0, y, '', { fontSize: '24px', fontFamily: window.FONT_TITLE, color: '#fff', stroke: '#07111e', strokeThickness: 4 }).setOrigin(0.5);
-      r.on('pointerdown', fn);
-      items.push(r, t);
-      return t;
-    };
-    this.resumeText = mkBtn(0, 0x2e8b57, () => this.setPaused(false));
-    this.menuText = mkBtn(76, 0x8b2e2e, () => { this.setPaused(false); s.goMenu(); });
-    c.add(items);
+    const box = s.add.image(0, 0, 'panel_board');
+    box.setScale(460 / box.width);
+    this.pauseTitle = s.add.text(0, -96, '', { fontSize: '46px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 7 }).setOrigin(0.5);
+    this.resumeBtn = window.ImgButton(s, 'btn_green', '', 230, () => this.setPaused(false)).setPosition(0, -6);
+    this.menuBtn = window.ImgButton(s, 'btn_red', '', 230, () => { this.setPaused(false); s.goMenu(); }).setPosition(0, 104);
+    c.add([shade, box, this.pauseTitle, this.resumeBtn, this.menuBtn]);
     this.pausePanel = c;
   }
 
@@ -188,8 +207,8 @@ window.GameUI = class GameUI {
     this.updateScore(this.lastScore);
     this.updateLevel(this.lastLevel);
     this.pauseTitle.setText(window.I18N.t('paused'));
-    this.resumeText.setText(window.I18N.t('resume'));
-    this.menuText.setText(window.I18N.t('menu'));
+    this.resumeBtn.setLabel(window.I18N.t('resume'));
+    this.menuBtn.setLabel(window.I18N.t('menu'));
   }
   updateLives(lives) {
     for (let i = 0; i < this.lifeIcons.length; i++) this.lifeIcons[i].setVisible(i < lives);

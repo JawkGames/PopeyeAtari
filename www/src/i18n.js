@@ -23,8 +23,8 @@ window.I18N = (() => {
     ur: row('لیول', 'اسکور', 'دل', 'رفتار +1!', 'لیول مکمل!', 'پالک کی طاقت!', 'رکا ہوا', 'جاری رکھیں', 'مینو', 'اشتہار تیار نہیں، دوبارہ کوشش کریں')
   };
   // Sonradan eklenen anahtarlar: en + tr yeterli, diğer diller İngilizceden düşer
-  Object.assign(strings.en, { best: 'BEST', bonus: 'BONUS', offerSpinach: 'SPINACH!', offerLife: '+1 LIFE', offerDouble: 'SCORE x2', offerSlow: 'SLOW TIME' });
-  Object.assign(strings.tr, { best: 'REKOR', bonus: 'BONUS', offerSpinach: 'ISPANAK!', offerLife: '+1 CAN', offerDouble: 'SKOR x2', offerSlow: 'YAVAŞ ZAMAN' });
+  Object.assign(strings.en, { best: 'BEST', bonus: 'BONUS', offerSpinach: 'SPINACH!', offerLife: '+1 LIFE', offerDouble: 'SCORE x2', offerSlow: 'SLOW TIME', catch: 'POPEYE!!\nCATCH ♥', saveMe: 'SAVE ME!', speedAd: '+1 SPEED' });
+  Object.assign(strings.tr, { best: 'REKOR', bonus: 'BONUS', offerSpinach: 'ISPANAK!', offerLife: '+1 CAN', offerDouble: 'SKOR x2', offerSlow: 'YAVAŞ ZAMAN', catch: 'TEMEL REİS!!\nYAKALA ♥', saveMe: 'BENİ KURTAR!', speedAd: '+1 HIZ' });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

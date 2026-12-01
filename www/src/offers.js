@@ -4,11 +4,11 @@
 window.BOOSTS = {
   spinach: { icon: 'spinach', label: 'offerSpinach', can: (s) => !s.player.hasSpinach,
     apply: (s) => s.player.activateSpinach(12) },
-  life: { icon: 'popeye_head', label: 'offerLife', can: (s) => s.lives < window.GAME_CONFIG.initialLives,
+  life: { icon: 'badge_life', label: 'offerLife', can: (s) => s.lives < window.GAME_CONFIG.initialLives,
     apply: (s) => { s.lives++; s.ui.updateLives(s.lives); } },
-  double: { icon: 'heart_0', label: 'offerDouble', can: (s) => !(s.boosts.double > 0),
+  double: { icon: 'badge_x2', label: 'offerDouble', can: (s) => !(s.boosts.double > 0),
     apply: (s) => { s.boosts.double = 60; } },
-  slow: { icon: 'bluto_walk_0', label: 'offerSlow', can: (s) => !(s.boosts.slow > 0),
+  slow: { icon: 'badge_slow', label: 'offerSlow', can: (s) => !(s.boosts.slow > 0),
     apply: (s) => { s.boosts.slow = 30; } }
 };
 
@@ -26,7 +26,8 @@ window.OfferManager = class OfferManager {
     const glow = scene.add.circle(0, 0, 50, 0xffd32a, 0.35);
     const ring = scene.add.circle(0, 0, 42, 0x0c243b, 0.92).setStrokeStyle(4, 0xffd32a).setInteractive({ useHandCursor: true });
     this.icon = scene.add.image(0, -4, 'spinach');
-    const play = scene.add.triangle(30, 28, 0, 0, 0, 18, 15, 9, 0x2ed573).setStrokeStyle(2, 0x000000);
+    const play = scene.add.image(30, -30, 'badge_ad');
+    play.setScale(30 / play.width);
     this.label = scene.add.text(0, 58, '', { fontSize: '17px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 4 }).setOrigin(0.5);
     this.btn.add([glow, ring, this.icon, play, this.label]);
     ring.on('pointerdown', (p) => { p.event?.stopPropagation?.(); this.take(); });
@@ -48,7 +49,7 @@ window.OfferManager = class OfferManager {
     const [id, b] = p;
     this.current = id;
     this.icon.setTexture(b.icon);
-    this.icon.setScale(52 / Math.max(this.icon.width, this.icon.height));
+    this.icon.setScale((b.icon.startsWith('badge_') ? 76 : 52) / Math.max(this.icon.width, this.icon.height));
     this.label.setText(window.I18N.t(b.label));
     this.visibleT = window.GAME_CONFIG.offers.visible;
     this.btn.setVisible(true).setScale(0.2);
