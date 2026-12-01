@@ -2,7 +2,7 @@
 window.FONT_TITLE = "Bangers, 'Arial Black', Impact, sans-serif";
 window.FONT_BODY = "Nunito, 'Segoe UI', Arial, sans-serif";
 window.GAME_CONFIG = {
-  version: 'v0.026',
+  version: 'v0.027',
   width: 1280,
   height: 720,
   targetHearts: 12,
@@ -28,7 +28,7 @@ window.GAME_CONFIG = {
     banner: 'ca-app-pub-7983529419004158/2900371755',
     interstitial: 'ca-app-pub-7983529419004158/9256796197',
     rewarded: 'ca-app-pub-7983529419004158/4122700264',
-    rewardedInter: '',            // ÖDÜLLÜ GEÇİŞ birim kimliği (AdMob'da açılınca yazılacak; boşken ödüllü video kullanılır)
+    rewardedInter: 'ca-app-pub-7983529419004158/1575138138',   // ödüllü geçiş (oyun içi teklif düğmesi)
     appOpen: 'ca-app-pub-7983529419004158/1193060412',
     interstitialGapMs: 90000
   }
