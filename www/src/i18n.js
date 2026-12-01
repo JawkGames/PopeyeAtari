@@ -61,6 +61,26 @@ window.I18N = (() => {
   Object.assign(strings.hi, { speedTitle: 'विज्ञापन देखें\n+1 पोपाय स्पीड', playAd: 'देखें', adBadge: 'विज्ञापन', adReward: 'विज्ञापन\nइनाम' });
   Object.assign(strings.ar, { speedTitle: 'شاهد إعلاناً\n+1 سرعة باباي', playAd: 'شاهد', adBadge: 'إعلان', adReward: 'مكافأة\nإعلان' });
   Object.assign(strings.ur, { speedTitle: 'اشتہار دیکھیں\n+1 پوپائے رفتار', playAd: 'دیکھیں', adBadge: 'اشتہار', adReward: 'اشتہار\nانعام' });
+  // v0.029: 2. bölüm notalar, 3. bölüm H-E-L-P & kurtarma, ara sahne (17 dil)
+  const v29K = ['catchNotes', 'catchHelp', 'climbRescue', 'tootToot', 'round', 'sinking'];
+  const addV29 = (l, ...v) => Object.assign(strings[l], Object.fromEntries(v29K.map((k, i) => [k, v[i]])));
+  addV29('en', 'POPEYE!!\nCATCH ♪', 'POPEYE!!\nH-E-L-P!', 'CLIMB UP!', 'TOOT! TOOT!', 'ROUND', 'HURRY!');
+  addV29('tr', 'TEMEL REİS!!\nYAKALA ♪', 'TEMEL REİS!!\nYARDIM ET!', 'YUKARI ÇIK!', 'DÜÜÜT! DÜÜÜT!', 'TUR', 'ACELE ET!');
+  addV29('es', '¡¡POPEYE!!\n¡ATRAPA ♪!', '¡¡POPEYE!!\n¡AYUDA!', '¡SUBE!', '¡PIII! ¡PIII!', 'RONDA', '¡RÁPIDO!');
+  addV29('pt', 'POPEYE!!\nPEGUE ♪', 'POPEYE!!\nSOCORRO!', 'SUBA!', 'FOM! FOM!', 'RODADA', 'RÁPIDO!');
+  addV29('de', 'POPEYE!!\nFANG ♪', 'POPEYE!!\nHILFE!', 'KLETTERE!', 'TUUT! TUUT!', 'RUNDE', 'SCHNELL!');
+  addV29('fr', 'POPEYE !!\nATTRAPE ♪', 'POPEYE !!\nÀ L\'AIDE !', 'MONTE !', 'TOUT ! TOUT !', 'MANCHE', 'VITE !');
+  addV29('it', 'POPEYE!!\nPRENDI ♪', 'POPEYE!!\nAIUTO!', 'SALI!', 'TUUT! TUUT!', 'GIRO', 'PRESTO!');
+  addV29('ru', 'ПОПАЙ!!\nЛОВИ ♪', 'ПОПАЙ!!\nПОМОГИ!', 'ЛЕЗЬ ВВЕРХ!', 'ТУ-ТУ!', 'РАУНД', 'БЫСТРЕЕ!');
+  addV29('el', 'ΠΟΠΑΪ!!\nΠΙΑΣΕ ♪', 'ΠΟΠΑΪ!!\nΒΟΗΘΕΙΑ!', 'ΑΝΕΒΑ!', 'ΤΟΥΤ! ΤΟΥΤ!', 'ΓΥΡΟΣ', 'ΓΡΗΓΟΡΑ!');
+  addV29('id', 'POPEYE!!\nTANGKAP ♪', 'POPEYE!!\nTOLONG!', 'NAIK!', 'TUT! TUT!', 'RONDE', 'CEPAT!');
+  addV29('ms', 'POPEYE!!\nTANGKAP ♪', 'POPEYE!!\nTOLONG!', 'NAIK!', 'TUT! TUT!', 'PUSINGAN', 'CEPAT!');
+  addV29('fil', 'POPEYE!!\nSALUHIN ♪', 'POPEYE!!\nTULONG!', 'UMAKYAT!', 'TOOT! TOOT!', 'ROUND', 'BILIS!');
+  addV29('af', 'POPEYE!!\nVANG ♪', 'POPEYE!!\nHELP!', 'KLIM OP!', 'TOET! TOET!', 'RONDE', 'GOU!');
+  addV29('ko', '뽀빠이!!\n잡아 ♪', '뽀빠이!!\n도와줘!', '올라가!', '뿌우! 뿌우!', '라운드', '서둘러!');
+  addV29('hi', 'पोपाय!!\nपकड़ो ♪', 'पोपाय!!\nबचाओ!', 'ऊपर चढ़ो!', 'पों! पों!', 'राउंड', 'जल्दी!');
+  addV29('ar', 'باباي!!\nالتقط ♪', 'باباي!!\nالنجدة!', 'اصعد!', 'توت! توت!', 'جولة', 'أسرع!');
+  addV29('ur', 'پوپائے!!\nپکڑو ♪', 'پوپائے!!\nمدد!', 'اوپر چڑھو!', 'توت! توت!', 'راؤنڈ', 'جلدی!');
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

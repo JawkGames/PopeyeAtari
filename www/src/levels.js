@@ -1,6 +1,46 @@
+// Toplanan nesne türleri tablosu (veri odaklı): yeni tür = buraya yeni satır.
+window.COLLECTIBLE_TYPES = {
+  heart: {
+    textures: ['heart_0'],
+    anim: 'heart_float',
+    hudIcon: 'heart_0',
+    dropSize: 17,
+    slotSize: 24,
+    color: '#ff6b81',
+    catchKey: 'catch',
+    breakEffect: 'heart'
+  },
+  note: {
+    textures: ['note_0', 'note_1', 'note_2'],
+    anim: null,
+    hudIcon: 'note_0',
+    dropSize: 24,
+    slotSize: 26,
+    color: '#70a1ff',
+    catchKey: 'catchNotes',
+    breakEffect: 'splash'
+  },
+  letter: {
+    textures: ['letter_H', 'letter_E', 'letter_L', 'letter_P'],
+    sequential: true,
+    anim: null,
+    hudIcon: 'letter_H',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#ffd32a',
+    catchKey: 'catchHelp',
+    breakEffect: 'splash'
+  }
+};
+
+// Orijinal 1982 Nintendo Popeye bölüm sırası:
+// 1 = Liman (kalpler), 2 = Sokak/Bina (müzik notaları + Wimpy tahterevalli + Swee'Pea),
+// 3 = Gemi (H-E-L-P harfleri + merdiven inşası + Akbaba Bernard kaçırma sahnesi).
 window.LEVEL_DATA = {
   1: {
     bgKey: 'bg_level1',
+    collectibleType: 'heart',
+    collectionMode: 'slots',
     waterY: 655,
     oliveY: 227,                 // v0.024: ipin üstünde yürür, iki binanın arasında kalır (ip 323..975)
     oliveBounds: [345, 952],
@@ -25,11 +65,6 @@ window.LEVEL_DATA = {
       { id: 'f1',   y: 621, x1: -50, x2: 1330 }
     ],
     ladders: [
-      // Çapraz merdiven kuralı (v0.017): Popeye'nin ayak çizgisi, basamakların merdiven gövdesine (alt kiriş)
-      // birleştiği çizgi ile trabzan tarafındaki basamak uçları çizgisinin TAM ORTASIndan geçer; alt kirişin
-      // altına asla inmez, trabzanın altına da çıkmaz. Uçlar platform yüksekliğinde, arka plan görselinden ölçüldü.
-      // (dx / dy hâlâ desteklenir: çizgiyi ortada kaydırır, uçlarda 0.)
-      // v0.021: sol merdivenler 12 px sağa (88/185 alt kirişin üstündeydi, Popeye basamağın solunda kalıyordu)
       { xTop: 100, yTop: 324, xBot: 197, yBot: 421 },
       { xTop: 100, yTop: 421, xBot: 197, yBot: 525 },
       { xTop: 100, yTop: 525, xBot: 197, yBot: 621 },
@@ -42,52 +77,24 @@ window.LEVEL_DATA = {
     ]
   },
   2: {
-    bgKey: 'bg_level2',
-    waterY: 625,
-    oliveY: 168,
-    oliveBounds: [340, 760],
-    playerSpawn: { x: 640, y: 495 },
-    blutoSpawn: { x: 380, y: 390 },
-    seesaw: { x: 130, y: 495, targetY: 282 },
-    hasHag: true,
-    hasVulture: false,
-    heartSlots: [
-      { x: 40, y: 98 }, { x: 72, y: 98 }, { x: 104, y: 98 }, { x: 136, y: 98 },
-      { x: 168, y: 98 }, { x: 200, y: 98 }, { x: 40, y: 130 }, { x: 72, y: 130 },
-      { x: 104, y: 130 }, { x: 136, y: 130 }, { x: 168, y: 130 }, { x: 200, y: 130 }
-    ],
-    // Ispanak: en sağdaki iki eğik borunun üstü (2. ve 1. kat)
-    spinachSpots: [{ x: 1194, y: 348 }, { x: 1194, y: 456 }],
-    platforms: [
-      { id: 'f3', y: 282, x1: 280, x2: 1120 },
-      // v0.018: görseldeki boşluklar (orta kat 743-825, güverte 397-492) oyuna eklendi
-      { id: 'f2a', y: 390, x1: 200, x2: 743 },
-      { id: 'f2b', y: 390, x1: 825, x2: 1200 },
-      { id: 'f1a', y: 495, x1: 0, x2: 397 },
-      { id: 'f1b', y: 495, x1: 492, x2: 1280 }
-    ],
-    ladders: [
-      { xTop: 605, yTop: 168, xBot: 605, yBot: 495 },
-      { xTop: 405, yTop: 282, xBot: 338, yBot: 390 },
-      { xTop: 257, yTop: 390, xBot: 186, yBot: 495 },
-      { xTop: 1029, yTop: 282, xBot: 1110, yBot: 390 },
-      { xTop: 1045, yTop: 390, xBot: 1124, yBot: 495 }
-    ]
-  },
-  3: {
+    // Orijinal 2. bölüm: Sokak / Bina (eski level3.jpg). Müzik notaları toplanır, porte (nota çizgisi) dolar.
     bgKey: 'bg_level3',
+    collectibleType: 'note',
+    collectionMode: 'staff',
+    staffPos: { x: 545, y: 162, width: 820 },
     waterY: 655,
     oliveY: 195,
     oliveBounds: [160, 950],
     playerSpawn: { x: 520, y: 635 },
     blutoSpawn: { x: 650, y: 430 },
-    seesaw: { x: 115, y: 635, targetY: 430 },
+    seesaw: { x: 115, y: 635, targetY: 320, wimpy: true },
+    sweepea: { x: 115, y: 318 },   // tahterevalliden fırlayınca ulaşılan üst balkonda Swee'Pea bonusu
     hasHag: true,
-    hasVulture: true,
+    hasVulture: false,
     heartSlots: [
-      { x: 160, y: 168 }, { x: 227, y: 168 }, { x: 297, y: 168 }, { x: 367, y: 168 },
-      { x: 437, y: 168 }, { x: 507, y: 168 }, { x: 577, y: 168 }, { x: 647, y: 168 },
-      { x: 717, y: 168 }, { x: 787, y: 168 }, { x: 857, y: 168 }, { x: 927, y: 168 }
+      { x: 205, y: 166 }, { x: 266, y: 158 }, { x: 327, y: 164 }, { x: 388, y: 154 },
+      { x: 449, y: 162 }, { x: 510, y: 156 }, { x: 571, y: 166 }, { x: 632, y: 154 },
+      { x: 693, y: 162 }, { x: 754, y: 158 }, { x: 815, y: 166 }, { x: 876, y: 156 }
     ],
     // Ispanak: sol pencerenin pervazı (2. ve 1. kat)
     spinachSpots: [{ x: 252, y: 402 }, { x: 252, y: 504 }],
@@ -103,6 +110,41 @@ window.LEVEL_DATA = {
       { xTop: 790, yTop: 535, xBot: 790, yBot: 635 },
       { xTop: 1210, yTop: 430, xBot: 1105, yBot: 535 },
       { xTop: 1205, yTop: 535, xBot: 1105, yBot: 635 }
+    ]
+  },
+  3: {
+    // Orijinal 3. bölüm: Gemi (eski level2.jpg). H-E-L-P harfleri toplanır, Olive'e çıkan üst merdiven basamak basamak oluşur.
+    bgKey: 'bg_level2',
+    collectibleType: 'letter',
+    collectionMode: 'ladder',
+    hasKidnapIntro: true,
+    rescueLadder: { xTop: 605, yTop: 168, xBot: 605, yBot: 282 },
+    waterY: 625,
+    oliveY: 168,
+    oliveBounds: [340, 760],
+    playerSpawn: { x: 640, y: 495 },
+    blutoSpawn: { x: 380, y: 390 },
+    seesaw: { x: 130, y: 495, targetY: 282, wimpy: false },
+    hasHag: true,
+    hasVulture: true,
+    heartSlots: [], // Merdiven basamakları rescueLadder boyunca otomatik hesaplanır
+    // Ispanak: en sağdaki iki eğik borunun üstü (2. ve 1. kat)
+    spinachSpots: [{ x: 1194, y: 348 }, { x: 1194, y: 456 }],
+    platforms: [
+      { id: 'f4_top', y: 168, x1: 300, x2: 960 }, // Olive'in tepesi (merdiven tamamlanınca çıkılır)
+      { id: 'f3', y: 282, x1: 280, x2: 1120 },
+      { id: 'f2a', y: 390, x1: 200, x2: 743 },
+      { id: 'f2b', y: 390, x1: 825, x2: 1200 },
+      { id: 'f1a', y: 495, x1: 0, x2: 397 },
+      { id: 'f1b', y: 495, x1: 492, x2: 1280 }
+    ],
+    ladders: [
+      // Üst merdiven (y=168..282) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
+      { xTop: 605, yTop: 282, xBot: 605, yBot: 495 },
+      { xTop: 405, yTop: 282, xBot: 338, yBot: 390 },
+      { xTop: 257, yTop: 390, xBot: 186, yBot: 495 },
+      { xTop: 1029, yTop: 282, xBot: 1110, yBot: 390 },
+      { xTop: 1045, yTop: 390, xBot: 1124, yBot: 495 }
     ]
   }
 };

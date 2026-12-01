@@ -1,7 +1,11 @@
 window.OliveManager = class OliveManager {
-  constructor(scene, levelDef) {
+  constructor(scene, levelDef, onItemSunk) {
     this.scene = scene;
     this.levelDef = levelDef;
+    this.onItemSunk = onItemSunk;
+    this.cType = levelDef.collectibleType || 'heart';
+    this.cDef = window.COLLECTIBLE_TYPES[this.cType] || window.COLLECTIBLE_TYPES.heart;
+
     const midX = (levelDef.oliveBounds[0] + levelDef.oliveBounds[1]) * 0.5;
     this.sprite = scene.add.sprite(midX, levelDef.oliveY, 'olive_walk_0').setOrigin(0.5, 1).setDepth(17);
     this.baseScale = 68 / this.sprite.height;
@@ -11,7 +15,9 @@ window.OliveManager = class OliveManager {
     this.state = 'walk';
     this.timer = 0.5;
     this.dropCount = 0;
+    this.seqIdx = 0;
     this.items = [];
+    this.paused = false;
   }
 
   pickNewTarget() {
@@ -19,6 +25,16 @@ window.OliveManager = class OliveManager {
     this.targetX = Phaser.Math.FloatBetween(minX, maxX);
     const dir = this.targetX >= this.sprite.x ? 1 : -1;
     this.sprite.setScale(dir * this.baseScale, this.baseScale);
+  }
+
+  nextCollectibleTexture() {
+    const texs = this.cDef.textures;
+    if (this.cDef.sequential) {
+      const k = texs[this.seqIdx % texs.length];
+      this.seqIdx++;
+      return k;
+    }
+    return texs[Math.floor(Math.random() * texs.length)];
   }
 
   spawnDrop() {
@@ -30,23 +46,55 @@ window.OliveManager = class OliveManager {
       sp.setScale(window.GAME_CONFIG.spinachSize / sp.height);
       this.items.push({ type: 'spinach', sprite: sp, baseX: sp.x, t: 0, vy: 34, landed: false });
     } else {
-      const sp = this.scene.add.sprite(this.sprite.x, this.sprite.y - 30, 'heart_0').setDepth(16);
-      sp.setScale(17 / sp.height);       // düşen kalp (v0.016: %50 küçültüldü)
-      sp.play('heart_float');
-      this.items.push({ type: 'heart', sprite: sp, baseX: sp.x, t: Math.random() * 6, vy: 26 });
+      const texKey = this.nextCollectibleTexture();
+      const sp = this.scene.add.sprite(this.sprite.x, this.sprite.y - 30, texKey).setDepth(16);
+      sp.setScale(this.cDef.dropSize / sp.height);
+      if (this.cDef.anim) sp.play(this.cDef.anim);
+      this.items.push({
+        type: 'collectible',
+        texKey,
+        sprite: sp,
+        baseX: sp.x,
+        t: Math.random() * 6,
+        vy: 26,
+        sinking: false,
+        sinkTimer: 0
+      });
     }
   }
 
-  spawnBrokenHeart(x, y) {
-    const l = this.scene.add.sprite(x - 10, y, 'heart_broken_L').setDepth(25);
-    const r = this.scene.add.sprite(x + 10, y, 'heart_broken_R').setDepth(25);
-    l.setScale(32 / l.height);
-    r.setScale(32 / r.height);
-    this.scene.tweens.add({ targets: l, x: x - 34, y: y + 24, angle: -30, alpha: 0, duration: 600, onComplete: () => l.destroy() });
-    this.scene.tweens.add({ targets: r, x: x + 34, y: y + 24, angle: 30, alpha: 0, duration: 600, onComplete: () => r.destroy() });
+  spawnSinkEffect(x, y) {
+    window.AudioManager.play(this.scene, 'sfx_splash', 0.7);
+    if (this.cDef.breakEffect === 'heart') {
+      const l = this.scene.add.sprite(x - 10, y, 'heart_broken_L').setDepth(25);
+      const r = this.scene.add.sprite(x + 10, y, 'heart_broken_R').setDepth(25);
+      l.setScale(32 / l.height);
+      r.setScale(32 / r.height);
+      this.scene.tweens.add({ targets: l, x: x - 34, y: y + 24, angle: -30, alpha: 0, duration: 600, onComplete: () => l.destroy() });
+      this.scene.tweens.add({ targets: r, x: x + 34, y: y + 24, angle: 30, alpha: 0, duration: 600, onComplete: () => r.destroy() });
+    } else if (this.scene.textures.exists('splash_0')) {
+      const sp = this.scene.add.image(x, y, 'splash_0').setOrigin(0.5, 0.9).setDepth(25);
+      sp.setScale(0.6);
+      this.scene.tweens.add({ targets: sp, alpha: 0, y: y - 16, duration: 550, onComplete: () => sp.destroy() });
+    }
+  }
+
+  hasSinkingItem() {
+    return this.items.some(it => it.type === 'collectible' && it.sinking);
+  }
+
+  clearSinkingItems() {
+    for (let i = this.items.length - 1; i >= 0; i--) {
+      if (this.items[i].sinking) {
+        this.items[i].sprite.destroy();
+        this.items.splice(i, 1);
+      }
+    }
   }
 
   update(dt) {
+    if (this.paused) return;
+
     if (this.state === 'walk') {
       this.sprite.play('olive_walk', true);
       const dx = this.targetX - this.sprite.x;
@@ -75,13 +123,31 @@ window.OliveManager = class OliveManager {
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i];
       it.t += dt;
-      if (it.type === 'heart') {
-        it.sprite.y += it.vy * dt;
-        it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
-        if (it.sprite.y >= this.levelDef.waterY - 6) {
-          this.spawnBrokenHeart(it.sprite.x, this.levelDef.waterY - 10);
-          it.sprite.destroy();
-          this.items.splice(i, 1);
+      if (it.type === 'collectible') {
+        if (!it.sinking) {
+          it.sprite.y += it.vy * dt;
+          it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
+          if (it.sprite.y >= this.levelDef.waterY - 14) {
+            // Orijinal "Item Sinking" mekaniği: hemen kaybolmaz, suda batmaya başlar!
+            it.sinking = true;
+            it.sinkTimer = window.GAME_CONFIG.itemSinkSec;
+            it.sinkBaseY = this.levelDef.waterY - 14;
+          }
+        } else {
+          it.sinkTimer -= dt;
+          const progress = 1 - Math.max(0, it.sinkTimer / window.GAME_CONFIG.itemSinkSec);
+          it.sprite.y = it.sinkBaseY + progress * 22 + Math.sin(it.t * 10) * 2.5;
+          // Batarken dikkat çekici kırmızı/beyaz yanıp sönme
+          const flash = Math.floor(it.t * 10) % 2 === 0;
+          if (flash) it.sprite.setTint(0xff5252);
+          else it.sprite.clearTint();
+          if (it.sinkTimer <= 0) {
+            const sx = it.sprite.x;
+            this.spawnSinkEffect(sx, this.levelDef.waterY - 6);
+            it.sprite.destroy();
+            this.items.splice(i, 1);
+            if (this.onItemSunk) this.onItemSunk(sx, this.levelDef.waterY - 10);
+          }
         }
       } else if (it.type === 'spinach') {
         if (!it.landed) {
@@ -156,5 +222,77 @@ window.SpinachSpots = class SpinachSpots {
     this.item = null;
     this.timer = this.nextWait();
     return true;
+  }
+};
+
+// 2. bölüm tahterevallisinde oturan Wimpy: Popeye öbür uca atlayınca havalanır ve geri oturur
+window.WimpySeesaw = class WimpySeesaw {
+  constructor(scene, seesawDef) {
+    this.scene = scene;
+    this.baseX = seesawDef.x - 36;
+    this.baseY = seesawDef.y - 12;
+    this.sprite = scene.add.image(this.baseX, this.baseY, 'wimpy_sit').setOrigin(0.5, 1).setDepth(16);
+    this.sprite.setScale(66 / this.sprite.height);
+    this.bouncing = false;
+  }
+  bounce() {
+    if (this.bouncing) return;
+    this.bouncing = true;
+    this.sprite.setTexture('wimpy_jump');
+    this.sprite.setScale(66 / this.sprite.height);
+    this.scene.tweens.add({
+      targets: this.sprite,
+      y: this.baseY - 78,
+      duration: 280,
+      ease: 'Quad.easeOut',
+      yoyo: true,
+      onComplete: () => {
+        this.bouncing = false;
+        this.sprite.setTexture('wimpy_sit');
+        this.sprite.setScale(66 / this.sprite.height);
+      }
+    });
+  }
+};
+
+// 2. bölümde üst balkonda periyodik beliren Swee'Pea bonusu (+500 puan)
+window.SweePeaBonus = class SweePeaBonus {
+  constructor(scene, pos) {
+    this.scene = scene;
+    this.pos = pos;
+    this.sprite = scene.add.image(pos.x, pos.y, 'sweepea_0').setOrigin(0.5, 1).setDepth(16).setVisible(false);
+    this.sprite.setScale(48 / this.sprite.height);
+    this.active = false;
+    this.timer = 6.0;
+    this.visibleTimer = 0;
+  }
+  update(dt) {
+    if (this.active) {
+      this.visibleTimer -= dt;
+      this.sprite.y = this.pos.y + Math.sin(this.visibleTimer * 5) * 3;
+      if (this.visibleTimer <= 0) {
+        this.active = false;
+        this.sprite.setVisible(false);
+        this.timer = Phaser.Math.FloatBetween(14, 22);
+      }
+      return;
+    }
+    this.timer -= dt;
+    if (this.timer <= 0) {
+      this.active = true;
+      this.visibleTimer = 11.0;
+      this.sprite.setPosition(this.pos.x, this.pos.y).setVisible(true).setAlpha(0);
+      this.scene.tweens.add({ targets: this.sprite, alpha: 1, duration: 250 });
+    }
+  }
+  tryCollect(px, py) {
+    if (!this.active) return false;
+    if (Math.hypot(this.sprite.x - px, (this.sprite.y - 24) - py) < 52) {
+      this.active = false;
+      this.sprite.setVisible(false);
+      this.timer = Phaser.Math.FloatBetween(18, 28);
+      return true;
+    }
+    return false;
   }
 };

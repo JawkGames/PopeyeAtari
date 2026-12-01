@@ -56,7 +56,8 @@ window.PopeyePlayer = class PopeyePlayer {
     if (this.state === 'dead') return;
     this.state = 'launch';
     this.launchTargetY = targetY;
-    this.vy = -560;
+    const dy = Math.max(80, this.sprite.y - targetY);
+    this.vy = -Math.sqrt(2 * window.GAME_CONFIG.gravity * (dy + 42));
     this.sprite.play('popeye_jump', true);
     this.setFacing(this.facing);
     window.AudioManager.play(this.scene, 'sfx_seesaw');
@@ -97,7 +98,7 @@ window.PopeyePlayer = class PopeyePlayer {
   }
 
   pickRandomSafeSpawn() {
-    const plats = this.levelDef.platforms.filter(p => (p.x2 - p.x1) >= 120);
+    const plats = this.levelDef.platforms.filter(p => p.id !== 'f4_top' && (p.x2 - p.x1) >= 120);
     const blutoX = this.scene.bluto ? this.scene.bluto.x : -999;
     const blutoY = this.scene.bluto ? this.scene.bluto.y : -999;
     let best = { x: this.levelDef.playerSpawn.x, y: this.levelDef.playerSpawn.y };

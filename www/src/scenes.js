@@ -46,15 +46,12 @@ window.BootScene = class BootScene extends Phaser.Scene {
     for (let i = 0; i < 4; i++) this.load.image(`olive_walk_${i}`, `assets/sprites/olive_walk_${i}.png`);
     this.load.image('olive_kiss_0', 'assets/sprites/olive_kiss_0.png');
     this.load.image('olive_kiss_1', 'assets/sprites/olive_kiss_1.png');
+    this.load.image('olive_panic_0', 'assets/sprites/olive_panic_0.png');
     this.load.image('olive_win_0', 'assets/sprites/olive_win_0.png');
 
     for (let i = 0; i < 3; i++) this.load.image(`hag_${i}`, `assets/sprites/hag_${i}.png`);
     this.load.image('vulture_0', 'assets/sprites/vulture_0.png');
     this.load.image('vulture_1', 'assets/sprites/vulture_1.png');
-    this.load.image('barrel_0', 'assets/sprites/barrel_0.png');
-    this.load.image('barrel_break_0', 'assets/sprites/barrel_break_0.png');
-    this.load.image('barrel_break_1', 'assets/sprites/barrel_break_1.png');
-    this.load.image('barrel_break_2', 'assets/sprites/barrel_break_2.png');
     this.load.image('skull_0', 'assets/sprites/skull_0.png');
     this.load.image('heart_0', 'assets/sprites/heart_0.png');
     this.load.image('heart_1', 'assets/sprites/heart_1.png');
@@ -69,6 +66,13 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('punchbag', 'assets/sprites/punchbag.png');
     this.load.image('punchbag_swing', 'assets/sprites/punchbag_swing.png');
     this.load.image('l1_handrails', 'assets/sprites/l1_handrails.png');
+
+    // v0.029: orijinal Nintendo Popeye eksik sprite'ları (notalar, H-E-L-P, şişe, merdiven basamağı, porte, Wimpy, Swee'Pea, Bernard, ara sahne)
+    ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
+      'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
+      'ladder_rung', 'music_staff', 'splash_0', 'pipe_puff',
+      'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'bernard_carry', 'popeye_face_0', 'popeye_face_1']
+      .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
   create() {
@@ -121,7 +125,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.anims.create({ key: 'hag_walk', frames: seq('hag', 3), frameRate: 6, repeat: -1 });
     this.anims.create({ key: 'vulture_fly', frames: [{ key: 'vulture_0' }, { key: 'vulture_1' }], frameRate: 6, repeat: -1 });
     this.anims.create({ key: 'heart_float', frames: [{ key: 'heart_0' }, { key: 'heart_1' }, { key: 'heart_2' }, { key: 'heart_1' }], frameRate: 5, repeat: -1 });
-    this.anims.create({ key: 'barrel_break', frames: [{ key: 'barrel_break_0' }, { key: 'barrel_break_1' }, { key: 'barrel_break_2' }], frameRate: 10, repeat: 0 });
+    this.anims.create({ key: 'bottle_break', frames: [{ key: 'bottle_break_0' }, { key: 'bottle_break_1' }, { key: 'bottle_break_2' }], frameRate: 10, repeat: 0 });
   }
 };
 
@@ -141,7 +145,7 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     playZone.on('pointerdown', () => {
       window.AudioManager.play(this, 'sfx_click');
       this.scene.start('GameScene', {
-        level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost
+        level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: true
       });
     });
 
@@ -190,12 +194,11 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     });
 
     if (!window.GAME_CONFIG.isAndroidBuild) {
-      this.input.keyboard.on('keydown-ONE', () => this.scene.start('GameScene', { level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-ONE', () => this.scene.start('GameScene', { level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: true }));
       this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
     }
   }
-
 };
 
 window.GameScene = class GameScene extends Phaser.Scene {
@@ -206,16 +209,24 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.score = data.score || 0;
     this.lives = data.lives !== undefined ? data.lives : window.GAME_CONFIG.initialLives;
     this.speedBoost = !!data.speedBoost;
+    this.freshStart = !!data.freshStart;
     this.heartsCollected = 0;
     this.levelWon = false;
+    this.introLock = false;
+    this.ladderReady = false;
+    this.currentMusicMode = null;
     this.boosts = { double: 0, slow: 0 };
   }
 
   create() {
     const mapIdx = ((this.levelNum - 1) % 3) + 1;
+    this.mapIdx = mapIdx;
     this.loop = Math.floor((this.levelNum - 1) / 3);          // kaçıncı tur (0 = ilk tur)
     const speedScale = 1 + this.loop * 0.22;
-    this.levelDef = window.LEVEL_DATA[mapIdx];
+    const rawDef = window.LEVEL_DATA[mapIdx];
+    // Kopya al: 3. bölümde rescueLadder tamamlanınca sadece bu koşuda eklensin
+    this.levelDef = Object.assign({}, rawDef, { ladders: rawDef.ladders.slice() });
+    this.cDef = window.COLLECTIBLE_TYPES[this.levelDef.collectibleType] || window.COLLECTIBLE_TYPES.heart;
 
     this.add.image(640, 360, this.levelDef.bgKey).setDisplaySize(1280, 720).setDepth(0);
     this.handrailsOverlay = null;
@@ -223,23 +234,43 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.handrailsOverlay = this.add.image(640, 360, 'l1_handrails').setDisplaySize(1280, 720).setDepth(5);
     }
 
+    // 2. bölüm (Sokak): notaların dizileceği nota çizgisi (porte)
+    if (this.levelDef.collectionMode === 'staff' && this.levelDef.staffPos) {
+      const sp = this.levelDef.staffPos;
+      const staff = this.add.image(sp.x, sp.y, 'music_staff').setDepth(12);
+      staff.setScale(sp.width / staff.width);
+    }
+
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
     this.bluto = new window.BlutoEnemy(this, this.levelDef.blutoSpawn.x, this.levelDef.blutoSpawn.y, this.levelDef, speedScale);
-    this.olive = new window.OliveManager(this, this.levelDef);
+    this.olive = new window.OliveManager(this, this.levelDef, (sx, sy) => this.handleItemSunk(sx, sy));
     this.spinachSpots = new window.SpinachSpots(this, this.levelDef.spinachSpots);
     this.projectiles = new window.ProjectilePool(this);
 
     this.extraEnemies = [];
     // Kuru kafa atan cadı sadece ikinci turdan itibaren (bütün bölümler bir kez bitince)
     if (this.levelDef.hasHag && this.loop >= 1) this.extraEnemies.push(new window.SeaHagEnemy(this, this.levelDef, speedScale));
-    if (this.levelDef.hasVulture) this.extraEnemies.push(new window.VultureEnemy(this, 245));
+    this.vulture = null;
+    if (this.levelDef.hasVulture) {
+      this.vulture = new window.VultureEnemy(this, 245);
+      this.extraEnemies.push(this.vulture);
+    }
 
     this.seesawSprite = null;
     this.seesawCooldown = 0;
+    this.wimpy = null;
     if (this.levelDef.seesaw) {
       this.seesawSprite = this.add.sprite(this.levelDef.seesaw.x, this.levelDef.seesaw.y, 'seesaw_L')
         .setOrigin(0.5, 1).setDepth(15);
       this.seesawSprite.setScale(52 / this.seesawSprite.height);
+      if (this.levelDef.seesaw.wimpy) {
+        this.wimpy = new window.WimpySeesaw(this, this.levelDef.seesaw);
+      }
+    }
+
+    this.sweepea = null;
+    if (this.levelDef.sweepea) {
+      this.sweepea = new window.SweePeaBonus(this, this.levelDef.sweepea);
     }
 
     this.punchBagCooldown = 0;
@@ -261,14 +292,16 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.bucketSprite.setScale(this.bucketBaseScale);
       this.bucketState = 'hanging';
     }
+
     this.ui = new window.GameUI(this, 0, this.lives, this.score, this.levelNum);
+    this.ui.setCollectibleIcon(this.cDef.hudIcon);
     this.offers = new window.OfferManager(this);
     window.Layout.setup(this, this.levelDef.bgKey, (s) => {
       this.ui.layout(s);
       this.offers.layout(s);
       window.Ads.banner(this.ui.bannerFits(s.W));
     });
-    window.AudioManager.playMusic(this, 'music_level' + mapIdx);
+
     window.Back.handler = () => { if (!this.levelWon) this.ui.setPaused(!this.ui.paused); return true; };
     window.Back.onHide = () => this.ui.setPaused(true);
     this.cursors = this.input.keyboard.createCursorKeys();
@@ -287,10 +320,28 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: intro, scale: 1, duration: 300, ease: 'Back.easeOut' });
     this.tweens.add({ targets: intro, alpha: 0, delay: 1100, duration: 400, onComplete: () => intro.destroy() });
 
+    // Bölüm açılış müziği / 3. bölüm kaçırma sahnesi
+    if (this.levelDef.hasKidnapIntro) {
+      this.playKidnapIntro();
+    } else {
+      this.showCatchBubble();
+      if (this.freshStart) {
+        this.introLock = true;
+        window.AudioManager.playMusicOnce(this, 'music_game_start', 0.50, () => {
+          this.introLock = false;
+          this.syncMusic();
+        });
+      } else {
+        this.syncMusic();
+      }
+    }
+  }
+
+  showCatchBubble() {
     const bubble = this.add.container(this.olive.sprite.x - 120, this.olive.sprite.y - 60).setDepth(40);
     const bIm = this.add.image(0, 0, 'bubble');
     bIm.setScale(190 / bIm.width);
-    const bTx = this.add.text(0, -8, window.I18N.t('catch'), {
+    const bTx = this.add.text(0, -8, window.I18N.t(this.cDef.catchKey), {
       fontSize: '22px', fontFamily: window.FONT_TITLE, color: '#c0392b', align: 'center', lineSpacing: -2
     }).setOrigin(0.5);
     if (bTx.width > 150) bTx.setScale(150 / bTx.width);
@@ -298,9 +349,78 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: bubble, alpha: 0, delay: 1800, duration: 500, onComplete: () => bubble.destroy() });
   }
 
+  // 3. bölüm (Gemi) açılış kaçırma sahnesi: Akbaba Bernard Olive'i kapıp geminin tepesine bırakır
+  playKidnapIntro() {
+    this.introLock = true;
+    this.olive.paused = true;
+    this.olive.sprite.setVisible(false);
+    if (this.vulture) this.vulture.sprite.setVisible(false);
+
+    const dropX = this.olive.sprite.x;
+    const dropY = this.levelDef.oliveY;
+    const carry = this.add.image(-90, 290, 'bernard_carry').setOrigin(0.5, 0.5).setDepth(45);
+    carry.setScale(120 / carry.height);
+
+    window.AudioManager.playMusicOnce(this, 'music_kidnapped', 0.52);
+
+    this.tweens.add({
+      targets: carry,
+      x: dropX,
+      y: dropY - 40,
+      duration: 1650,
+      ease: 'Sine.easeInOut',
+      onComplete: () => {
+        // Olive geminin tepesine bırakılır
+        this.olive.sprite.setPosition(dropX, dropY).setTexture('olive_panic_0').setVisible(true);
+        carry.setTexture('vulture_0');
+        carry.setScale(58 / carry.height);
+        this.showCatchBubble();
+        this.tweens.add({
+          targets: carry,
+          x: 1380,
+          y: 100,
+          duration: 1200,
+          ease: 'Quad.easeIn',
+          onComplete: () => {
+            carry.destroy();
+            this.introLock = false;
+            this.olive.paused = false;
+            if (this.vulture) this.vulture.sprite.setVisible(true);
+            this.syncMusic();
+          }
+        });
+      }
+    });
+  }
+
+  // Öncelikli dinamik müzik yönetimi: Ispanak > Suya Batma (Item Sinking) > Bölüm Müziği
+  syncMusic() {
+    if (this.introLock || this.levelWon || this.player.isDead) return;
+    let mode = 'stage';
+    let key = 'music_level' + this.mapIdx;
+    if (this.player.hasSpinach) {
+      mode = 'spinach';
+      key = 'music_spinach';
+    } else if (this.olive && this.olive.hasSinkingItem()) {
+      mode = 'sinking';
+      key = 'music_sinking';
+    }
+    if (this.currentMusicMode !== mode) {
+      this.currentMusicMode = mode;
+      window.AudioManager.playMusic(this, key, mode === 'stage' ? 0.45 : 0.52, true);
+    }
+  }
+
+  handleItemSunk(x, y) {
+    if (this.levelWon || this.player.isDead) return;
+    this.showPopup(x, y - 24, window.I18N.t('sinking'), '#ff5252');
+    this.olive.clearSinkingItems();
+    this.player.kill();
+  }
+
   update(time, delta) {
     const dt = Math.min(delta / 1000, 0.05);
-    if (this.levelWon || this.ui.paused) return;
+    if (this.levelWon || this.ui.paused || this.introLock) return;
 
     if (this.seesawCooldown > 0) this.seesawCooldown -= dt;
     if (this.punchBagCooldown > 0) this.punchBagCooldown -= dt;
@@ -330,20 +450,32 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.bluto.update(edt, this.player, this.projectiles);
     this.olive.update(dt);
     this.spinachSpots.update(dt);
+    if (this.sweepea) this.sweepea.update(dt);
     this.projectiles.update(edt);
     for (const ex of this.extraEnemies) ex.update(edt, this.player, this.projectiles);
     this.offers.update(dt);
 
     this.ui.updateSpinach(this.player.spinachTimer);
     this.updateBucket(dt);
+    this.syncMusic();
+
+    // 3. bölüm: merdiven tamamlanınca Popeye yukarı çıkıp Olive'e ulaşınca bölüm biter!
+    if (this.ladderReady && this.player.y <= this.levelDef.oliveY + 14) {
+      this.winLevel();
+      return;
+    }
 
     if (this.player.isDead) {
       if (this.player.deadTimer <= 0) {
         this.lives--;
         this.ui.updateLives(this.lives);
         if (this.lives > 0) {
+          this.olive.clearSinkingItems();
           this.player.revive();
+          this.currentMusicMode = null;
+          this.syncMusic();
         } else {
+          window.AudioManager.stopMusic();
           window.AudioManager.play(this, 'sfx_gameover');
           window.Best.submit(this.score);
           this.scene.start('LoseScene', { level: this.levelNum, score: this.score, speedBoost: this.speedBoost });
@@ -359,6 +491,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
   takeSpinach(x, y) {
     window.AudioManager.play(this, 'sfx_spinach');
     this.player.activateSpinach();
+    this.syncMusic();
     this.addScore(300);
     this.showPopup(x, y, window.I18N.t('spinachPower'), '#2ed573');
   }
@@ -378,11 +511,20 @@ window.GameScene = class GameScene extends Phaser.Scene {
       }
     }
 
+    // Şişe ve kuru kafa yumruklama
     for (let i = this.projectiles.items.length - 1; i >= 0; i--) {
       const pr = this.projectiles.items[i];
       if (Math.hypot(pr.sprite.x - px, pr.sprite.y - py) < 58) {
         this.projectiles.destroyAt(i, true);
         this.addScore(100);
+      }
+    }
+
+    // Akbaba Bernard'ı yumruklama (+500 puan, 10 sn uzaklaşır)
+    if (this.vulture && this.vulture.active && Math.hypot(this.vulture.sprite.x - px, this.vulture.sprite.y - py) < 64) {
+      if (this.vulture.knockOut()) {
+        this.addScore(500);
+        this.showPopup(this.vulture.sprite.x, this.vulture.sprite.y - 20, '+500', '#ffd32a');
       }
     }
 
@@ -434,30 +576,47 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const px = this.player.x;
     const py = this.player.y - 34;
 
+    // Toplanan nesneler (1: kalp, 2: nota, 3: H-E-L-P harfi) — ortak kod!
     for (let i = this.olive.items.length - 1; i >= 0; i--) {
       const it = this.olive.items[i];
-      if (Math.hypot(it.sprite.x - px, it.sprite.y - py) < 42) {
-        if (it.type === 'heart') {
+      if (Math.hypot(it.sprite.x - px, it.sprite.y - py) < 46) {
+        if (it.type === 'collectible') {
           window.AudioManager.playBag(this, 'heart', 0.7);
-          this.heartsCollected++;
-          this.ui.updateHearts(this.heartsCollected);
-          this.placeCollectedHeartSlot(this.heartsCollected - 1);
-          this.addScore(100);
-          this.showPopup(it.sprite.x, it.sprite.y, '+100', '#ff6b81');
+          const pts = it.sprite.y < 360 ? 300 : (it.sprite.y < 490 ? 200 : 100);
+          if (this.heartsCollected < window.GAME_CONFIG.targetHearts) {
+            this.heartsCollected++;
+            this.ui.updateHearts(this.heartsCollected);
+            this.placeCollectedItem(this.heartsCollected - 1, it.texKey);
+          }
+          this.addScore(pts);
+          this.showPopup(it.sprite.x, it.sprite.y, `+${pts}`, this.cDef.color);
           this.olive.removeItem(i);
           if (this.heartsCollected >= window.GAME_CONFIG.targetHearts) {
-            this.winLevel();
-            return;
+            if (this.levelDef.collectionMode === 'ladder') {
+              if (!this.ladderReady) this.enableRescueLadder();
+            } else {
+              this.winLevel();
+              return;
+            }
           }
         }   // ıspanak dokunarak alınmaz, yumrukla alınır (handlePunch)
       }
     }
 
+    // 2. bölüm: Swee'Pea bonusu (+500 puan)
+    if (this.sweepea && this.sweepea.tryCollect(px, py)) {
+      window.AudioManager.play(this, 'sfx_spinach', 0.7);
+      this.addScore(500);
+      this.showPopup(this.levelDef.sweepea.x, this.levelDef.sweepea.y - 36, '+500', '#ffd32a');
+    }
+
+    // Tahterevalli (+ 2. bölümde Wimpy zıplaması)
     if (this.levelDef.seesaw && this.seesawCooldown <= 0 && this.player.state === 'ground') {
-      if (Math.hypot(this.levelDef.seesaw.x - px, this.levelDef.seesaw.y - this.player.y) < 38) {
+      if (Math.hypot(this.levelDef.seesaw.x - px, this.levelDef.seesaw.y - this.player.y) < 40) {
         this.seesawCooldown = 1.2;
         this.seesawSprite.setTexture('seesaw_R');
         this.time.delayedCall(350, () => this.seesawSprite?.setTexture('seesaw_L'));
+        if (this.wimpy) this.wimpy.bounce();
         this.player.launchTo(this.levelDef.seesaw.targetY);
       }
     }
@@ -487,12 +646,23 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
 
     for (const ex of this.extraEnemies) {
-      if (!ex.sprite.visible) continue;
+      if (!ex.active) continue;
       const ey = ex.sprite.originY === 1 ? ex.sprite.y - 32 : ex.sprite.y;
       if (Math.hypot(ex.sprite.x - px, ey - py) < 38) {
         if (!this.player.hasSpinach) this.player.kill();
       }
     }
+  }
+
+  enableRescueLadder() {
+    this.ladderReady = true;
+    this.levelDef.ladders.push(this.levelDef.rescueLadder);
+    window.AudioManager.play(this, 'sfx_spinach', 0.8);
+    const rl = this.levelDef.rescueLadder;
+    const hint = this.add.text(rl.xTop, rl.yTop - 52, window.I18N.t('climbRescue'), {
+      fontSize: '30px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 6
+    }).setOrigin(0.5).setDepth(75);
+    this.tweens.add({ targets: hint, y: hint.y - 10, duration: 420, yoyo: true, repeat: -1 });
   }
 
   goMenu() {
@@ -558,12 +728,24 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
-  placeCollectedHeartSlot(index) {
+  // Toplanınca ekranda dolan yer: 1=ev pencereleri, 2=nota portesi, 3=Olive'e çıkan merdiven basamağı
+  placeCollectedItem(index, texKey) {
+    if (this.levelDef.collectionMode === 'ladder' && this.levelDef.rescueLadder) {
+      const rl = this.levelDef.rescueLadder;
+      const total = window.GAME_CONFIG.targetHearts;
+      const t = (index + 0.5) / total;
+      const y = Phaser.Math.Linear(rl.yBot - 4, rl.yTop + 4, t);
+      const rung = this.add.image(rl.xTop, y, 'ladder_rung').setDepth(14);
+      const targetScale = 64 / rung.width;
+      rung.setScale(0.01);
+      this.tweens.add({ targets: rung, scale: targetScale, duration: 240, ease: 'Back.easeOut' });
+      return;
+    }
     const slots = this.levelDef.heartSlots;
     if (!slots || index < 0 || index >= slots.length) return;
     const pos = slots[index];
-    const icon = this.add.image(pos.x, pos.y, 'heart_0').setDepth(15);
-    const targetScale = 24 / icon.height;
+    const icon = this.add.image(pos.x, pos.y, texKey || this.cDef.hudIcon).setDepth(15);
+    const targetScale = this.cDef.slotSize / icon.height;
     icon.setScale(0.01);
     this.tweens.add({ targets: icon, scale: targetScale, duration: 260, ease: 'Back.easeOut' });
   }
@@ -587,12 +769,18 @@ window.GameScene = class GameScene extends Phaser.Scene {
       fontSize: '52px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
     }).setOrigin(0.5).setDepth(80);
 
-    window.AudioManager.play(this, 'sfx_win');
+    // Bölüm sonu özel müziği (Stage Clear 1-3, 3.2 sn ekranla uyumlu)
+    window.AudioManager.playMusicOnce(this, 'music_clear' + this.mapIdx, 0.55);
     this.offers.hide();
     window.Best.submit(this.score + 500);
-    const next = (bonus) => this.scene.start('GameScene', {
-      level: this.levelNum + 1, score: this.score + 500 + bonus, lives: this.lives, speedBoost: this.speedBoost
-    });
+    const next = (bonus) => {
+      const payload = {
+        level: this.levelNum + 1, score: this.score + 500 + bonus, lives: this.lives, speedBoost: this.speedBoost
+      };
+      // 3 bölüm bitince (her tur sonunda) klasik "Toot Toot" ara sahnesi!
+      if (this.mapIdx === 3) this.scene.start('IntermissionScene', payload);
+      else this.scene.start('GameScene', payload);
+    };
     // Bölüm sonu bonusu: ödüllü reklam izlenirse +bonus ve bu sefer geçiş reklamı yok
     const bonusPts = window.GAME_CONFIG.levelBonus * (this.loop + 1);
     let decided = false;
@@ -615,6 +803,57 @@ window.GameScene = class GameScene extends Phaser.Scene {
       banner.destroy();
       bonusBtn.destroy();
       window.Ads.interstitial(() => next(0), 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
+    });
+  }
+};
+
+// 3 bölüm bitince ara sahne: Popeye'nin yüzü, piposunu öttürür ("TOOT! TOOT!"), sonra 2. tur başlar
+window.IntermissionScene = class IntermissionScene extends Phaser.Scene {
+  constructor() { super('IntermissionScene'); }
+
+  init(data) {
+    this.nextData = data;
+    this.roundNum = Math.floor(((data.level || 4) - 1) / 3) + 1;
+  }
+
+  create() {
+    window.AudioManager.stopMusic();
+    window.Ads.banner(false);
+    this.add.rectangle(640, 360, 1280, 720, 0x0b1d3a, 1);
+    // Yıldızlı denizci arka plan çerçevesi
+    for (let i = 0; i < 28; i++) {
+      this.add.circle(Phaser.Math.Between(60, 1220), Phaser.Math.Between(50, 670), Phaser.Math.Between(2, 4), 0xffd32a, 0.7);
+    }
+
+    const face = this.add.image(640, 340, 'popeye_face_0').setOrigin(0.5);
+    face.setScale(240 / face.height);
+
+    const roundTxt = this.add.text(640, 130, `${window.I18N.t('round')} ${this.roundNum}`, {
+      fontSize: '58px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
+    }).setOrigin(0.5);
+
+    const tootTxt = this.add.text(640, 545, '', {
+      fontSize: '54px', fontFamily: window.FONT_TITLE, color: '#ffffff', stroke: '#07111e', strokeThickness: 8
+    }).setOrigin(0.5);
+
+    this.time.delayedCall(650, () => {
+      face.setTexture('popeye_face_1');
+      face.setScale(255 / face.height);
+      tootTxt.setText(window.I18N.t('tootToot'));
+      window.AudioManager.play(this, 'sfx_pipe_toot', 0.85);
+      // İki pipo dumanı bulutu
+      [0, 500].forEach((delay) => {
+        this.time.delayedCall(delay, () => {
+          const puff = this.add.image(765, 295, 'pipe_puff').setScale(0.35).setAlpha(0.95);
+          this.tweens.add({ targets: puff, x: 890, y: 185, scale: 1.15, alpha: 0, duration: 900, onComplete: () => puff.destroy() });
+          const note = this.add.image(775, 280, 'note_0').setScale(0.35);
+          this.tweens.add({ targets: note, x: 930, y: 155, scale: 0.75, alpha: 0, duration: 950, onComplete: () => note.destroy() });
+        });
+      });
+    });
+
+    this.time.delayedCall(3400, () => {
+      this.scene.start('GameScene', this.nextData);
     });
   }
 };
@@ -642,7 +881,7 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
     const tryZone = this.add.zone(640, 515, 340, 88).setInteractive({ useHandCursor: true });
     tryZone.on('pointerdown', () => {
       window.Ads.interstitial(() => this.scene.start('GameScene', {
-        level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost
+        level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: true
       }), 'retry');
     });
 

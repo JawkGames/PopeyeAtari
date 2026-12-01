@@ -1,3 +1,9 @@
+// Mermi türleri tablosu (veri odaklı): yeni mermi türü = buraya yeni satır.
+window.PROJECTILE_TYPES = {
+  bottle: { key: 'bottle_0', size: 34, breakSfx: 'sfx_barrel_break', breakAnim: 'bottle_break', breakKey: 'bottle_break_0' },
+  skull:  { key: 'skull_0',  size: 32, breakSfx: 'sfx_punch_hit',    breakAnim: null,           breakKey: null }
+};
+
 window.BlutoEnemy = class BlutoEnemy {
   constructor(scene, x, y, levelDef, speedScale = 1) {
     this.scene = scene;
@@ -17,6 +23,7 @@ window.BlutoEnemy = class BlutoEnemy {
     this.throwTimer = 2.6;
     this.knockTimer = 0;
     this.bucketTimer = 0;
+    this.splashed = false;
     this.spawnPos = { x, y };
   }
 
@@ -40,12 +47,14 @@ window.BlutoEnemy = class BlutoEnemy {
   // Ekranda ve dokunulabilir mi (bayılıp uçmuş / yokken değil)
   get active() { return this.state !== 'knocked' && this.state !== 'away'; }
 
+  // Orijinaldeki gibi: ıspanaklı yumrukla yüksek kavisle uçarak suya düşer, su sıçrar
   knockOut(fromX) {
     if (this.state === 'knocked' || this.state === 'away') return false;
     this.state = 'knocked';
-    this.vy = -380;
+    this.vy = -440;
     this.dir = this.sprite.x >= fromX ? 1 : -1;
     this.knockTimer = 3.2;
+    this.splashed = false;
     this.sprite.play('bluto_fall', true);
     window.AudioManager.play(this.scene, 'sfx_bluto_ko');
     return true;
@@ -54,6 +63,7 @@ window.BlutoEnemy = class BlutoEnemy {
   findNearestPlatformAbove(x, y) {
     let best = null;
     for (const p of this.levelDef.platforms) {
+      if (p.id === 'f4_top') continue; // 3. bölüm Olive tepesine Kabasakal zıplamaz
       if (p.y < y - 35 && x >= p.x1 - 20 && x <= p.x2 + 20) {
         if (!best || p.y > best.y) best = p;
       }
@@ -78,6 +88,17 @@ window.BlutoEnemy = class BlutoEnemy {
     return null;
   }
 
+  spawnWaterSplash(x, y) {
+    window.AudioManager.play(this.scene, 'sfx_splash', 0.85);
+    if (!this.scene.textures.exists('splash_0')) return;
+    const sp = this.scene.add.image(Phaser.Math.Clamp(x, 40, 1240), y, 'splash_0').setOrigin(0.5, 0.9).setDepth(26);
+    sp.setScale(0.2);
+    this.scene.tweens.add({
+      targets: sp, scale: 1.05, y: y - 16, duration: 240, ease: 'Back.easeOut',
+      onComplete: () => this.scene.tweens.add({ targets: sp, alpha: 0, y: y + 10, duration: 360, onComplete: () => sp.destroy() })
+    });
+  }
+
   update(dt, player, projectiles) {
     if (this.state === 'bucketed') {
       this.bucketTimer -= dt;
@@ -89,14 +110,20 @@ window.BlutoEnemy = class BlutoEnemy {
     }
 
     if (this.state === 'knocked') {
-      this.sprite.x += this.dir * 140 * dt;
+      this.sprite.x += this.dir * 155 * dt;
       this.vy += window.GAME_CONFIG.gravity * dt;
       this.sprite.y += this.vy * dt;
+      this.sprite.angle += this.dir * 380 * dt;
       this.knockTimer -= dt;
-      if (this.knockTimer <= 0) {          // uçup gitti: bir süre ekranda yok
+      if (!this.splashed && this.sprite.y >= this.levelDef.waterY) {
+        this.splashed = true;
+        this.spawnWaterSplash(this.sprite.x, this.levelDef.waterY);
+        this.knockTimer = Math.min(this.knockTimer, 0.15);
+      }
+      if (this.knockTimer <= 0) {          // suya düştü: bir süre ekranda yok
         this.state = 'away';
         this.awayTimer = window.GAME_CONFIG.blutoAwaySec;
-        this.sprite.setVisible(false);
+        this.sprite.setVisible(false).setAngle(0);
         this.vy = 0;
       }
       return;
@@ -106,7 +133,7 @@ window.BlutoEnemy = class BlutoEnemy {
       this.awayTimer -= dt;
       if (this.awayTimer <= 0) {           // başlangıç yerinde belirerek geri gelir
         this.state = 'patrol';
-        this.sprite.setPosition(this.spawnPos.x, this.spawnPos.y).setVisible(true).setAlpha(0);
+        this.sprite.setPosition(this.spawnPos.x, this.spawnPos.y).setVisible(true).setAlpha(0).setAngle(0);
         this.scene.tweens.add({ targets: this.sprite, alpha: 1, duration: 600 });
         this.throwTimer = 2.5;
       }
@@ -187,14 +214,15 @@ window.BlutoEnemy = class BlutoEnemy {
       }
     }
 
+    // Orijinaldeki gibi Kabasakal şişe fırlatır (yumrukla kırılır)
     this.throwTimer -= dt;
     if (this.throwTimer <= 0 && sameFloor && !player.isDead) {
       this.throwTimer = Phaser.Math.FloatBetween(3.4, 5.4) / this.speedScale;
       const throwDir = player.x >= this.sprite.x ? 1 : -1;
       this.setFacing(throwDir);
       this.sprite.play('bluto_throw', true);
-      window.AudioManager.play(this.scene, 'sfx_throw', 0.6);
-      projectiles.spawn(this.sprite.x + throwDir * 28, this.sprite.y - 38, throwDir * 125, 0, 'barrel_0');
+      window.AudioManager.play(this.scene, 'sfx_bottle_throw', 0.65);
+      projectiles.spawn(this.sprite.x + throwDir * 28, this.sprite.y - 38, throwDir * 125, 0, 'bottle');
     }
   }
 };
@@ -212,8 +240,10 @@ window.SeaHagEnemy = class SeaHagEnemy {
     this.dir = 1;
   }
 
+  get active() { return this.sprite.visible; }
+
   pickEdgeAndAppear() {
-    const plats = this.levelDef.platforms.filter(p => (p.x2 - p.x1) >= 200);
+    const plats = this.levelDef.platforms.filter(p => p.id !== 'f4_top' && (p.x2 - p.x1) >= 200);
     const p = plats[Math.floor(Math.random() * plats.length)];
     const fromLeft = Math.random() < 0.5;
     this.dir = fromLeft ? 1 : -1;
@@ -240,7 +270,7 @@ window.SeaHagEnemy = class SeaHagEnemy {
         this.sprite.setAlpha(1);
         this.sprite.setTexture('hag_1');
         if (!player.isDead) {
-          projectiles.spawn(this.sprite.x + this.dir * 26, this.sprite.y - 40, this.dir * 125 * this.speedScale, 0, 'skull_0');
+          projectiles.spawn(this.sprite.x + this.dir * 26, this.sprite.y - 40, this.dir * 125 * this.speedScale, 0, 'skull');
         }
         this.state = 'leave';
         this.timer = 0.75;
@@ -259,6 +289,7 @@ window.SeaHagEnemy = class SeaHagEnemy {
   }
 };
 
+// Akbaba Bernard (3. bölüm Gemi): uçar, yumrukla vurulup kovulabilir (+500 puan, 10 sn sonra döner)
 window.VultureEnemy = class VultureEnemy {
   constructor(scene, yBase) {
     this.scene = scene;
@@ -268,12 +299,47 @@ window.VultureEnemy = class VultureEnemy {
     this.sprite.setScale(-this.baseScale, this.baseScale);
     this.dir = -1;
     this.t = 0;
+    this.state = 'fly'; // fly, knocked, away
+    this.awayTimer = 0;
+    this.vy = 0;
+  }
+
+  get active() { return this.state === 'fly' && this.sprite.visible; }
+
+  knockOut() {
+    if (this.state !== 'fly') return false;
+    this.state = 'knocked';
+    this.vy = -240;
+    window.AudioManager.play(this.scene, 'sfx_punch_hit', 0.8);
+    return true;
   }
 
   update(dt) {
+    if (this.state === 'away') {
+      this.awayTimer -= dt;
+      if (this.awayTimer <= 0) {
+        this.state = 'fly';
+        this.dir = Math.random() < 0.5 ? -1 : 1;
+        this.sprite.setPosition(this.dir < 0 ? 1240 : 40, this.yBase).setAngle(0).setVisible(true);
+        this.sprite.setScale(this.dir * this.baseScale, this.baseScale);
+      }
+      return;
+    }
+    if (this.state === 'knocked') {
+      this.vy += 480 * dt;
+      this.sprite.y += this.vy * dt;
+      this.sprite.x -= this.dir * 120 * dt;
+      this.sprite.angle += 320 * dt;
+      if (this.sprite.y > 760) {
+        this.state = 'away';
+        this.awayTimer = 10.0;
+        this.sprite.setVisible(false);
+      }
+      return;
+    }
     this.t += dt;
-    this.sprite.x += this.dir * 85 * dt;
-    this.sprite.y = this.yBase + Math.sin(this.t * 3) * 20;
+    this.sprite.x += this.dir * 92 * dt;
+    this.sprite.y = this.yBase + Math.sin(this.t * 2.8) * 32;
     if (this.sprite.x < 60) { this.dir = 1; this.sprite.setScale(this.baseScale, this.baseScale); }
     if (this.sprite.x > 1220) { this.dir = -1; this.sprite.setScale(-this.baseScale, this.baseScale); }
     this.sprite.play('vulture_fly', true);
@@ -286,10 +352,11 @@ window.ProjectilePool = class ProjectilePool {
     this.items = [];
   }
 
-  spawn(x, y, vx, vy, key) {
-    const sp = this.scene.add.sprite(x, y, key).setDepth(21);
-    sp.setScale(34 / sp.height);
-    this.items.push({ sprite: sp, vx, vy, alive: true, kind: key === 'barrel_0' ? 'barrel' : 'skull' });
+  spawn(x, y, vx, vy, kind) {
+    const def = window.PROJECTILE_TYPES[kind] || window.PROJECTILE_TYPES.bottle;
+    const sp = this.scene.add.sprite(x, y, def.key).setDepth(21);
+    sp.setScale(def.size / sp.height);
+    this.items.push({ sprite: sp, vx, vy, alive: true, kind, def });
   }
 
   update(dt) {
@@ -297,7 +364,7 @@ window.ProjectilePool = class ProjectilePool {
       const p = this.items[i];
       p.sprite.x += p.vx * dt;
       p.sprite.y += p.vy * dt;
-      p.sprite.angle += (p.vx >= 0 ? 1 : -1) * 280 * dt;
+      p.sprite.angle += (p.vx >= 0 ? 1 : -1) * 320 * dt;
       if (p.sprite.x < -40 || p.sprite.x > 1320 || p.sprite.y > 760) {
         p.sprite.destroy();
         this.items.splice(i, 1);
@@ -308,11 +375,11 @@ window.ProjectilePool = class ProjectilePool {
   destroyAt(idx, broken = false) {
     const p = this.items[idx];
     if (!p) return;
-    if (broken) window.AudioManager.play(this.scene, p.kind === 'barrel' ? 'sfx_barrel_break' : 'sfx_punch_hit');
-    if (broken && p.kind === 'barrel') {
-      const fx = this.scene.add.sprite(p.sprite.x, p.sprite.y, 'barrel_break_0').setDepth(24);
-      fx.setScale(44 / fx.height);
-      fx.play('barrel_break');
+    if (broken) window.AudioManager.play(this.scene, p.def.breakSfx);
+    if (broken && p.def.breakAnim) {
+      const fx = this.scene.add.sprite(p.sprite.x, p.sprite.y, p.def.breakKey).setDepth(24);
+      fx.setScale(46 / fx.height);
+      fx.play(p.def.breakAnim);
       this.scene.tweens.add({ targets: fx, alpha: 0, delay: 220, duration: 220, onComplete: () => fx.destroy() });
     }
     p.sprite.destroy();

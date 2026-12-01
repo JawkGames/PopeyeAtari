@@ -239,6 +239,11 @@ window.GameUI = class GameUI {
     return v;
   }
 
+  setCollectibleIcon(texKey) {
+    if (!this.heartIcon || !this.scene.textures.exists(texKey)) return;
+    this.heartIcon.setTexture(texKey);
+    this.heartIcon.setScale(28 / this.heartIcon.height);
+  }
   updateHearts(count) { this.lastHearts = count; this.heartsText.setText(`${count}/${window.GAME_CONFIG.targetHearts}`); }
   updateScore(score) { this.lastScore = score; this.scoreText.setText(`${window.I18N.t('score')}: ${score}`); }
   updateLevel(levelNum) { this.lastLevel = levelNum; this.levelText.setText(`${window.I18N.t('level')} ${levelNum}`); }
