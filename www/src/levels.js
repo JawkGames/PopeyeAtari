@@ -10,6 +10,8 @@ window.LEVEL_DATA = {
     bucket: { x: 640, y: 220 },
     hasHag: false,
     hasVulture: false,
+    // Ispanak yerleri: sol kenardaki iki direğin üstü (arka plandan ölçüldü). Varsa Olive ıspanak atmaz.
+    spinachSpots: [{ x: 60, y: 398 }, { x: 60, y: 502 }],
     heartSlots: [
       { x: 93, y: 150 }, { x: 155, y: 150 }, { x: 217, y: 150 }, { x: 278, y: 150 },
       { x: 93, y: 177 }, { x: 155, y: 177 }, { x: 217, y: 177 }, { x: 278, y: 177 },
@@ -27,9 +29,10 @@ window.LEVEL_DATA = {
       // birleştiği çizgi ile trabzan tarafındaki basamak uçları çizgisinin TAM ORTASIndan geçer; alt kirişin
       // altına asla inmez, trabzanın altına da çıkmaz. Uçlar platform yüksekliğinde, arka plan görselinden ölçüldü.
       // (dx / dy hâlâ desteklenir: çizgiyi ortada kaydırır, uçlarda 0.)
-      { xTop: 88, yTop: 324, xBot: 185, yBot: 421 },
-      { xTop: 88, yTop: 421, xBot: 185, yBot: 525 },
-      { xTop: 88, yTop: 525, xBot: 185, yBot: 621 },
+      // v0.021: sol merdivenler 12 px sağa (88/185 alt kirişin üstündeydi, Popeye basamağın solunda kalıyordu)
+      { xTop: 100, yTop: 324, xBot: 197, yBot: 421 },
+      { xTop: 100, yTop: 421, xBot: 197, yBot: 525 },
+      { xTop: 100, yTop: 525, xBot: 197, yBot: 621 },
       { xTop: 1171, yTop: 324, xBot: 1073, yBot: 421 },
       { xTop: 1171, yTop: 421, xBot: 1073, yBot: 525 },
       { xTop: 1171, yTop: 525, xBot: 1073, yBot: 621 },

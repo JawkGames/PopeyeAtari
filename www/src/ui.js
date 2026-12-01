@@ -4,7 +4,7 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
   const c = scene.add.container(0, 0).setDepth(opts.depth || 96);
   const bg = scene.add.image(0, 0, key);
   bg.setScale(width / bg.width).setInteractive({ useHandCursor: true });
-  const label = scene.add.text(0, opts.textDy || 4, text, {
+  const label = scene.add.text(0, opts.textDy ?? bg.displayHeight * 0.07, text, {
     fontSize: (opts.size || 26) + 'px', fontFamily: window.FONT_TITLE, color: opts.color || '#ffffff',
     stroke: '#07111e', strokeThickness: 5, align: 'center'
   }).setOrigin(0.5);
@@ -162,7 +162,7 @@ window.GameUI = class GameUI {
   // ---- duraklatma paneli (II düğmesi, Android geri tuşu, uygulama arka plana gidince) ----
   createPausePanel() {
     const s = this.scene;
-    const c = s.add.container(0, 0).setDepth(200).setScrollFactor(0).setVisible(false);
+    const c = s.add.container(0, 0).setDepth(200).setVisible(false);
     const shade = s.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.6).setInteractive();
     const box = s.add.image(0, 0, 'panel_board');
     box.setScale(460 / box.width);
@@ -170,6 +170,7 @@ window.GameUI = class GameUI {
     this.resumeBtn = window.ImgButton(s, 'btn_green', '', 230, () => this.setPaused(false)).setPosition(0, -6);
     this.menuBtn = window.ImgButton(s, 'btn_red', '', 230, () => { this.setPaused(false); s.goMenu(); }).setPosition(0, 104);
     c.add([shade, box, this.pauseTitle, this.resumeBtn, this.menuBtn]);
+    window.Layout.fixed(c);
     this.pausePanel = c;
   }
 

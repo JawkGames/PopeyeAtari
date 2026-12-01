@@ -24,10 +24,10 @@ window.OliveManager = class OliveManager {
   spawnDrop() {
     this.dropCount++;
     const hasActiveSpinach = this.items.some(it => it.type === 'spinach');
-    const isSpinach = !hasActiveSpinach && (this.dropCount % 6 === 0 || Math.random() < 0.14);
+    const isSpinach = !this.levelDef.spinachSpots && !hasActiveSpinach && (this.dropCount % 6 === 0 || Math.random() < 0.14);
     if (isSpinach) {
       const sp = this.scene.add.sprite(this.sprite.x, this.sprite.y - 30, 'spinach').setDepth(16);
-      sp.setScale(44 / sp.height);
+      sp.setScale(window.GAME_CONFIG.spinachSize / sp.height);
       this.items.push({ type: 'spinach', sprite: sp, baseX: sp.x, t: 0, vy: 34, landed: false });
     } else {
       const sp = this.scene.add.sprite(this.sprite.x, this.sprite.y - 30, 'heart_0').setDepth(16);
@@ -87,8 +87,8 @@ window.OliveManager = class OliveManager {
         if (!it.landed) {
           it.sprite.y += it.vy * dt;
           for (const p of this.levelDef.platforms) {
-            if (it.sprite.x >= p.x1 && it.sprite.x <= p.x2 && Math.abs((it.sprite.y + 18) - p.y) <= 8) {
-              it.sprite.y = p.y - 20;
+            if (it.sprite.x >= p.x1 && it.sprite.x <= p.x2 && Math.abs((it.sprite.y + it.sprite.displayHeight / 2) - p.y) <= 8) {
+              it.sprite.y = p.y - it.sprite.displayHeight / 2;
               it.landed = true;
               break;
             }
@@ -97,8 +97,6 @@ window.OliveManager = class OliveManager {
             it.sprite.destroy();
             this.items.splice(i, 1);
           }
-        } else {
-          it.sprite.angle = Math.sin(it.t * 4) * 8;
         }
       }
     }
@@ -107,5 +105,53 @@ window.OliveManager = class OliveManager {
   removeItem(idx) {
     const it = this.items[idx];
     if (it) { it.sprite.destroy(); this.items.splice(idx, 1); }
+  }
+};
+
+// Direk ıspanağı (bölümde spinachSpots varsa): tek sayaç; süre dolunca iki yerden birinde (%50) ıspanak çıkar,
+// ekrandayken sayaç durur, ikincisi çıkmaz. Alınmazsa spinachSwapSec'te bir diğer direğe geçer.
+// Sallanmaz; yumrukla alınır (yanından geçmek almaz).
+window.SpinachSpots = class SpinachSpots {
+  constructor(scene, spots) {
+    this.scene = scene;
+    this.spots = spots || [];
+    this.timer = window.GAME_CONFIG.spinachSpawnSec;
+    this.item = null;
+    this.idx = 0;
+    this.swapT = 0;
+  }
+  place(i) {
+    this.idx = i;
+    const p = this.spots[i];
+    if (!this.item) {
+      this.item = this.scene.add.image(0, 0, 'spinach').setOrigin(0.5, 1).setDepth(16);
+      this.item.setScale(window.GAME_CONFIG.spinachSize / this.item.height);
+    }
+    this.item.setPosition(p.x, p.y).setAlpha(0);
+    this.scene.tweens.add({ targets: this.item, alpha: 1, duration: 250 });
+    this.swapT = window.GAME_CONFIG.spinachSwapSec;
+  }
+  update(dt) {
+    if (!this.spots.length) return;
+    if (this.item) {
+      this.swapT -= dt;
+      if (this.swapT <= 0 && this.spots.length > 1) this.place((this.idx + 1) % this.spots.length);
+      return;
+    }
+    this.timer -= dt;
+    if (this.timer <= 0) this.place(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * this.spots.length));
+  }
+  // Yumruk: Popeye'nin önünde ve boyu hizasındaysa alınır
+  tryPunch(player) {
+    const it = this.item;
+    if (!it) return false;
+    const dx = it.x - player.x;
+    const dy = player.y - it.y;
+    const front = Math.abs(dx) < 14 || Math.sign(dx) === player.facing;
+    if (!front || Math.abs(dx) > 62 || dy < -12 || dy > 90) return false;
+    it.destroy();
+    this.item = null;
+    this.timer = window.GAME_CONFIG.spinachSpawnSec;
+    return true;
   }
 };

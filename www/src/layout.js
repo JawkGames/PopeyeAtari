@@ -40,5 +40,11 @@ window.Layout = {
   },
 
   // Ekrana sabit nesne (HUD / düğme)
-  fixed(obj) { return obj.setScrollFactor(0); }
+  // Konteynerde çocuklara da uygulanır: Phaser dokunma isabetini her nesnenin kendi scrollFactor'üyle hesaplar,
+  // çocuk 1'de kalırsa geniş ekranda düğme görünür ama basılmaz (v0.021 duraklatma paneli hatası).
+  fixed(obj) {
+    obj.setScrollFactor(0);
+    if (obj.list) obj.list.forEach((c) => this.fixed(c));
+    return obj;
+  }
 };

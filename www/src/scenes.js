@@ -225,6 +225,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
     this.bluto = new window.BlutoEnemy(this, this.levelDef.blutoSpawn.x, this.levelDef.blutoSpawn.y, this.levelDef, speedScale);
     this.olive = new window.OliveManager(this, this.levelDef);
+    this.spinachSpots = new window.SpinachSpots(this, this.levelDef.spinachSpots);
     this.projectiles = new window.ProjectilePool(this);
 
     this.extraEnemies = [];
@@ -327,6 +328,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const edt = this.boosts.slow > 0 ? dt * 0.5 : dt;
     this.bluto.update(edt, this.player, this.projectiles);
     this.olive.update(dt);
+    this.spinachSpots.update(dt);
     this.projectiles.update(edt);
     for (const ex of this.extraEnemies) ex.update(edt, this.player, this.projectiles);
     this.offers.update(dt);
@@ -352,9 +354,28 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.checkCollisions();
   }
 
+  // Ispanak alma (yumrukla): direk ıspanağı + yere düşmüş ıspanak
+  takeSpinach(x, y) {
+    window.AudioManager.play(this, 'sfx_spinach');
+    this.player.activateSpinach();
+    this.addScore(300);
+    this.showPopup(x, y, window.I18N.t('spinachPower'), '#2ed573');
+  }
+
   handlePunch() {
     const px = this.player.x + this.player.facing * 32;
     const py = this.player.y - 35;
+    const sx = this.spinachSpots.item?.x, sy = this.spinachSpots.item?.y;
+    if (this.spinachSpots.tryPunch(this.player)) this.takeSpinach(sx, sy - 10);
+    for (let i = this.olive.items.length - 1; i >= 0; i--) {
+      const it = this.olive.items[i];
+      if (it.type !== 'spinach') continue;
+      const dx = it.sprite.x - this.player.x;
+      if (Math.abs(dx) < 62 && (Math.abs(dx) < 14 || Math.sign(dx) === this.player.facing) && Math.abs(it.sprite.y - py) < 55) {
+        this.takeSpinach(it.sprite.x, it.sprite.y);
+        this.olive.removeItem(i);
+      }
+    }
 
     for (let i = this.projectiles.items.length - 1; i >= 0; i--) {
       const pr = this.projectiles.items[i];
@@ -427,13 +448,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
             this.winLevel();
             return;
           }
-        } else if (it.type === 'spinach') {
-          window.AudioManager.play(this, 'sfx_spinach');
-          this.player.activateSpinach();
-          this.addScore(300);
-          this.showPopup(it.sprite.x, it.sprite.y, window.I18N.t('spinachPower'), '#2ed573');
-          this.olive.removeItem(i);
-        }
+        }   // ıspanak dokunarak alınmaz, yumrukla alınır (handlePunch)
       }
     }
 
@@ -638,7 +653,7 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
           level: this.lastLevel, score: this.lastScore, lives: 1, speedBoost: this.speedBoost
         });
       });
-    }, { ad: true, size: 34 }).setPosition(640, 640);
+    }, { ad: true, size: 34 }).setPosition(1020, 600);
     this.tweens.add({ targets: saveCard, scale: 1.05, duration: 500, yoyo: true, repeat: -1 });
 
     const ver = window.Layout.fixed(this.add.text(0, 20, window.GAME_CONFIG.version, {
