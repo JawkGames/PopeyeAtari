@@ -115,11 +115,13 @@ window.SpinachSpots = class SpinachSpots {
   constructor(scene, spots) {
     this.scene = scene;
     this.spots = spots || [];
-    this.timer = window.GAME_CONFIG.spinachSpawnSec;
+    this.count = 0;
+    this.timer = this.nextWait();
     this.item = null;
     this.idx = 0;
     this.swapT = 0;
   }
+  nextWait() { const [a, b] = window.GAME_CONFIG.spinachSpawnSec; return a + Math.random() * (b - a); }
   place(i) {
     this.idx = i;
     const p = this.spots[i];
@@ -138,8 +140,9 @@ window.SpinachSpots = class SpinachSpots {
       if (this.swapT <= 0 && this.spots.length > 1) this.place((this.idx + 1) % this.spots.length);
       return;
     }
+    if (this.count >= window.GAME_CONFIG.spinachMaxPerLevel) return;
     this.timer -= dt;
-    if (this.timer <= 0) this.place(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * this.spots.length));
+    if (this.timer <= 0 && ++this.count) this.place(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * this.spots.length));
   }
   // Yumruk: Popeye'nin önünde ve boyu hizasındaysa alınır
   tryPunch(player) {
@@ -151,7 +154,7 @@ window.SpinachSpots = class SpinachSpots {
     if (!front || Math.abs(dx) > 62 || dy < -12 || dy > 90) return false;
     it.destroy();
     this.item = null;
-    this.timer = window.GAME_CONFIG.spinachSpawnSec;
+    this.timer = this.nextWait();
     return true;
   }
 };

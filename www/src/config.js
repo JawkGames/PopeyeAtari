@@ -2,7 +2,7 @@
 window.FONT_TITLE = "Bangers, 'Arial Black', Impact, sans-serif";
 window.FONT_BODY = "Nunito, 'Segoe UI', Arial, sans-serif";
 window.GAME_CONFIG = {
-  version: 'v0.025',
+  version: 'v0.026',
   width: 1280,
   height: 720,
   targetHearts: 12,
@@ -13,7 +13,8 @@ window.GAME_CONFIG = {
   gravity: 650,
   spinachDuration: 6.0,
   spinachSize: 44,          // ıspanak boyu (px)
-  spinachSpawnSec: 20,      // direkte ıspanak çıkma süresi (alınınca yeniden sayar, ekrandayken saymaz)
+  spinachSpawnSec: [30, 45], // direkte ıspanak çıkma süresi (rastgele aralık; alınınca yeniden sayar, ekrandayken saymaz)
+  spinachMaxPerLevel: 3,     // bölüm başına en çok 3 kez çıkar, sonra bitti (ödüllü ıspanak teklifi değerli kalsın)
   spinachSwapSec: 30,       // alınmazsa bu kadar sürede bir alt/üst direk yer değiştirir
   invulnDuration: 2.5,
   levelBonus: 1000,
@@ -27,6 +28,7 @@ window.GAME_CONFIG = {
     banner: 'ca-app-pub-7983529419004158/2900371755',
     interstitial: 'ca-app-pub-7983529419004158/9256796197',
     rewarded: 'ca-app-pub-7983529419004158/4122700264',
+    rewardedInter: '',            // ÖDÜLLÜ GEÇİŞ birim kimliği (AdMob'da açılınca yazılacak; boşken ödüllü video kullanılır)
     appOpen: 'ca-app-pub-7983529419004158/1193060412',
     interstitialGapMs: 90000
   }

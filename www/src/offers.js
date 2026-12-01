@@ -65,7 +65,7 @@ window.OfferManager = class OfferManager {
     this.busy = true;
     this.hide();
     s.ui.freeze(true);
-    window.Ads.rewarded((ok) => {
+    window.Ads.rewardedInter((ok) => {
       this.busy = false;
       s.ui.freeze(false);
       if (!ok) { window.toast(s, window.I18N.t('adNotReady')); return; }

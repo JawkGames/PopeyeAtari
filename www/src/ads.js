@@ -9,6 +9,7 @@ window.Ads = (() => {
     banner: 'ca-app-pub-3940256099942544/6300978111',
     interstitial: 'ca-app-pub-3940256099942544/1033173712',
     rewarded: 'ca-app-pub-3940256099942544/5224354917',
+    rewardedInter: 'ca-app-pub-3940256099942544/5354046379',
     appOpen: 'ca-app-pub-3940256099942544/9257395921'
   };
   const id = (k) => (C.testMode ? TEST[k] : C[k]);
@@ -20,6 +21,9 @@ window.Ads = (() => {
       done: ['interstitialAdDismissed'], fail: ['interstitialAdFailedToShow'] },
     rewarded: { load: 'prepareRewardVideoAd', show: 'showRewardVideoAd',
       done: ['onRewardedVideoAdDismissed'], fail: ['onRewardedVideoAdFailedToShow'], reward: 'onRewardedVideoAdReward' },
+    // Ödüllü geçiş: oyun içi teklif düğmesi (popeye1929'da hızlı izleniyor). Kimlik yoksa ödüllü video kullanılır.
+    rewardedInter: { load: 'prepareRewardInterstitialAd', show: 'showRewardInterstitialAd',
+      done: ['onRewardedInterstitialAdDismissed'], fail: ['onRewardedInterstitialAdFailedToShow'], reward: 'onRewardedInterstitialAdReward' },
     appOpen: { load: 'loadAppOpen', show: 'showAppOpen',
       done: ['appOpenAdClosed'], fail: ['appOpenAdFailedToShow'] }
   };
@@ -29,7 +33,7 @@ window.Ads = (() => {
     banner: { want: false, made: false, on: false, h: 0 } };
 
   function load(type) {
-    if (!A || !st.ready || st.loaded[type] || st.loading[type]) return;
+    if (!A || !st.ready || st.loaded[type] || st.loading[type] || !id(type)) return;
     st.loading[type] = true;
     A[TYPES[type].load]({ adId: id(type), isTesting: !!C.testMode })
       .then(() => { st.loaded[type] = true; st.retry[type] = 0; })
@@ -56,7 +60,7 @@ window.Ads = (() => {
     if (!A) { if (cb) cb(true); return true; }        // tarayıcı testi: reklamsız ödül
     if (st.busy || !st.loaded[type]) { load(type); if (cb) cb(false); return false; }
     st.busy = true; st.rewarded = false; st.loaded[type] = false;
-    st.onEnd = (ok) => cb && cb(type === 'rewarded' ? st.rewarded : ok);
+    st.onEnd = (ok) => cb && cb(TYPES[type].reward ? st.rewarded : ok);
     window.AudioManager.setAdPause(true);
     if (st.banner.on) A.hideBanner().catch(() => {});
     A[TYPES[type].show]().catch(() => finish(type, false));
@@ -114,6 +118,8 @@ window.Ads = (() => {
     banner(want) { st.banner.want = !!want; syncBanner(); },
     rewarded(cb) { return show('rewarded', cb); },
     rewardedReady() { return !A || !!st.loaded.rewarded; },
+    // Oyun içi teklifler: ödüllü geçiş hazırsa o, değilse ödüllü video
+    rewardedInter(cb) { return show(st.loaded.rewardedInter ? 'rewardedInter' : 'rewarded', cb); },
     // Bölüm sonu / yeniden başlama. Oyuncunun ilk bölüm sonunda reklam yok; iki geçiş arası en az 90 sn.
     interstitial(cb, reason) {
       if (reason === 'level') st.levelsCleared++;
