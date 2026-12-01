@@ -43,6 +43,24 @@ window.I18N = (() => {
   Object.assign(strings.hi, { catch: 'पोपाय!!\nपकड़ो ♥', saveMe: 'मुझे बचाओ!', speedAd: '+1 स्पीड' });
   Object.assign(strings.ar, { catch: 'باباي!!\nالتقط ♥', saveMe: 'أنقذني!', speedAd: '+1 سرعة' });
   Object.assign(strings.ur, { catch: 'پوپائے!!\nپکڑو ♥', saveMe: 'مجھے بچاؤ!', speedAd: '+1 رفتار' });
+  // v0.028: reklam kartları (17 dil)
+  Object.assign(strings.en, { speedTitle: 'WATCH AD FOR\n+1 POPEYE SPEED', playAd: 'PLAY AD', adBadge: 'AD', adReward: 'AD\nREWARD' });
+  Object.assign(strings.tr, { speedTitle: 'REKLAM İZLE\n+1 TEMEL REİS HIZI', playAd: 'İZLE', adBadge: 'REKLAM', adReward: 'REKLAM\nÖDÜLÜ' });
+  Object.assign(strings.es, { speedTitle: 'MIRA UN ANUNCIO\n+1 VELOCIDAD', playAd: 'VER ANUNCIO', adBadge: 'AD', adReward: 'PREMIO\nANUNCIO' });
+  Object.assign(strings.pt, { speedTitle: 'ASSISTA AO ANÚNCIO\n+1 VELOCIDADE', playAd: 'VER ANÚNCIO', adBadge: 'AD', adReward: 'PRÊMIO\nANÚNCIO' });
+  Object.assign(strings.de, { speedTitle: 'WERBUNG ANSEHEN\n+1 POPEYE-TEMPO', playAd: 'ANSEHEN', adBadge: 'AD', adReward: 'WERBE-\nBONUS' });
+  Object.assign(strings.fr, { speedTitle: 'REGARDE UNE PUB\n+1 VITESSE POPEYE', playAd: 'VOIR LA PUB', adBadge: 'PUB', adReward: 'BONUS\nPUB' });
+  Object.assign(strings.it, { speedTitle: 'GUARDA LA PUBBLICITÀ\n+1 VELOCITÀ', playAd: 'GUARDA', adBadge: 'AD', adReward: 'PREMIO\nPUBBLICITÀ' });
+  Object.assign(strings.ru, { speedTitle: 'СМОТРИ РЕКЛАМУ\n+1 СКОРОСТЬ', playAd: 'СМОТРЕТЬ', adBadge: 'РЕКЛАМА', adReward: 'НАГРАДА\nЗА РЕКЛАМУ' });
+  Object.assign(strings.el, { speedTitle: 'ΔΕΣ ΔΙΑΦΗΜΙΣΗ\n+1 ΤΑΧΥΤΗΤΑ', playAd: 'ΠΡΟΒΟΛΗ', adBadge: 'AD', adReward: 'ΔΩΡΟ\nΔΙΑΦΗΜΙΣΗΣ' });
+  Object.assign(strings.id, { speedTitle: 'TONTON IKLAN\n+1 KECEPATAN', playAd: 'TONTON', adBadge: 'IKLAN', adReward: 'HADIAH\nIKLAN' });
+  Object.assign(strings.ms, { speedTitle: 'TONTON IKLAN\n+1 KELAJUAN', playAd: 'TONTON', adBadge: 'IKLAN', adReward: 'GANJARAN\nIKLAN' });
+  Object.assign(strings.fil, { speedTitle: 'MANOOD NG AD\n+1 BILIS NI POPEYE', playAd: 'PANOORIN', adBadge: 'AD', adReward: 'GANTIMPALA\nNG AD' });
+  Object.assign(strings.af, { speedTitle: 'KYK ADVERTENSIE\n+1 POPEYE SPOED', playAd: 'KYK', adBadge: 'AD', adReward: 'ADVERTENSIE-\nBELONING' });
+  Object.assign(strings.ko, { speedTitle: '광고 보고\n뽀빠이 속도 +1', playAd: '광고 보기', adBadge: '광고', adReward: '광고\n보상' });
+  Object.assign(strings.hi, { speedTitle: 'विज्ञापन देखें\n+1 पोपाय स्पीड', playAd: 'देखें', adBadge: 'विज्ञापन', adReward: 'विज्ञापन\nइनाम' });
+  Object.assign(strings.ar, { speedTitle: 'شاهد إعلاناً\n+1 سرعة باباي', playAd: 'شاهد', adBadge: 'إعلان', adReward: 'مكافأة\nإعلان' });
+  Object.assign(strings.ur, { speedTitle: 'اشتہار دیکھیں\n+1 پوپائے رفتار', playAd: 'دیکھیں', adBadge: 'اشتہار', adReward: 'اشتہار\nانعام' });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

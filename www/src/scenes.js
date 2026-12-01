@@ -21,6 +21,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_play', 'ic_home', 'ic_fullscreen', 'ic_globe', 'ic_restart',
       'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble']
       .forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
+    Object.keys(window.AD_CARDS).forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
 
     for (let i = 0; i < 6; i++) this.load.image(`popeye_walk_${i}`, `assets/sprites/popeye_walk_${i}.png`);
     for (let i = 0; i < 5; i++) this.load.image(`popeye_climb_${i}`, `assets/sprites/popeye_climb_${i}.png`);
@@ -144,8 +145,8 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       });
     });
 
-    const speedCard = window.ImgButton(this, 'btn_green', window.I18N.t('speedAd'), 230, () => this.takeSpeed(), { ad: true, size: 30 }).setPosition(150, 70);
-    const speedBadge = this.add.text(150, 130, '', {
+    const speedCard = window.AdCard(this, 'card_speed', 380, () => this.takeSpeed()).setPosition(205, 92);
+    const speedBadge = this.add.text(205, 92, '', {
       fontSize: '18px', fontFamily: window.FONT_TITLE, color: '#2ed573', stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5);
 
@@ -165,7 +166,7 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     const langBtn = window.UtilButton(this, 'ic_globe', () => {
       const l = window.I18N.toggle();
       langCode.setText(l.toUpperCase());
-      speedCard.setLabel(window.I18N.t('speedAd'));
+      speedCard.refresh();
       if (this.speedBoost) speedBadge.setText(window.I18N.t('speedActive'));
     });
     const langCode = window.Layout.fixed(this.add.text(0, 0, window.I18N.lang.toUpperCase(), {
@@ -646,14 +647,14 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
     });
 
     // Beni kurtar: ödüllü reklam izlenirse kaldığı bölümden 1 canla devam (oyun başına bir kez değil, her seferinde)
-    const saveCard = window.ImgButton(this, 'btn_green', window.I18N.t('saveMe'), 300, () => {
+    const saveCard = window.AdCard(this, 'card_saveme', 440, () => {
       window.Ads.rewarded((ok) => {
         if (!ok) { window.toast(this, window.I18N.t('adNotReady')); return; }
         this.scene.start('GameScene', {
           level: this.lastLevel, score: this.lastScore, lives: 1, speedBoost: this.speedBoost
         });
       });
-    }, { ad: true, size: 34 }).setPosition(1020, 600);
+    }).setPosition(640, 644);
     this.tweens.add({ targets: saveCard, scale: 1.05, duration: 500, yoyo: true, repeat: -1 });
 
     const ver = window.Layout.fixed(this.add.text(0, 20, window.GAME_CONFIG.version, {

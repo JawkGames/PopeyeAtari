@@ -23,6 +23,45 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
   return c;
 };
 
+// Reklam kartı (v0.028): kullanıcının yazısız kart görseli + üstüne kodla yazılar (17 dil). Kartların hepsi
+// AD_CARDS tablosundan: x / y kart içinde oran (0-1), s yazı boyu (kart eninin oranı), w en geniş yazı (oran).
+window.AD_CARDS = {
+  card_speed: [
+    { k: 'speedTitle', x: 0.655, y: 0.40, s: 0.074, w: 0.58, c: '#ff5a3c', st: '#3d0a04' },
+    { k: 'playAd', x: 0.43, y: 0.905, s: 0.040, w: 0.24, c: '#ffffff', st: '#0b2a55' },
+    { k: 'adBadge', x: 0.936, y: 0.15, s: 0.040, w: 0.07, c: '#3a1d05', st: '#f6d27a' }
+  ],
+  card_saveme: [
+    { k: 'saveMe', x: 0.50, y: 0.50, s: 0.10, w: 0.42, c: '#ff5a3c', st: '#3d0a04' },
+    { k: 'adReward', x: 0.918, y: 0.49, s: 0.034, w: 0.12, c: '#ffffff', st: '#0b1622' }
+  ]
+};
+window.AdCard = (scene, key, width, fn) => {
+  const c = scene.add.container(0, 0).setDepth(96);
+  const bg = scene.add.image(0, 0, key);
+  bg.setScale(width / bg.width).setInteractive({ useHandCursor: true });
+  const W = bg.displayWidth, H = bg.displayHeight;
+  const labels = (window.AD_CARDS[key] || []).map((d) => {
+    const t = scene.add.text((d.x - 0.5) * W, (d.y - 0.5) * H, '', {
+      fontSize: Math.round(d.s * W) + 'px', fontFamily: window.FONT_TITLE, color: d.c, stroke: d.st,
+      strokeThickness: Math.max(3, Math.round(d.s * W * 0.18)), align: 'center', lineSpacing: -4
+    }).setOrigin(0.5);
+    t.def = d;
+    return t;
+  });
+  const refresh = () => labels.forEach((t) => {
+    t.setScale(1).setText(window.I18N.t(t.def.k));
+    const m = t.def.w * W;
+    if (t.width > m) t.setScale(m / t.width);
+  });
+  refresh();
+  c.add([bg, ...labels]);
+  c.refresh = refresh;
+  c.once('destroy', () => scene.tweens.killTweensOf(c));
+  bg.on('pointerdown', (p) => { p.event?.stopPropagation?.(); fn(); if (c.active) scene.tweens.add({ targets: bg, scale: bg.scale * 0.96, duration: 70, yoyo: true }); });
+  return c;
+};
+
 // Ortak yuvarlak ikon düğmesi (ekrana sabit): ses, duraklat, tam ekran, dil...
 window.UtilButton = (scene, key, onClick, size = 54) => {
   const im = window.Layout.fixed(scene.add.image(0, 0, key).setDepth(96).setInteractive({ useHandCursor: true }));
