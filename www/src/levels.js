@@ -2,12 +2,12 @@ window.LEVEL_DATA = {
   1: {
     bgKey: 'bg_level1',
     waterY: 655,
-    oliveY: 220,
-    oliveBounds: [120, 1150],
+    oliveY: 227,                 // v0.024: ipin üstünde yürür, iki binanın arasında kalır (ip 323..975)
+    oliveBounds: [345, 952],
     playerSpawn: { x: 640, y: 621 },
     blutoSpawn: { x: 300, y: 525 },
-    punchBag: { x: 935, y: 220 },
-    bucket: { x: 640, y: 220 },
+    punchBag: { x: 935, y: 226 },  // en üst zincir ipin üstüne taşmaz
+    bucket: { x: 640, y: 222 },    // kova düğümü yeşil ipi tam kapatır
     hasHag: false,
     hasVulture: false,
     // Ispanak yerleri: sol kenardaki iki direğin üstü (arka plandan ölçüldü). Varsa Olive ıspanak atmaz.

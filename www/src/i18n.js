@@ -23,8 +23,26 @@ window.I18N = (() => {
     ur: row('لیول', 'اسکور', 'دل', 'رفتار +1!', 'لیول مکمل!', 'پالک کی طاقت!', 'رکا ہوا', 'جاری رکھیں', 'مینو', 'اشتہار تیار نہیں، دوبارہ کوشش کریں')
   };
   // Sonradan eklenen anahtarlar: en + tr yeterli, diğer diller İngilizceden düşer
-  Object.assign(strings.en, { best: 'BEST', bonus: 'BONUS', offerSpinach: 'SPINACH!', offerLife: '+1 LIFE', offerDouble: 'SCORE x2', offerSlow: 'SLOW TIME', catch: 'POPEYE!!\nCATCH ♥', saveMe: 'SAVE ME!', speedAd: '+1 SPEED' });
-  Object.assign(strings.tr, { best: 'REKOR', bonus: 'BONUS', offerSpinach: 'ISPANAK!', offerLife: '+1 CAN', offerDouble: 'SKOR x2', offerSlow: 'YAVAŞ ZAMAN', catch: 'TEMEL REİS!!\nYAKALA ♥', saveMe: 'BENİ KURTAR!', speedAd: '+1 HIZ' });
+  Object.assign(strings.en, { best: 'BEST', bonus: 'BONUS', offerSpinach: 'SPINACH!', offerLife: '+1 LIFE', offerDouble: 'SCORE x2', offerSlow: 'SLOW TIME' });
+  Object.assign(strings.tr, { best: 'REKOR', bonus: 'BONUS', offerSpinach: 'ISPANAK!', offerLife: '+1 CAN', offerDouble: 'SKOR x2', offerSlow: 'YAVAŞ ZAMAN' });
+  // v0.024: yakala balonu, beni kurtar, hız düğmesi (17 dil)
+  Object.assign(strings.en, { catch: 'POPEYE!!\nCATCH ♥', saveMe: 'SAVE ME!', speedAd: '+1 SPEED' });
+  Object.assign(strings.tr, { catch: 'TEMEL REİS!!\nYAKALA ♥', saveMe: 'BENİ KURTAR!', speedAd: '+1 HIZ' });
+  Object.assign(strings.es, { catch: '¡¡POPEYE!!\n¡ATRÁPALO ♥!', saveMe: '¡SÁLVAME!', speedAd: '+1 VELOCIDAD' });
+  Object.assign(strings.pt, { catch: 'POPEYE!!\nPEGUE ♥', saveMe: 'ME SALVE!', speedAd: '+1 VELOCIDADE' });
+  Object.assign(strings.de, { catch: 'POPEYE!!\nFANG ♥', saveMe: 'RETTE MICH!', speedAd: '+1 TEMPO' });
+  Object.assign(strings.fr, { catch: 'POPEYE !!\nATTRAPE ♥', saveMe: 'SAUVE-MOI !', speedAd: '+1 VITESSE' });
+  Object.assign(strings.it, { catch: 'POPEYE!!\nPRENDI ♥', saveMe: 'SALVAMI!', speedAd: '+1 VELOCITÀ' });
+  Object.assign(strings.ru, { catch: 'ПОПАЙ!!\nЛОВИ ♥', saveMe: 'СПАСИ МЕНЯ!', speedAd: '+1 СКОРОСТЬ' });
+  Object.assign(strings.el, { catch: 'ΠΟΠΑΪ!!\nΠΙΑΣΕ ♥', saveMe: 'ΣΩΣΕ ΜΕ!', speedAd: '+1 ΤΑΧΥΤΗΤΑ' });
+  Object.assign(strings.id, { catch: 'POPEYE!!\nTANGKAP ♥', saveMe: 'SELAMATKAN AKU!', speedAd: '+1 KECEPATAN' });
+  Object.assign(strings.ms, { catch: 'POPEYE!!\nTANGKAP ♥', saveMe: 'SELAMATKAN SAYA!', speedAd: '+1 KELAJUAN' });
+  Object.assign(strings.fil, { catch: 'POPEYE!!\nSALUHIN ♥', saveMe: 'ILIGTAS MO AKO!', speedAd: '+1 BILIS' });
+  Object.assign(strings.af, { catch: 'POPEYE!!\nVANG ♥', saveMe: 'RED MY!', speedAd: '+1 SPOED' });
+  Object.assign(strings.ko, { catch: '뽀빠이!!\n잡아 ♥', saveMe: '살려줘!', speedAd: '+1 속도' });
+  Object.assign(strings.hi, { catch: 'पोपाय!!\nपकड़ो ♥', saveMe: 'मुझे बचाओ!', speedAd: '+1 स्पीड' });
+  Object.assign(strings.ar, { catch: 'باباي!!\nالتقط ♥', saveMe: 'أنقذني!', speedAd: '+1 سرعة' });
+  Object.assign(strings.ur, { catch: 'پوپائے!!\nپکڑو ♥', saveMe: 'مجھے بچاؤ!', speedAd: '+1 رفتار' });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

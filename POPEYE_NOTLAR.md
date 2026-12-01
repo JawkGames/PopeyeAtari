@@ -6,9 +6,9 @@
 - **Değişiklik Notu (v0.018):**
   - Kabasakal bayılınca (ıspanak vb.) uçup gider ve `blutoAwaySec` (30) sn ekranda yok olur, sonra başlangıç yerinde belirerek döner (`state 'away'`, `bluto.active`). Kova sersemletmesi `bucketStunSec` (9 sn, önce 4.5).
   - Level 2 platform boşlukları görseldeki gibi: orta kat 743–825 (düşen alt güverteye iner), güverte 397–492 (düşen suya düşer).
-- **Yapılacaklar (kullanıcı "yap" deyince):**
-  1. `catch`, `saveMe`, `speedAd` yazılarını 17 dilin hepsine çevir (`i18n.js`; şu an sadece en + tr).
-- **Bekleyen görseller (kullanıcıdan gelecek):** uygulama simgesi (512) + Play tanıtım görseli (1024x500). `assets/` içindeki simgeler geçici, AAB'ye girmemeli.
+- **Yapılacaklar:** (boş)
+- **Bekleyen görseller (kullanıcıdan gelecek):** uygulama simgesini kullanıcı verecek; Play tanıtım görseli (1024x500). `assets/` içindeki simgeler geçici, AAB'ye girmemeli.
+- **Değişiklik Notu (v0.024):** Olive 1. bölümde ipin üstünde, iki bina arasında yürür (`oliveY` 227, `oliveBounds` 345..952; ip 323..975). Kova (y 222) düğümü ipi kapatır, torbanın (y 226) zinciri ipin üstüne taşmaz. Kabasakal platform ucunda oyuncuya dönüp titreyerek takılmıyor: uçta döner ve 1.6 sn uzaklaşır (`edgeT`). Torbayla çarpışması zaten yok. `catch` / `saveMe` / `speedAd` 17 dile çevrildi.
 - **Değişiklik Notu (v0.023):** Direk ıspanağı 2. bölüm (gemi: en sağdaki iki eğik borunun üstü, 1194/348 ve 1194/456) ve 3. bölümde (bina: sol pencerenin pervazı, 252/402 ve 252/504).
 - **Plan:** 3. bölümden sonra platform oyununa geçiş şimdilik iptal (kullanıcı, 2026-12-02).
 - **Değişiklik Notu (v0.021):**

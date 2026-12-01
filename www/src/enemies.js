@@ -138,7 +138,8 @@ window.BlutoEnemy = class BlutoEnemy {
     const speed = 68 * this.speedScale;
     const sameFloor = Math.abs(player.y - this.sprite.y) < 35;
 
-    if (sameFloor && !player.isDead) {
+    if (this.edgeT > 0) this.edgeT -= dt;
+    if (sameFloor && !player.isDead && !(this.edgeT > 0)) {
       this.dir = player.x >= this.sprite.x ? 1 : -1;
       if (player.hasSpinach) this.dir *= -1;
     }
@@ -154,8 +155,10 @@ window.BlutoEnemy = class BlutoEnemy {
       } else if (this.sprite.x > 1302) {
         this.sprite.x = 25;
       } else {
+        // platform ucu: dön ve bir süre uzaklaş (oyuncuya doğru inatla uçta titreyip takılmasın)
         this.dir *= -1;
         this.sprite.x += this.dir * 8;
+        this.edgeT = 1.6;
       }
     }
 
