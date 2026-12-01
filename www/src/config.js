@@ -1,5 +1,5 @@
 window.GAME_CONFIG = {
-  version: 'v0.015',
+  version: 'v0.016',
   width: 1280,
   height: 720,
   targetHearts: 12,
@@ -10,6 +10,8 @@ window.GAME_CONFIG = {
   gravity: 650,
   spinachDuration: 6.0,
   invulnDuration: 2.5,
+  levelBonus: 1000,                 // bölüm sonu ödüllü bonus (tur sayısıyla çarpılır)
+  offers: { firstDelay: 45, every: 70, visible: 12 },   // oyun içi ödüllü teklif düğmesi (sn)
   isAndroidBuild: false,          // platform.js kendisi doldurur (uygulama = true)
   admob: {
     testMode: false,

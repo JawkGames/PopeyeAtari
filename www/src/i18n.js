@@ -22,6 +22,9 @@ window.I18N = (() => {
     ar: row('المرحلة', 'النقاط', 'القلوب', 'سرعة +1!', 'اجتزت المرحلة!', 'قوة السبانخ!', 'إيقاف مؤقت', 'متابعة', 'القائمة', 'الإعلان غير جاهز، حاول لاحقاً'),
     ur: row('لیول', 'اسکور', 'دل', 'رفتار +1!', 'لیول مکمل!', 'پالک کی طاقت!', 'رکا ہوا', 'جاری رکھیں', 'مینو', 'اشتہار تیار نہیں، دوبارہ کوشش کریں')
   };
+  // Sonradan eklenen anahtarlar: en + tr yeterli, diğer diller İngilizceden düşer
+  Object.assign(strings.en, { best: 'BEST', bonus: 'BONUS', offerSpinach: 'SPINACH!', offerLife: '+1 LIFE', offerDouble: 'SCORE x2', offerSlow: 'SLOW TIME' });
+  Object.assign(strings.tr, { best: 'REKOR', bonus: 'BONUS', offerSpinach: 'ISPANAK!', offerLife: '+1 CAN', offerDouble: 'SKOR x2', offerSlow: 'YAVAŞ ZAMAN' });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

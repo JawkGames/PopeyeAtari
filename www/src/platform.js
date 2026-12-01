@@ -13,6 +13,12 @@ window.PLATFORM = (() => {
 })();
 window.GAME_CONFIG.isAndroidBuild = window.PLATFORM.app;
 
+// En yüksek skor (cihazda saklanır)
+window.Best = {
+  get() { return parseInt(localStorage.getItem('popeye_best') || '0', 10) || 0; },
+  submit(score) { if (score > this.get()) { localStorage.setItem('popeye_best', String(score)); return true; } return false; }
+};
+
 // Tam ekran (sadece tarayıcı testinde düğmesi görünür): yatay oyun -> tam ekran + yatay kilit
 window.Fullscreen = {
   async toggle() {

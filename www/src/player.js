@@ -37,8 +37,9 @@ window.PopeyePlayer = class PopeyePlayer {
     this.sprite.setScale(this.facing * s, s);
   }
 
-  activateSpinach() {
-    this.spinachTimer = window.GAME_CONFIG.spinachDuration;
+  activateSpinach(duration = window.GAME_CONFIG.spinachDuration) {
+    this.spinachTimer = duration;
+    this.spinachMax = duration;
     this.sprite.setTint(0x88ff88);
   }
 
@@ -56,6 +57,14 @@ window.PopeyePlayer = class PopeyePlayer {
     this.vy = -560;
     this.sprite.play('popeye_flex', true);
     window.AudioManager.play(this.scene, 'sfx_seesaw');
+  }
+
+  // Normal düşüş (ölüm değil): ayrı düşme görseli gelene kadar bacakları açık yürüme karesi
+  startFall() {
+    this.state = 'fall';
+    this.vy = 0;
+    this.sprite.play('popeye_drop', true);
+    this.setFacing(this.facing);
   }
 
   kill() {
@@ -203,6 +212,13 @@ window.PopeyePlayer = class PopeyePlayer {
     if (this.state === 'climb' && this.activeLadder) {
       const lad = this.activeLadder;
       const isVertical = Math.abs(lad.xTop - lad.xBot) < 15;
+      if (isVertical && input.dirX !== 0 && this.ladderT > 0.08 && this.ladderT < 0.92) {
+        this.activeLadder = null;
+        this.setFacing(input.dirX);
+        this.sprite.x += input.dirX * 14;
+        this.startFall();
+        return;
+      }
       const len = Math.hypot(lad.xTop - lad.xBot, lad.yTop - lad.yBot) || 1;
       const climbStep = (window.GAME_CONFIG.climbSpeed * spinachMult * dt) / len;
 
@@ -228,8 +244,11 @@ window.PopeyePlayer = class PopeyePlayer {
         this.sprite.anims.pause();
         this.setFacing(this.facing);
       }
-      this.sprite.x = Phaser.Math.Linear(lad.xBot, lad.xTop, this.ladderT);
-      this.sprite.y = Phaser.Math.Linear(lad.yBot, lad.yTop, this.ladderT);
+      // Çizgi kaydırması: uçlarda 0, ilk/son %15'te yumuşakça tam değere çıkar (platform noktaları bozulmaz)
+      const ramp = Phaser.Math.Clamp(Math.min(this.ladderT, 1 - this.ladderT) / 0.15, 0, 1);
+      const k = ramp * ramp * (3 - 2 * ramp);
+      this.sprite.x = Phaser.Math.Linear(lad.xBot, lad.xTop, this.ladderT) + (lad.dx || 0) * k;
+      this.sprite.y = Phaser.Math.Linear(lad.yBot, lad.yTop, this.ladderT) + (lad.dy || 0) * k;
 
       if (this.ladderT >= 1) {
         this.sprite.y = lad.yTop;
@@ -255,6 +274,7 @@ window.PopeyePlayer = class PopeyePlayer {
 
       const hit = this.findPlatformBelow(this.sprite.x, prevY, this.sprite.y);
       if (hit) {
+        if (this.vy > 140) window.AudioManager.play(this.scene, 'sfx_land', 0.5);
         this.sprite.y = hit.y;
         this.vy = 0;
         this.state = 'ground';
@@ -284,9 +304,7 @@ window.PopeyePlayer = class PopeyePlayer {
 
     const plat = this.isOnAnyPlatform(this.sprite.x, this.sprite.y);
     if (!plat) {
-      this.state = 'fall';
-      this.vy = 0;
-      this.sprite.play('popeye_fall', true);
+      this.startFall();
     } else {
       this.sprite.y = plat.y;
     }

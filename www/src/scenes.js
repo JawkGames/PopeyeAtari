@@ -93,6 +93,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
       frameRate: 8, repeat: -1
     });
     this.anims.create({ key: 'popeye_fall', frames: seq('popeye_fall', 4), frameRate: 8, repeat: -1 });
+    this.anims.create({ key: 'popeye_drop', frames: [{ key: 'popeye_walk_2' }], frameRate: 1, repeat: -1 });
     this.anims.create({ key: 'popeye_idle', frames: [{ key: 'popeye_idle_0' }], frameRate: 1, repeat: -1 });
     this.anims.create({ key: 'popeye_flex', frames: [{ key: 'popeye_flex_0' }], frameRate: 1, repeat: -1 });
     this.anims.create({ key: 'popeye_punch', frames: [{ key: 'popeye_punch_0' }], frameRate: 1, repeat: 0 });
@@ -166,6 +167,10 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     const ver = window.Layout.fixed(this.add.text(0, 72, window.GAME_CONFIG.version, {
       fontSize: '14px', color: '#ffffff', stroke: '#000', strokeThickness: 3
     }).setOrigin(1, 0));
+    const best = window.Best.get();
+    if (best > 0) this.add.text(640, 690, `${window.I18N.t('best')}: ${best}`, {
+      fontSize: '24px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 5
+    }).setOrigin(0.5);
     window.Layout.setup(this, 'bg_start', (s) => {
       btns.forEach((b, i) => { const x = s.W - 36 - i * 58; b.bg.setPosition(x, 40); b.label.setPosition(x, 40); });
       ver.setPosition(s.W - 12, 72);
@@ -196,11 +201,13 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.speedBoost = !!data.speedBoost;
     this.heartsCollected = 0;
     this.levelWon = false;
+    this.boosts = { double: 0, slow: 0 };
   }
 
   create() {
     const mapIdx = ((this.levelNum - 1) % 3) + 1;
-    const speedScale = 1 + Math.floor((this.levelNum - 1) / 3) * 0.22;
+    this.loop = Math.floor((this.levelNum - 1) / 3);          // kaçıncı tur (0 = ilk tur)
+    const speedScale = 1 + this.loop * 0.22;
     this.levelDef = window.LEVEL_DATA[mapIdx];
 
     this.add.image(640, 360, this.levelDef.bgKey).setDisplaySize(1280, 720).setDepth(0);
@@ -215,7 +222,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.projectiles = new window.ProjectilePool(this);
 
     this.extraEnemies = [];
-    if (this.levelDef.hasHag) this.extraEnemies.push(new window.SeaHagEnemy(this, this.levelDef, speedScale));
+    // Kuru kafa atan cadı sadece ikinci turdan itibaren (bütün bölümler bir kez bitince)
+    if (this.levelDef.hasHag && this.loop >= 1) this.extraEnemies.push(new window.SeaHagEnemy(this, this.levelDef, speedScale));
     if (this.levelDef.hasVulture) this.extraEnemies.push(new window.VultureEnemy(this, 245));
 
     this.seesawSprite = null;
@@ -246,8 +254,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.bucketState = 'hanging';
     }
     this.ui = new window.GameUI(this, 0, this.lives, this.score, this.levelNum);
+    this.offers = new window.OfferManager(this);
     window.Layout.setup(this, this.levelDef.bgKey, (s) => {
       this.ui.layout(s);
+      this.offers.layout(s);
       window.Ads.banner(this.ui.bannerFits(s.W));
     });
     window.AudioManager.playMusic(this, 'music_level' + mapIdx);
@@ -261,6 +271,13 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
     }
+
+    // Bölüm başı yazısı
+    const intro = this.add.text(640, 300, `${window.I18N.t('level')} ${this.levelNum}`, {
+      fontSize: '56px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 8
+    }).setOrigin(0.5).setDepth(80).setScale(0.6);
+    this.tweens.add({ targets: intro, scale: 1, duration: 300, ease: 'Back.easeOut' });
+    this.tweens.add({ targets: intro, alpha: 0, delay: 1100, duration: 400, onComplete: () => intro.destroy() });
 
     const bubble = this.add.image(this.olive.sprite.x - 120, this.olive.sprite.y - 60, 'catch_bubble').setDepth(40);
     bubble.setScale(170 / bubble.width);
@@ -292,10 +309,15 @@ window.GameScene = class GameScene extends Phaser.Scene {
         Math.abs(this.player.activeLadder.xTop - this.player.activeLadder.xBot) >= 15;
       this.handrailsOverlay.setDepth(sideClimb ? 25 : 5);
     }
-    this.bluto.update(dt, this.player, this.projectiles);
+    // Ödül süreleri; "yavaş zaman" açıkken düşmanlar ve mermiler yarı hızda
+    for (const k in this.boosts) if (this.boosts[k] > 0) this.boosts[k] = Math.max(0, this.boosts[k] - dt);
+    this.ui.updateBoosts(this.boosts);
+    const edt = this.boosts.slow > 0 ? dt * 0.5 : dt;
+    this.bluto.update(edt, this.player, this.projectiles);
     this.olive.update(dt);
-    this.projectiles.update(dt);
-    for (const ex of this.extraEnemies) ex.update(dt, this.player, this.projectiles);
+    this.projectiles.update(edt);
+    for (const ex of this.extraEnemies) ex.update(edt, this.player, this.projectiles);
+    this.offers.update(dt);
 
     this.ui.updateSpinach(this.player.spinachTimer);
     this.updateBucket(dt);
@@ -308,6 +330,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
           this.player.revive();
         } else {
           window.AudioManager.play(this, 'sfx_gameover');
+          window.Best.submit(this.score);
           this.scene.start('LoseScene', { level: this.levelNum, score: this.score, speedBoost: this.speedBoost });
         }
       }
@@ -444,7 +467,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
   }
 
   addScore(pts) {
-    this.score += pts;
+    this.score += this.boosts.double > 0 ? pts * 2 : pts;
     this.ui.updateScore(this.score);
   }
 
@@ -532,12 +555,36 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(80);
 
     window.AudioManager.play(this, 'sfx_win');
-    this.time.delayedCall(2200, () => {
-      banner.destroy();
-      const next = () => this.scene.start('GameScene', {
-        level: this.levelNum + 1, score: this.score + 500, lives: this.lives, speedBoost: this.speedBoost
+    this.offers.hide();
+    window.Best.submit(this.score + 500);
+    const next = (bonus) => this.scene.start('GameScene', {
+      level: this.levelNum + 1, score: this.score + 500 + bonus, lives: this.lives, speedBoost: this.speedBoost
+    });
+    // Bölüm sonu bonusu: ödüllü reklam izlenirse +bonus ve bu sefer geçiş reklamı yok
+    const bonusPts = window.GAME_CONFIG.levelBonus * (this.loop + 1);
+    let decided = false;
+    const bonusBtn = window.Layout.fixed(this.add.text(0, 0, `▶ +${bonusPts} ${window.I18N.t('bonus')}`, {
+      fontSize: '30px', fontStyle: 'bold', color: '#fff', backgroundColor: '#2e8b57', padding: { x: 18, y: 10 }, stroke: '#000', strokeThickness: 4
+    }).setOrigin(0.5).setDepth(85).setInteractive({ useHandCursor: true }));
+    const s = window.Layout.size(this);
+    bonusBtn.setPosition(s.W / 2, s.H / 2 + 70);
+    this.tweens.add({ targets: bonusBtn, scale: 1.08, duration: 420, yoyo: true, repeat: -1 });
+    bonusBtn.on('pointerdown', () => {
+      if (decided) return;
+      decided = true;
+      bonusBtn.destroy();
+      window.Ads.rewarded((ok) => {
+        if (!ok) { window.toast(this, window.I18N.t('adNotReady')); window.Ads.interstitial(() => next(0), 'level'); return; }
+        window.AudioManager.play(this, 'sfx_spinach');
+        next(bonusPts);
       });
-      window.Ads.interstitial(next, 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
+    });
+    this.time.delayedCall(3200, () => {
+      if (decided) return;
+      decided = true;
+      banner.destroy();
+      bonusBtn.destroy();
+      window.Ads.interstitial(() => next(0), 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
     });
   }
 };
@@ -558,7 +605,7 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
     window.Back.handler = () => { this.scene.start('MenuScene'); return true; };
     window.Back.onHide = null;
 
-    this.add.text(640, 415, `${window.I18N.t('score')}: ${this.lastScore}`, {
+    this.add.text(640, 415, `${window.I18N.t('score')}: ${this.lastScore}   ${window.I18N.t('best')}: ${window.Best.get()}`, {
       fontSize: '28px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 5
     }).setOrigin(0.5);
 

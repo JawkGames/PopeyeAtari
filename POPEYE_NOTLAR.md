@@ -1,7 +1,14 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.015` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
+- **Sürüm:** `v0.016` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
 - **Paket:** `air.popeye` (Play'deki Popeye Atari Reboot; Unity sürümünün yerine güncelleme olarak çıkar). İmza: JawkGames ortak upload anahtarı (org secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEY_PASSWORD`, alias `upload`). AAB: Actions > Android AAB > Run workflow (sadece elle), Releases'e zipsiz `.aab`.
+- **Değişiklik Notu (v0.016):**
+  - Merdiven çizgi kaydırması: `levels.js` merdivenlerde `dx` / `dy` (px). Uçlarda 0, ilk/son %15'te yumuşakça tam değere çıkar (platforma iniş/çıkış noktası bozulmaz). Level 1: sol çaprazlar `dy:-8`, sağ çaprazlar `dx:+8`, orta sol `dx:-8`, orta sağ `dy:-8`.
+  - Dikey merdivende sağ/sol basılırsa merdiven bırakılır, o yöne düşülür. Normal düşüş `popeye_drop` (şimdilik `popeye_walk_2` karesi; ölüm dönüşü `popeye_fall` sadece ölümde).
+  - Düşen kalpler %50 küçük (17 px). Cadı (kuru kafa) sadece 2. turdan itibaren (`GameScene.loop >= 1`).
+  - Ödüllü teklifler `src/offers.js` (`BOOSTS` tablosu): oyun sırasında sağ kenarda düğme (ilk 45 sn sonra, 70 sn'de bir, 12 sn görünür; `config.offers`): ıspanak 12 sn, +1 can (3'ten azsa), skor x2 60 sn, yavaş zaman 30 sn (düşman/mermi yarı hız). HUD altında kalan süreler.
+  - Bölüm sonu bonusu: "▶ +N BONUS" düğmesi (ödüllü, `levelBonus` × tur). İzlenirse o bölüm sonunda geçiş reklamı yok.
+  - Bölüm başı yazısı, en yüksek skor (`Best`, menü + kaybetme ekranı), yere sert inişte ses.
 - **Değişiklik Notu (v0.015):**
   - Reklamlar `src/ads.js` (tek ortak modül, tablo ile): izin penceresi (UMP), banner üst ortada (menü + kaybetme ekranı; oyunda sadece ekran HUD ile çakışmayacak kadar genişse), geçiş reklamı bölüm sonu (oyuncunun 1. bölüm sonunda yok) + "tekrar dene" (en az 90 sn arayla), ödüllü: menüde hız kartı + kaybedince "beni kurtar" (artık reklamsız bedava değil), açılış reklamı uygulamaya 10 sn+ sonra dönünce. Yükleme hatasında 30→60→…5 dk bekleyerek tekrar dener; aynı reklam iki kez istenmez (eski Unity sürümündeki boşa yükleme sorunu yok). Kimlikler `config.js` `admob`.
   - `src/platform.js`: uygulama/tarayıcı kendisi algılanır (`PLATFORM.app`); tam ekran düğmesi sadece tarayıcıda. Android geri tuşu: oyunda duraklat/devam, kaybetme ekranında menü, menüde 2 sn içinde 2. basış çıkış. Arka plana gidince oyun duraklar, ses susar.

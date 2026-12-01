@@ -20,6 +20,9 @@ window.GameUI = class GameUI {
     this.scoreText = F(scene.add.text(160, 28, '', txt('20px', '#ffd32a')).setDepth(91));
     this.levelText = F(scene.add.text(330, 28, '', txt('20px', '#70a1ff')).setDepth(91));
 
+    // Aktif ödül süreleri (x2 skor, yavaşlatma): HUD altında
+    this.boostText = F(scene.add.text(240, 74, '', txt('17px', '#ffd32a')).setDepth(91));
+
     this.spinachBarBg = F(scene.add.rectangle(16, 82, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
     this.spinachBarFill = F(scene.add.rectangle(19, 82, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
 
@@ -152,15 +155,23 @@ window.GameUI = class GameUI {
   }
 
   // Sahne durdurulmaz (girdi çalışsın diye); oyun döngüsü, zamanlayıcılar ve animasyonlar bekletilir.
-  get paused() { return this.pausePanel.visible; }
+  // freeze: duraklatma paneli ve reklam sırasında ortak dondurma
+  get paused() { return this.pausePanel.visible || this.frozen; }
+  freeze(p) {
+    const s = this.scene;
+    if (!!p === !!this.frozenAny) return;
+    this.frozenAny = !!p;
+    this.releaseAll();
+    s.time.paused = !!p;
+    if (p) { s.tweens.pauseAll(); s.anims.pauseAll(); } else { s.tweens.resumeAll(); s.anims.resumeAll(); }
+  }
+  get frozen() { return !!this.frozenAny && !this.pausePanel.visible; }
   setPaused(p) {
     const s = this.scene;
-    if (s.levelWon || s.player.isDead) p = false;
-    if (p === this.paused) return;
+    if (s.levelWon || s.player.isDead || (s.offers && s.offers.busy)) p = false;
+    if (p === this.pausePanel.visible) return;
     this.pausePanel.setVisible(p);
-    this.releaseAll();
-    s.time.paused = p;
-    if (p) { s.tweens.pauseAll(); s.anims.pauseAll(); } else { s.tweens.resumeAll(); s.anims.resumeAll(); }
+    this.freeze(p);
   }
 
   consumePunch() {
@@ -187,7 +198,14 @@ window.GameUI = class GameUI {
     const on = timer > 0;
     this.spinachBarBg.setVisible(on);
     this.spinachBarFill.setVisible(on);
-    if (on) this.spinachBarFill.width = 204 * Phaser.Math.Clamp(timer / window.GAME_CONFIG.spinachDuration, 0, 1);
+    if (on) this.spinachBarFill.width = 204 * Phaser.Math.Clamp(timer / (this.scene.player.spinachMax || window.GAME_CONFIG.spinachDuration), 0, 1);
+  }
+  updateBoosts(b) {
+    const parts = [];
+    if (b.double > 0) parts.push(`x2 ${Math.ceil(b.double)}`);
+    if (b.slow > 0) parts.push(`🐢 ${Math.ceil(b.slow)}`);
+    const t = parts.join('  ');
+    if (t !== this.boostText.text) this.boostText.setText(t);
   }
 };
 window.GameUI.HUD_W = 440;

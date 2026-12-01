@@ -31,7 +31,7 @@ window.OliveManager = class OliveManager {
       this.items.push({ type: 'spinach', sprite: sp, baseX: sp.x, t: 0, vy: 34, landed: false });
     } else {
       const sp = this.scene.add.sprite(this.sprite.x, this.sprite.y - 30, 'heart_0').setDepth(16);
-      sp.setScale(34 / sp.height);
+      sp.setScale(17 / sp.height);       // düşen kalp (v0.016: %50 küçültüldü)
       sp.play('heart_float');
       this.items.push({ type: 'heart', sprite: sp, baseX: sp.x, t: Math.random() * 6, vy: 26 });
     }

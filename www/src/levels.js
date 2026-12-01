@@ -23,15 +23,16 @@ window.LEVEL_DATA = {
       { id: 'f1',   y: 621, x1: -50, x2: 1330 }
     ],
     ladders: [
-      { xTop: 100, yTop: 324, xBot: 195, yBot: 421 },
-      { xTop: 100, yTop: 421, xBot: 195, yBot: 525 },
-      { xTop: 100, yTop: 525, xBot: 195, yBot: 621 },
-      { xTop: 1170, yTop: 324, xBot: 1070, yBot: 421 },
-      { xTop: 1170, yTop: 421, xBot: 1070, yBot: 525 },
-      { xTop: 1170, yTop: 525, xBot: 1070, yBot: 621 },
+      // dx / dy: Popeye'nin merdivende izlediği çizginin kaydırması (px). Uçlarda 0, ortada tam uygulanır.
+      { xTop: 100, yTop: 324, xBot: 195, yBot: 421, dy: -8 },
+      { xTop: 100, yTop: 421, xBot: 195, yBot: 525, dy: -8 },
+      { xTop: 100, yTop: 525, xBot: 195, yBot: 621, dy: -8 },
+      { xTop: 1170, yTop: 324, xBot: 1070, yBot: 421, dx: 8 },
+      { xTop: 1170, yTop: 421, xBot: 1070, yBot: 525, dx: 8 },
+      { xTop: 1170, yTop: 525, xBot: 1070, yBot: 621, dx: 8 },
       { xTop: 632, yTop: 421, xBot: 632, yBot: 525 },
-      { xTop: 580, yTop: 525, xBot: 495, yBot: 621 },
-      { xTop: 695, yTop: 525, xBot: 785, yBot: 621 }
+      { xTop: 580, yTop: 525, xBot: 495, yBot: 621, dx: -8 },
+      { xTop: 695, yTop: 525, xBot: 785, yBot: 621, dy: -8 }
     ]
   },
   2: {
