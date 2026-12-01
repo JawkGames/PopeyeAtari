@@ -1,0 +1,193 @@
+// Oyun içi arayüz: HUD, sağ üst düğmeler, dokunmatik kontroller, duraklatma paneli.
+// Hepsi ekrana sabit (Layout.fixed) ve ekran kenarına göre yerleşir (layout()).
+window.GameUI = class GameUI {
+  constructor(scene, initialHearts, initialLives, initialScore, levelNum) {
+    this.scene = scene;
+    this.touchState = { left: false, right: false, up: false, down: false, punchJustPressed: false };
+    this.activePointers = new Map();
+    this.lastScore = initialScore;
+    this.lastLevel = levelNum;
+    this.lastHearts = initialHearts;
+    const F = (o) => window.Layout.fixed(o);
+    const txt = (size, color) => ({ fontSize: size, fontStyle: 'bold', color, stroke: '#000', strokeThickness: 4 });
+
+    // ---- sol üst HUD ----
+    this.hudBox = F(scene.add.rectangle(16, 12, GameUI.HUD_W, 56, 0x081a2b, 0.72)
+      .setOrigin(0, 0).setDepth(90).setStrokeStyle(2, 0x3fa9f5, 0.7));
+    this.heartIcon = F(scene.add.image(42, 40, 'heart_0').setDepth(91));
+    this.heartIcon.setScale(28 / this.heartIcon.height);
+    this.heartsText = F(scene.add.text(64, 28, '', txt('22px', '#ff6b81')).setDepth(91));
+    this.scoreText = F(scene.add.text(160, 28, '', txt('20px', '#ffd32a')).setDepth(91));
+    this.levelText = F(scene.add.text(330, 28, '', txt('20px', '#70a1ff')).setDepth(91));
+
+    this.spinachBarBg = F(scene.add.rectangle(16, 82, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
+    this.spinachBarFill = F(scene.add.rectangle(19, 82, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
+
+    // ---- sağ üst: düğmeler (sağdan sola) + canlar ----
+    this.utilBtns = [];
+    if (!window.PLATFORM.app) this.utilBtns.push(this.createUtilityButton('⛶', () => window.Fullscreen.toggle()));
+    this.pauseBtn = this.createUtilityButton('II', () => this.setPaused(true));
+    this.utilBtns.push(this.pauseBtn);
+    this.muteBtn = this.createUtilityButton(window.AudioManager.muted ? '🔇' : '🔊', () => {
+      this.muteBtn.label.setText(window.AudioManager.toggleMute() ? '🔇' : '🔊');
+    });
+    this.utilBtns.push(this.muteBtn);
+
+    this.lifeIcons = [];
+    for (let i = 0; i < 3; i++) {
+      const icon = F(scene.add.image(0, 40, 'popeye_head').setDepth(91));
+      icon.setScale(34 / icon.height);
+      this.lifeIcons.push(icon);
+    }
+    this.versionText = F(scene.add.text(0, 72, window.GAME_CONFIG.version, { fontSize: '13px', color: '#9bb8d3' })
+      .setOrigin(1, 0).setDepth(91));
+
+    this.createTouchControls();
+    this.createPausePanel();
+    this.refreshLabels();
+    this.updateLives(initialLives);
+  }
+
+  // Ekran kenarlarına göre yerleştir (ilk açılışta ve ekran boyu değişince)
+  layout(s) {
+    const W = s.W, H = s.H;
+    this.utilBtns.forEach((b, i) => { const x = W - 36 - i * 58; b.bg.setPosition(x, 40); b.label.setPosition(x, 40); });
+    const livesRight = W - 36 - this.utilBtns.length * 58 + 10;
+    this.lifeIcons.forEach((ic, i) => ic.setPosition(livesRight - (2 - i) * 38, 40));
+    this.livesLeft = livesRight - 2 * 38 - 20;
+    this.versionText.setPosition(W - 12, 72);
+    const P = this.touch;
+    P.left.setPosition(92, H - 92); P.right.setPosition(218, H - 92);
+    P.up.setPosition(W - 218, H - 185); P.down.setPosition(W - 218, H - 78);
+    P.punch.setPosition(W - 92, H - 122);
+    this.pausePanel.setPosition(W / 2, H / 2);
+  }
+
+  // Oyun içi banner sadece HUD ve canlarla çakışmıyorsa gösterilir
+  bannerFits(W) {
+    const half = window.Ads.bannerGameWidth() / 2 + 8;
+    return 16 + GameUI.HUD_W < W / 2 - half && this.livesLeft > W / 2 + half;
+  }
+
+  createUtilityButton(text, onClick) {
+    const bg = window.Layout.fixed(this.scene.add.circle(0, 0, 24, 0x0c243b, 0.85)
+      .setDepth(95).setStrokeStyle(2, 0x54a0ff, 0.9).setInteractive({ useHandCursor: true }));
+    const label = window.Layout.fixed(this.scene.add.text(0, 0, text, {
+      fontSize: '16px', fontStyle: 'bold', color: '#ffffff'
+    }).setOrigin(0.5).setDepth(96));
+    bg.on('pointerdown', (pointer) => {
+      pointer.event?.stopPropagation?.();
+      onClick();
+    });
+    return { bg, label };
+  }
+
+  createTouchControls() {
+    const alpha = 0.78;
+    this.touch = {
+      left: this.makeHoldButton('btn_left', 'left', alpha),
+      right: this.makeHoldButton('btn_right', 'right', alpha),
+      up: this.makeHoldButton('btn_up', 'up', alpha),
+      down: this.makeHoldButton('btn_down', 'down', alpha)
+    };
+    const punchBtn = window.Layout.fixed(this.scene.add.image(0, 0, 'btn_punch')
+      .setDepth(95).setAlpha(alpha).setInteractive({ useHandCursor: true }));
+    const ps = 96 / punchBtn.height;
+    punchBtn.setScale(ps);
+    punchBtn.on('pointerdown', () => { punchBtn.setScale(ps * 0.9); this.touchState.punchJustPressed = true; });
+    punchBtn.on('pointerup', () => punchBtn.setScale(ps));
+    punchBtn.on('pointerout', () => punchBtn.setScale(ps));
+    this.touch.punch = punchBtn;
+  }
+
+  makeHoldButton(texKey, stateKey, alpha) {
+    const btn = window.Layout.fixed(this.scene.add.image(0, 0, texKey)
+      .setDepth(95).setAlpha(alpha).setInteractive({ useHandCursor: true }));
+    const baseScale = 88 / btn.height;
+    btn.setScale(baseScale);
+
+    const press = (pointer) => {
+      this.activePointers.set(pointer.id, stateKey);
+      this.touchState[stateKey] = true;
+      btn.setScale(baseScale * 0.9);
+      btn.setAlpha(1);
+    };
+    const release = (pointer) => {
+      if (this.activePointers.get(pointer.id) === stateKey) this.activePointers.delete(pointer.id);
+      this.touchState[stateKey] = Array.from(this.activePointers.values()).includes(stateKey);
+      btn.setScale(baseScale);
+      btn.setAlpha(alpha);
+    };
+    btn.on('pointerdown', press);
+    btn.on('pointerup', release);
+    btn.on('pointerout', release);
+    btn.on('pointercancel', release);
+    return btn;
+  }
+
+  releaseAll() {
+    this.activePointers.clear();
+    Object.assign(this.touchState, { left: false, right: false, up: false, down: false, punchJustPressed: false });
+  }
+
+  // ---- duraklatma paneli (II düğmesi, Android geri tuşu, uygulama arka plana gidince) ----
+  createPausePanel() {
+    const s = this.scene;
+    const c = s.add.container(0, 0).setDepth(200).setScrollFactor(0).setVisible(false);
+    const shade = s.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.6).setInteractive();
+    const box = s.add.rectangle(0, 0, 420, 260, 0x081a2b, 0.95).setStrokeStyle(3, 0x3fa9f5);
+    this.pauseTitle = s.add.text(0, -80, '', { fontSize: '40px', fontStyle: 'bold', color: '#ffd32a', stroke: '#000', strokeThickness: 6 }).setOrigin(0.5);
+    const items = [shade, box, this.pauseTitle];
+    const mkBtn = (y, color, fn) => {
+      const r = s.add.rectangle(0, y, 260, 58, color, 1).setStrokeStyle(2, 0xffffff).setInteractive({ useHandCursor: true });
+      const t = s.add.text(0, y, '', { fontSize: '24px', fontStyle: 'bold', color: '#fff', stroke: '#000', strokeThickness: 4 }).setOrigin(0.5);
+      r.on('pointerdown', fn);
+      items.push(r, t);
+      return t;
+    };
+    this.resumeText = mkBtn(0, 0x2e8b57, () => this.setPaused(false));
+    this.menuText = mkBtn(76, 0x8b2e2e, () => { this.setPaused(false); s.goMenu(); });
+    c.add(items);
+    this.pausePanel = c;
+  }
+
+  // Sahne durdurulmaz (girdi çalışsın diye); oyun döngüsü, zamanlayıcılar ve animasyonlar bekletilir.
+  get paused() { return this.pausePanel.visible; }
+  setPaused(p) {
+    const s = this.scene;
+    if (s.levelWon || s.player.isDead) p = false;
+    if (p === this.paused) return;
+    this.pausePanel.setVisible(p);
+    this.releaseAll();
+    s.time.paused = p;
+    if (p) { s.tweens.pauseAll(); s.anims.pauseAll(); } else { s.tweens.resumeAll(); s.anims.resumeAll(); }
+  }
+
+  consumePunch() {
+    const v = this.touchState.punchJustPressed;
+    this.touchState.punchJustPressed = false;
+    return v;
+  }
+
+  updateHearts(count) { this.lastHearts = count; this.heartsText.setText(`${count}/${window.GAME_CONFIG.targetHearts}`); }
+  updateScore(score) { this.lastScore = score; this.scoreText.setText(`${window.I18N.t('score')}: ${score}`); }
+  updateLevel(levelNum) { this.lastLevel = levelNum; this.levelText.setText(`${window.I18N.t('level')} ${levelNum}`); }
+  refreshLabels() {
+    this.updateHearts(this.lastHearts);
+    this.updateScore(this.lastScore);
+    this.updateLevel(this.lastLevel);
+    this.pauseTitle.setText(window.I18N.t('paused'));
+    this.resumeText.setText(window.I18N.t('resume'));
+    this.menuText.setText(window.I18N.t('menu'));
+  }
+  updateLives(lives) {
+    for (let i = 0; i < this.lifeIcons.length; i++) this.lifeIcons[i].setVisible(i < lives);
+  }
+  updateSpinach(timer) {
+    const on = timer > 0;
+    this.spinachBarBg.setVisible(on);
+    this.spinachBarFill.setVisible(on);
+    if (on) this.spinachBarFill.width = 204 * Phaser.Math.Clamp(timer / window.GAME_CONFIG.spinachDuration, 0, 1);
+  }
+};
+window.GameUI.HUD_W = 440;

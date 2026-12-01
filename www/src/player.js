@@ -1,0 +1,294 @@
+window.PopeyePlayer = class PopeyePlayer {
+  constructor(scene, x, y, levelDef) {
+    this.scene = scene;
+    this.levelDef = levelDef;
+    this.sprite = scene.add.sprite(x, y, 'popeye_idle_0').setOrigin(0.5, 0.96).setDepth(20);
+    this.targetHeight = 76;
+    this.baseScale = this.targetHeight / this.sprite.height;
+    this.sprite.setScale(this.baseScale);
+
+    this.facing = 1;
+    this.state = 'ground';
+    this.vy = 0;
+    this.activeLadder = null;
+    this.ladderT = 0;
+
+    this.punchTimer = 0;
+    this.spinachTimer = 0;
+    this.invulnTimer = 0;
+    this.deadTimer = 0;
+    this.launchTargetY = 0;
+    this.resumePos = { x, y };
+  }
+
+  get x() { return this.sprite.x; }
+  get y() { return this.sprite.y; }
+  get isDead() { return this.state === 'dead'; }
+  get hasSpinach() { return this.spinachTimer > 0; }
+
+  setFacing(dir) {
+    this.facing = dir >= 0 ? 1 : -1;
+    const key = this.sprite.frame ? this.sprite.frame.texture.key : '';
+    let th = this.targetHeight;
+    if (key.startsWith('popeye_ladder_')) th = 67;
+    else if (key === 'popeye_climb_0') th = 72;
+    else if (key === 'popeye_climb_01') th = 75;
+    const s = th / (this.sprite.height || 178);
+    this.sprite.setScale(this.facing * s, s);
+  }
+
+  activateSpinach() {
+    this.spinachTimer = window.GAME_CONFIG.spinachDuration;
+    this.sprite.setTint(0x88ff88);
+  }
+
+  triggerPunch() {
+    if (this.state === 'dead' || this.state === 'win' || this.punchTimer > 0) return false;
+    this.punchTimer = 0.30;
+    this.sprite.play('popeye_punch', true);
+    return true;
+  }
+
+  launchTo(targetY) {
+    if (this.state === 'dead') return;
+    this.state = 'launch';
+    this.launchTargetY = targetY;
+    this.vy = -560;
+    this.sprite.play('popeye_flex', true);
+    window.AudioManager.play(this.scene, 'sfx_seesaw');
+  }
+
+  kill() {
+    if (this.state === 'dead' || this.invulnTimer > 0 || this.state === 'win') return false;
+    this.resumePos = { x: this.sprite.x, y: this.findNearestPlatformY(this.sprite.x, this.sprite.y) };
+    this.state = 'dead';
+    this.vy = -260;
+    this.deadTimer = 1.6;
+    this.spinachTimer = 0;
+    this.sprite.clearTint();
+    this.sprite.play('popeye_fall', true);
+    window.AudioManager.play(this.scene, 'sfx_die');
+    return true;
+  }
+
+  revive() {
+    this.state = 'ground';
+    this.vy = 0;
+    this.invulnTimer = window.GAME_CONFIG.invulnDuration;
+    const spawn = this.pickRandomSafeSpawn();
+    this.sprite.setPosition(spawn.x, spawn.y);
+    this.sprite.setVisible(true);
+    this.sprite.setAlpha(1);
+    this.sprite.play('popeye_idle', true);
+  }
+
+  pickRandomSafeSpawn() {
+    const plats = this.levelDef.platforms.filter(p => (p.x2 - p.x1) >= 120);
+    const blutoX = this.scene.bluto ? this.scene.bluto.x : -999;
+    const blutoY = this.scene.bluto ? this.scene.bluto.y : -999;
+    let best = { x: this.levelDef.playerSpawn.x, y: this.levelDef.playerSpawn.y };
+    for (let attempt = 0; attempt < 10; attempt++) {
+      const p = plats[Math.floor(Math.random() * plats.length)];
+      const x = Phaser.Math.FloatBetween(p.x1 + 55, p.x2 - 55);
+      best = { x, y: p.y };
+      if (Math.hypot(x - blutoX, p.y - blutoY) > 180) break;
+    }
+    return best;
+  }
+
+  findNearestPlatformY(x, y) {
+    let bestY = this.levelDef.playerSpawn.y;
+    let bestDist = Infinity;
+    for (const p of this.levelDef.platforms) {
+      if (x >= p.x1 - 12 && x <= p.x2 + 12) {
+        const d = Math.abs(p.y - y);
+        if (d < bestDist) { bestDist = d; bestY = p.y; }
+      }
+    }
+    return bestY;
+  }
+
+  findPlatformBelow(x, prevY, nextY) {
+    let hit = null;
+    for (const p of this.levelDef.platforms) {
+      if (x >= p.x1 - 10 && x <= p.x2 + 10) {
+        if (prevY <= p.y + 6 && nextY >= p.y - 2) {
+          if (!hit || p.y < hit.y) hit = p;
+        }
+      }
+    }
+    return hit;
+  }
+
+  isOnAnyPlatform(x, y) {
+    for (const p of this.levelDef.platforms) {
+      if (x >= p.x1 - 10 && x <= p.x2 + 10 && Math.abs(y - p.y) <= 8) return p;
+    }
+    return null;
+  }
+
+  tryStartClimb(dirY) {
+    const px = this.sprite.x;
+    const py = this.sprite.y;
+    for (const lad of this.levelDef.ladders) {
+      if (dirY < 0 && Math.abs(py - lad.yBot) <= 14 && Math.abs(px - lad.xBot) <= 26) {
+        this.activeLadder = lad;
+        this.ladderT = 0;
+        this.state = 'climb';
+        this.sprite.setPosition(lad.xBot, lad.yBot);
+        return true;
+      }
+      if (dirY > 0 && Math.abs(py - lad.yTop) <= 14 && Math.abs(px - lad.xTop) <= 26) {
+        this.activeLadder = lad;
+        this.ladderT = 1;
+        this.state = 'climb';
+        this.sprite.setPosition(lad.xTop, lad.yTop);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  update(dt, input) {
+    if (this.spinachTimer > 0) {
+      this.spinachTimer -= dt;
+      if (this.spinachTimer <= 0) {
+        this.spinachTimer = 0;
+        this.sprite.clearTint();
+      } else {
+        const flash = Math.floor(this.spinachTimer * 12) % 2 === 0;
+        this.sprite.setTint(flash ? 0x66ff66 : 0xffff66);
+      }
+    }
+
+    if (this.invulnTimer > 0) {
+      this.invulnTimer -= dt;
+      this.sprite.setAlpha(Math.floor(this.invulnTimer * 14) % 2 === 0 ? 0.45 : 1);
+      if (this.invulnTimer <= 0) this.sprite.setAlpha(1);
+    }
+
+    if (this.punchTimer > 0) this.punchTimer -= dt;
+
+    if (this.state === 'dead') {
+      this.vy += window.GAME_CONFIG.gravity * dt;
+      this.sprite.y += this.vy * dt;
+      this.deadTimer -= dt;
+      return;
+    }
+
+    if (this.state === 'win') {
+      this.sprite.play('popeye_win', true);
+      return;
+    }
+
+    const speedBonus = this.scene.speedBoost ? window.GAME_CONFIG.speedBoostBonus : 0;
+    const spinachMult = this.hasSpinach ? 1.38 : 1;
+    const moveSpeed = (window.GAME_CONFIG.playerSpeed + speedBonus) * spinachMult;
+
+    if (this.state === 'launch') {
+      this.vy += window.GAME_CONFIG.gravity * dt;
+      this.sprite.y += this.vy * dt;
+      if (this.vy > 0 && this.sprite.y >= this.launchTargetY - 4) {
+        const plat = this.findPlatformBelow(this.sprite.x, this.sprite.y - 20, this.sprite.y + 12);
+        if (plat) {
+          this.sprite.y = plat.y;
+          this.vy = 0;
+          this.state = 'ground';
+        }
+      }
+      if (this.sprite.y > this.levelDef.waterY) this.kill();
+      return;
+    }
+
+    if (this.state === 'climb' && this.activeLadder) {
+      const lad = this.activeLadder;
+      const isVertical = Math.abs(lad.xTop - lad.xBot) < 15;
+      const len = Math.hypot(lad.xTop - lad.xBot, lad.yTop - lad.yBot) || 1;
+      const climbStep = (window.GAME_CONFIG.climbSpeed * spinachMult * dt) / len;
+
+      if (input.up) {
+        this.ladderT = Math.min(1, this.ladderT + climbStep);
+        if (isVertical) {
+          this.sprite.play('popeye_climb_vert', true);
+          this.setFacing(1);
+        } else {
+          this.sprite.play('popeye_climb_side', true);
+          this.setFacing(lad.xTop >= lad.xBot ? 1 : -1);
+        }
+      } else if (input.down) {
+        this.ladderT = Math.max(0, this.ladderT - climbStep);
+        if (isVertical) {
+          this.sprite.play('popeye_climb_vert', true);
+          this.setFacing(1);
+        } else {
+          this.sprite.play('popeye_ladder_side', true);
+          this.setFacing(lad.xBot >= lad.xTop ? 1 : -1);
+        }
+      } else {
+        this.sprite.anims.pause();
+        this.setFacing(this.facing);
+      }
+      this.sprite.x = Phaser.Math.Linear(lad.xBot, lad.xTop, this.ladderT);
+      this.sprite.y = Phaser.Math.Linear(lad.yBot, lad.yTop, this.ladderT);
+
+      if (this.ladderT >= 1) {
+        this.sprite.y = lad.yTop;
+        this.state = 'ground';
+        this.activeLadder = null;
+        this.setFacing(this.facing);
+        this.sprite.play('popeye_idle', true);
+      } else if (this.ladderT <= 0) {
+        this.sprite.y = lad.yBot;
+        this.state = 'ground';
+        this.activeLadder = null;
+        this.setFacing(this.facing);
+        this.sprite.play('popeye_idle', true);
+      }
+      return;
+    }
+
+    if (this.state === 'fall') {
+      const prevY = this.sprite.y;
+      this.sprite.x += input.dirX * moveSpeed * 0.65 * dt;
+      this.vy += window.GAME_CONFIG.gravity * dt;
+      this.sprite.y += this.vy * dt;
+
+      const hit = this.findPlatformBelow(this.sprite.x, prevY, this.sprite.y);
+      if (hit) {
+        this.sprite.y = hit.y;
+        this.vy = 0;
+        this.state = 'ground';
+      } else if (this.sprite.y > this.levelDef.waterY) {
+        this.kill();
+      }
+      return;
+    }
+
+    if (input.up && this.tryStartClimb(-1)) return;
+    if (input.down && this.tryStartClimb(1)) return;
+
+    if (input.dirX !== 0) {
+      if (this.punchTimer <= 0) this.sprite.play('popeye_walk', true);
+      this.setFacing(input.dirX);
+      this.sprite.x += input.dirX * moveSpeed * dt;
+      this.stepTimer = (this.stepTimer || 0) - dt;      // ayak sesi: yürürken ~0.33 sn'de bir
+      if (this.stepTimer <= 0) { this.stepTimer = 0.33; window.AudioManager.playBag(this.scene, 'step', 0.35); }
+    } else {
+      if (this.punchTimer <= 0) this.sprite.play('popeye_idle', true);
+      this.setFacing(this.facing);
+    }
+
+    // Screen wrap (THRU): kameradan tamamen çıkınca karşı tarafın az içerisinden gelir
+    if (this.sprite.x < -22) this.sprite.x = 1255;
+    else if (this.sprite.x > 1302) this.sprite.x = 25;
+
+    const plat = this.isOnAnyPlatform(this.sprite.x, this.sprite.y);
+    if (!plat) {
+      this.state = 'fall';
+      this.vy = 0;
+      this.sprite.play('popeye_fall', true);
+    } else {
+      this.sprite.y = plat.y;
+    }
+  }
+};

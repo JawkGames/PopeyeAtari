@@ -1,0 +1,11 @@
+// Ses listesi: oyun kodu sesleri bu anahtarlarla çalar; dosyası olmayan anahtar sessizce atlanır.
+// Efektler açılışta yüklenir; bölüm müzikleri ilk o bölüme gelince yüklenir (açılış hızlı kalsın).
+// Aynı olay için birden çok ses = torba (SOUND_BAGS): karışık sırayla, hepsi bir kez çalınmadan tekrar etmez.
+window.SOUNDS = ['click', 'heart', 'heart2', 'spinach', 'win', 'die', 'gameover', 'punch1', 'punch_hit', 'step1', 'step2', 'step3',
+  'climb', 'land', 'throw', 'bluto_ko', 'barrel_break', 'seesaw', 'bucket_hit', 'bucket_drop', 'splash', 'music_menu']
+  .map((k) => ({ key: k.startsWith('music') ? k : 'sfx_' + k, files: [`assets/audio/${k}.mp3`] }));
+window.MUSIC_LAZY = { music_level1: 'assets/audio/music_level1.mp3', music_level2: 'assets/audio/music_level2.mp3', music_level3: 'assets/audio/music_level3.mp3' };
+window.SOUND_BAGS = [
+  { key: 'step', keys: ['sfx_step1', 'sfx_step2', 'sfx_step3'] },
+  { key: 'heart', keys: ['sfx_heart', 'sfx_heart2'] }
+];

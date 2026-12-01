@@ -1,0 +1,23 @@
+window.GAME_CONFIG = {
+  version: 'v0.015',
+  width: 1280,
+  height: 720,
+  targetHearts: 12,
+  initialLives: 3,
+  playerSpeed: 110,
+  speedBoostBonus: 35,
+  climbSpeed: 95,
+  gravity: 650,
+  spinachDuration: 6.0,
+  invulnDuration: 2.5,
+  isAndroidBuild: false,          // platform.js kendisi doldurur (uygulama = true)
+  admob: {
+    testMode: false,
+    appId: 'ca-app-pub-7983529419004158~6629249968',
+    banner: 'ca-app-pub-7983529419004158/2900371755',
+    interstitial: 'ca-app-pub-7983529419004158/9256796197',
+    rewarded: 'ca-app-pub-7983529419004158/4122700264',
+    appOpen: 'ca-app-pub-7983529419004158/1193060412',
+    interstitialGapMs: 90000
+  }
+};

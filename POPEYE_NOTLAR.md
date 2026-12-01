@@ -1,0 +1,53 @@
+# Popeye Atari (Phaser 4) — Proje Notları
+
+- **Sürüm:** `v0.015` (`www/src/config.js`, her değişiklikte artır; Android versionName buradan alınır)
+- **Paket:** `air.popeye` (Play'deki Popeye Atari Reboot; Unity sürümünün yerine güncelleme olarak çıkar). İmza: JawkGames ortak upload anahtarı (org secrets `UPLOAD_KEYSTORE_BASE64`, `UPLOAD_KEY_PASSWORD`, alias `upload`). AAB: Actions > Android AAB > Run workflow (sadece elle), Releases'e zipsiz `.aab`.
+- **Değişiklik Notu (v0.015):**
+  - Reklamlar `src/ads.js` (tek ortak modül, tablo ile): izin penceresi (UMP), banner üst ortada (menü + kaybetme ekranı; oyunda sadece ekran HUD ile çakışmayacak kadar genişse), geçiş reklamı bölüm sonu (oyuncunun 1. bölüm sonunda yok) + "tekrar dene" (en az 90 sn arayla), ödüllü: menüde hız kartı + kaybedince "beni kurtar" (artık reklamsız bedava değil), açılış reklamı uygulamaya 10 sn+ sonra dönünce. Yükleme hatasında 30→60→…5 dk bekleyerek tekrar dener; aynı reklam iki kez istenmez (eski Unity sürümündeki boşa yükleme sorunu yok). Kimlikler `config.js` `admob`.
+  - `src/platform.js`: uygulama/tarayıcı kendisi algılanır (`PLATFORM.app`); tam ekran düğmesi sadece tarayıcıda. Android geri tuşu: oyunda duraklat/devam, kaybetme ekranında menü, menüde 2 sn içinde 2. basış çıkış. Arka plana gidince oyun duraklar, ses susar.
+  - `src/layout.js` (Scale.EXPAND): 1280x720 oyun alanı hep ortada, telefonun fazla eni boş kalmaz (sahne arka planının koyu aynası). HUD ve dokunmatik düğmeler ekran kenarına sabit (`Layout.fixed`), geniş telefonda düğmeler kenardaki fazla alana kayar.
+  - Duraklatma paneli (II düğmesi): DEVAM / MENÜ. Ses aç/kapa kalıcı (`popeye_mute`).
+  - Sesler `src/sounds.js` + `www/assets/audio/` (kullanıcının `sesler` klasöründen, mono mp3): adım (torba), yumruk, kalp (torba), ıspanak, ölüm, oyun sonu, bölüm sonu, fıçı kırılma, Kabasakal fırlatma/bayılma, tahterevalli, kova. Müzik: menü + 3 bölüm (bölüm müziği ilk o bölüme gelince yüklenir).
+  - Klasik yükleme ekranı: `index.html` `#acilis` (kapak siyah-beyaz başlar, soldan sağa renklenir, bitince menü).
+  - 17 dil (`src/i18n.js`): cihaz dili, menüdeki dil düğmesi sırayla değiştirir.
+- **Değişiklik Notu (v0.014):** Merdiven tırmanma/inme başlangıcında Popeye tam merdiven çizgisinin başlangıç noktasına kilitlenir; `popeye_ladder_0..2` (`67px`), `popeye_climb_0` (`72px`), `popeye_climb_01` (`75px`) karelerinin görsel boyutları eşitlendi.
+- **Değişiklik Notu (v0.013):** `verdiklerim/görseller/merdiven.png` şeffaf trabzan katmanı (`l1_handrails.png`) Level 1'e bağlandı; Popeye yan merdivenlerden inip çıkarken trabzanlar Popeye'nin ön katmanına (`depth: 25`), normal yürüyüşte arka katmana (`depth: 5`) geçer.
+- **Değişiklik Notu (v0.012):** Level 1 sağ merdivenlerin iniş/çıkış koordinatları `+25..+30px` sağa (`xTop: 1170`, `xBot: 1070`) kaydırıldı, alt sağ-orta merdiven `+10px` sağa hizalandı.
+- **Değişiklik Notu (v0.011):** `popeye_climb_01.png` (`210x538`) diğer Popeye kareleriyle aynı yüksekliğe (`68x175`) ölçeklendi.
+- **Değişiklik Notu (v0.010):**
+  - Level 1 platformları ekran dışına (`-50..1330`) uzatıldı; Kat 3 orta ip merdiven üstü kesintisiz basılabilir yapıldı.
+  - Popeye ve Kabasakal ekrandan tamamen çıkınca (`< -22` / `> 1302`) karşı tarafın az içerisinden (`1255` / `25`) yürüyerek çıkar; Kabasakal platform sonlarında takılmaz.
+  - Dikey merdiven çıkışı (`popeye_climb_1..4`), yan merdiven çıkışı (`popeye_climb_0`, `popeye_climb_01`), yan merdiven inişi (`popeye_ladder_0..2`) ayrıldı, merdiven başlangıç payı `24px` daraltıldı ve yön açısı merdivene göre ayarlandı.
+  - Popeye ve Kabasakal ayakları zemine tam basacak şekilde hizalandı (`originY: 0.96`).
+- **Değişiklik Notu (v0.009):** Kova tam ortaya (`x=640`) alındı; boks torbasına yumruk atınca torba kova olmasa bile yatayda kayarak gidip gelir, kova varsa 180 derece dönüp dümdüz dikey aşağı düşer, 30 saniye sonra yenisi asılır.
+- **Değişiklik Notu (v0.008):** Level 1 arka planından eski kova/torba temizlendi; çizilen yeni kova (`bucket.png`) ve boks torbası (`punchbag.png`) ipe asıldı. Popeye üst kattan boks torbasına yumruk atınca torba kovaya çarpar, kova aşağı düşer ve altta Kabasakal varsa kafasına geçip onu `4.5` saniye sersemletir (`+500` puan).
+- **Değişiklik Notu (v0.007):** Oyun stiline uygun yeni ahşap/demir çemberli varil (`barrel_0.png`) ve yumrukla/ıspanakla vurulunca oynayan 3 karelik parçalanma animasyonu (`barrel_break_0..2.png`) eklendi.
+- **Değişiklik Notu (v0.006):** Cadı (`SeaHagEnemy`) artık gezmiyor; rastgele bir katın sağ veya sol ucunda belirip iç tarafa doğru dümdüz kuru kafa atıp kayboluyor.
+- **Değişiklik Notu (v0.005):**
+  - Level 1'de toplanan kalpler POPEYE yazılı evin içindeki 12 pencereye, Level 3'te çatının altındaki 12 oyuğa, Level 2'de (gemi) sol üst tarafa sırayla yerleşir.
+  - PC test kısayolu (`!isAndroidBuild`): `1`, `2`, `3` tuşlarıyla doğrudan ilgili bölüme geçilir (Android build'de devreden çıkar).
+- **Değişiklik Notu (v0.004):** Popeye öldüğünde kaldığı yer yerine rastgele bir platform üzerinde (mümkünse Kabasakal'dan uzak) doğacak şekilde güncellendi.
+- **Değişiklik Notu (v0.003):** Popeye `idle` duruş pozu değiştirildi, `climb` animasyonu 3 kareye çekildi, Kabasakal'ın yürüme yönü düzeltildi.
+- **Değişiklik Notu (v0.002):** Oyun hızı %50 yavaşlatıldı; kenar platformları `0..1280` aralığına uzatılarak `THRU` sağdan/soldan geçiş düzeltildi.
+- **Altyapı:** HTML5 + Phaser 4.2.1 + Capacitor/AdMob uyumlu yapı
+- **Not:** Değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Kullanıcının verdiği görseller ortalanmış, sağa bakan, dik duran çizimlerdir.
+
+## Oyun Kuralları ve Değerler
+- **Ekran:** 1280x720 yatay (`Phaser.Scale.FIT`, `CENTER_BOTH`)
+- **Dil:** Varsayılan `EN`, sağ üstten `TR/EN` değiştirilebilir.
+- **Can:** 3 can (`initialLives: 3`), can bitince `LoseScene` ("TRY AGAIN" veya "Save Me" reklamı ile 1 canla kaldığı yerden devam).
+- **Bölüm Hedefi:** Her bölümde Safinaz'ın attığı **12 kalbi** toplamak (`targetHearts: 12`).
+- **Puanlama:**
+  - Kalp toplama: `+100`
+  - Ispanak toplama: `+300`
+  - Fıçı/Kafatası yumruklama: `+100`
+  - Level 1 kum torbası yumruklama: `+200`
+  - Ispanaklıyken Kabasakal'ı fırlatma: `+500`
+  - Bölüm geçme bonusu: `+500`
+- **Ispanak Gücü:** `6.0` saniye sürer (`spinachDuration: 6.0`). Hızı `1.38x` artırır, düşman temasında hasar almaz ve Kabasakal'ı yumruklayarak/çarparak suya fırlatır.
+- **Hız Bonusu (+1 Speed):** Menüdeki reklam kartından aktif edilir (`+65` hız ekler).
+- **Bölümler:**
+  - **Level 1:** İskele/Evler (`level1.jpg`), `THRU` kenar ışınlama, kum torbası, Kabasakal.
+  - **Level 2:** Gemi (`level2.jpg`), tahterevalli (`seesaw`), Kabasakal + Cadı (kafatası atar).
+  - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
+  - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.

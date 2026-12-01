@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Popeye Atari</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; touch-action: none; font-family: Arial, Helvetica, sans-serif; }
+    #game-container { width: 100%; height: 100%; }
+    canvas { display: block; touch-action: none; }
+    /* Klasik yükleme ekranı: kapak siyah-beyaz başlar, yükleme ilerledikçe soldan sağa renklenir */
+    #acilis { position: fixed; inset: 0; z-index: 10; background: #000 url(assets/bg/start.jpg) center / cover no-repeat; --p: 0%; }
+    #acilis::before { content: ''; position: absolute; inset: 0; background: inherit; filter: grayscale(1) brightness(.75);
+      clip-path: inset(0 0 0 var(--p)); }
+  </style>
+</head>
+<body>
+  <div id="acilis"></div>
+  <div id="game-container"></div>
+  <script>
+    window.Loading = {
+      el: document.getElementById('acilis'),
+      set(p) { if (this.el) this.el.style.setProperty('--p', Math.round(p * 100) + '%'); },
+      done() { if (this.el) { this.el.remove(); this.el = null; } }
+    };
+  </script>
+  <script src="lib/phaser.min.js"></script>
+  <script src="src/config.js"></script>
+  <script src="src/i18n.js"></script>
+  <script src="src/audio.js"></script>
+  <script src="src/platform.js"></script>
+  <script src="src/layout.js"></script>
+  <script src="src/ads.js"></script>
+  <script src="src/sounds.js"></script>
+  <script src="src/levels.js"></script>
+  <script src="src/player.js"></script>
+  <script src="src/enemies.js"></script>
+  <script src="src/collectibles.js"></script>
+  <script src="src/ui.js"></script>
+  <script src="src/scenes.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

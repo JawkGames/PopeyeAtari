@@ -1,0 +1,13 @@
+{
+  "name": "popeye-atari",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Popeye Atari Reboot - klasik Popeye arcade oyununun Phaser 4 yeniden yapımı",
+  "dependencies": {
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/cli": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor-community/admob": "^8.3.0"
+  }
+}
