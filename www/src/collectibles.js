@@ -57,6 +57,8 @@ window.OliveManager = class OliveManager {
         baseX: sp.x,
         t: Math.random() * 6,
         vy: 26,
+        floating: false,
+        floatTimer: 0,
         sinking: false,
         sinkTimer: 0
       });
@@ -85,7 +87,7 @@ window.OliveManager = class OliveManager {
 
   clearSinkingItems() {
     for (let i = this.items.length - 1; i >= 0; i--) {
-      if (this.items[i].sinking) {
+      if (this.items[i].sinking || this.items[i].floating) {
         this.destroyItemVisuals(this.items[i]);
         this.items.splice(i, 1);
       }
@@ -131,15 +133,25 @@ window.OliveManager = class OliveManager {
       const it = this.items[i];
       it.t += dt;
       if (it.type === 'collectible') {
-        if (!it.sinking) {
+        if (!it.floating && !it.sinking) {
           it.sprite.y += it.vy * dt;
           it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
           if (it.sprite.y >= this.levelDef.waterY - 26) {
-            // Orijinal "Item Sinking" mekaniği: su yüzeyinde belirgin uyarı halkasıyla batmaya başlar
-            it.sinking = true;
-            it.sinkTimer = window.GAME_CONFIG.itemSinkSec;
+            // 1. aşama: önce su yüzeyinde sakin bekler (itemFloatSec), henüz alarm/batma başlamaz
+            it.floating = true;
+            it.floatTimer = window.GAME_CONFIG.itemFloatSec;
             it.sinkBaseY = this.levelDef.waterY - 26;
             it.sprite.setDepth(26);
+            it.sprite.setScale((this.cDef.dropSize * 1.35) / it.sprite.height);
+          }
+        } else if (it.floating) {
+          it.floatTimer -= dt;
+          it.sprite.y = it.sinkBaseY + Math.sin(it.t * 4) * 2.5;
+          if (it.floatTimer <= 0) {
+            // 2. aşama: bekleme bitti, şimdi batma + kırmızı uyarı + gerilim müziği başlar
+            it.floating = false;
+            it.sinking = true;
+            it.sinkTimer = window.GAME_CONFIG.itemSinkSec;
             it.sprite.setScale((this.cDef.dropSize * 1.45) / it.sprite.height);
             it.warnRing = this.scene.add.circle(it.sprite.x, it.sinkBaseY, 24, 0xff2e2e, 0.30)
               .setStrokeStyle(3, 0xff4757, 1).setDepth(25);

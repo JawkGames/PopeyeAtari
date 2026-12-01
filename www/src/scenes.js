@@ -579,7 +579,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     // Toplanan nesneler (1: kalp, 2: nota, 3: H-E-L-P harfi) — ortak kod!
     for (let i = this.olive.items.length - 1; i >= 0; i--) {
       const it = this.olive.items[i];
-      const catchRadius = it.sinking ? 74 : 46;
+      const catchRadius = (it.sinking || it.floating) ? 74 : 46;
       if (Math.hypot(it.sprite.x - px, it.sprite.y - py) < catchRadius) {
         if (it.type === 'collectible') {
           window.AudioManager.playBag(this, 'heart', 0.7);
