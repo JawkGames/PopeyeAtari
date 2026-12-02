@@ -4,7 +4,7 @@
 window.SOUNDS = [
   'click', 'heart', 'heart2', 'spinach', 'win', 'die', 'gameover', 'punch1', 'punch_hit',
   'step1', 'step2', 'step3', 'climb', 'land', 'throw', 'bottle_throw', 'pipe_toot',
-  'bluto_ko', 'barrel_break', 'seesaw', 'bucket_hit', 'bucket_drop', 'splash',
+  'bluto_ko', 'barrel_break', 'seesaw', 'mover_slide', 'bucket_hit', 'bucket_drop', 'splash',
   'music_menu', 'music_game_start', 'music_kidnapped', 'music_sinking', 'music_spinach',
   'music_clear1', 'music_clear2', 'music_clear3'
 ].map((k) => ({ key: k.startsWith('music') ? k : 'sfx_' + k, files: [`assets/audio/${k}.mp3`] }));

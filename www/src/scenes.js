@@ -729,7 +729,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       if (m.rideT >= 0.3) {
         m.armed = false;
         m.target = Math.abs(m.cx - m.def.xLeft) < 1 ? m.def.xRight : m.def.xLeft;
-        window.AudioManager.play(this, 'sfx_seesaw', 0.4);
+        window.AudioManager.play(this, 'sfx_mover_slide', 0.72);
       }
     }
     if (m.cx !== m.target) {
