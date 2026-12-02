@@ -111,6 +111,25 @@ window.PopeyePlayer = class PopeyePlayer {
     return best;
   }
 
+  // Oyuncunun basabildiği her şey: sabit katlar + kayan platformlar (düşmanlar yalnızca sabit katları kullanır)
+  get plats() { return this.levelDef.movers && this.levelDef.movers.length ? this.levelDef.platforms.concat(this.levelDef.movers) : this.levelDef.platforms; }
+
+  // Merdivenin y hizasındaki konumu (t: 0 = alt, 1 = üst); o hizada merdiven yoksa null
+  ladderAt(lad, y) {
+    if (y < lad.yTop - 2 || y > lad.yBot + 2) return null;
+    if (lad.limitY !== undefined && y < lad.limitY - 2) return null;
+    const t = Phaser.Math.Clamp((lad.yBot - y) / (lad.yBot - lad.yTop), 0, 1);
+    return { t, x: Phaser.Math.Linear(lad.xBot, lad.xTop, t) };
+  }
+
+  grabLadder(lad, t) {
+    this.activeLadder = lad;
+    this.ladderT = t;
+    this.state = 'climb';
+    this.vy = 0;
+    this.enterDX = this.sprite.x - Phaser.Math.Linear(lad.xBot, lad.xTop, t);
+  }
+
   findNearestPlatformY(x, y) {
     let bestY = this.levelDef.playerSpawn.y;
     let bestDist = Infinity;
@@ -125,7 +144,7 @@ window.PopeyePlayer = class PopeyePlayer {
 
   findPlatformBelow(x, prevY, nextY) {
     let hit = null;
-    for (const p of this.levelDef.platforms) {
+    for (const p of this.plats) {
       if (x >= p.x1 - 10 && x <= p.x2 + 10) {
         if (prevY <= p.y + 6 && nextY >= p.y - 2) {
           if (!hit || p.y < hit.y) hit = p;
@@ -136,7 +155,7 @@ window.PopeyePlayer = class PopeyePlayer {
   }
 
   isOnAnyPlatform(x, y) {
-    for (const p of this.levelDef.platforms) {
+    for (const p of this.plats) {
       if (x >= p.x1 - 10 && x <= p.x2 + 10 && Math.abs(y - p.y) <= 8) return p;
     }
     return null;
@@ -146,6 +165,7 @@ window.PopeyePlayer = class PopeyePlayer {
     const px = this.sprite.x;
     const py = this.sprite.y;
     for (const lad of this.levelDef.ladders) {
+      if (lad.limitY !== undefined && lad.limitY >= lad.yBot - 4) continue;   // henüz hiç açılmamış merdiven
       if (dirY < 0 && Math.abs(py - lad.yBot) <= 14 && Math.abs(px - lad.xBot) <= 26) {
         this.activeLadder = lad;
         this.ladderT = 0;
@@ -162,6 +182,16 @@ window.PopeyePlayer = class PopeyePlayer {
         this.sprite.setPosition(px, lad.yTop);
         return true;
       }
+    }
+    // Dik merdivene ara kattan binme (3. bölüm: f3 hizasından ip merdivene)
+    for (const lad of this.levelDef.ladders) {
+      if (Math.abs(lad.xTop - lad.xBot) >= 15) continue;
+      if (py <= lad.yTop + 14 || py >= lad.yBot - 14 || Math.abs(px - lad.xTop) > 50) continue;
+      const at = this.ladderAt(lad, py);
+      if (!at) continue;
+      if (dirY < 0 && lad.limitY !== undefined && py <= lad.limitY + 2) continue;   // yukarısı henüz yok
+      this.grabLadder(lad, at.t);
+      return true;
     }
     return false;
   }
@@ -230,6 +260,16 @@ window.PopeyePlayer = class PopeyePlayer {
       if (isVertical && input.dirX !== 0 && this.ladderT > 0.08 && this.ladderT < 0.92) {
         this.activeLadder = null;
         this.setFacing(input.dirX);
+        // Yanında aynı hizada kat (ya da kayan platform) varsa düşmeden oraya geç
+        for (const p of this.plats) {
+          if (Math.abs(p.y - this.sprite.y) > 12) continue;
+          const nx = this.sprite.x + input.dirX * 50;
+          if (Math.max(Math.min(this.sprite.x, nx), p.x1) > Math.min(Math.max(this.sprite.x, nx), p.x2)) continue;
+          this.sprite.x = Phaser.Math.Clamp(this.sprite.x + input.dirX * 20, p.x1 + 6, p.x2 - 6);
+          this.sprite.y = p.y;
+          this.state = 'ground';
+          return;
+        }
         this.sprite.x += input.dirX * 14;
         this.startFall();
         return;
@@ -240,8 +280,10 @@ window.PopeyePlayer = class PopeyePlayer {
       const goUp = input.up || (lad.autoEnter && input.dirX === lad.autoEnter);
       const goDown = input.down || (lad.autoEnter && input.dirX === -lad.autoEnter);
 
+      // Kısmen açılmış merdivende çıkılabilen en üst nokta
+      const tMax = lad.limitY !== undefined ? Phaser.Math.Clamp((lad.yBot - lad.limitY) / (lad.yBot - lad.yTop), 0, 1) : 1;
       if (goUp) {
-        this.ladderT = Math.min(1, this.ladderT + climbStep);
+        this.ladderT = Math.min(tMax, this.ladderT + climbStep);
         if (isVertical) {
           this.sprite.play('popeye_climb_vert', true);
           this.setFacing(1);
@@ -288,6 +330,13 @@ window.PopeyePlayer = class PopeyePlayer {
     }
 
     if (this.state === 'fall') {
+      // Düşerken yukarı/aşağı basılırsa geçtiği merdivene (neresinden olursa olsun) tutunur
+      if (input.up || input.down) {
+        for (const lad of this.levelDef.ladders) {
+          const at = this.ladderAt(lad, this.sprite.y);
+          if (at && Math.abs(this.sprite.x - at.x) <= 24 && at.t > 0.02 && at.t < 0.98) { this.grabLadder(lad, at.t); return; }
+        }
+      }
       const prevY = this.sprite.y;
       this.sprite.x += input.dirX * moveSpeed * 0.65 * dt;
       this.vy += window.GAME_CONFIG.gravity * dt;

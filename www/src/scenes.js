@@ -66,6 +66,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('punchbag', 'assets/sprites/punchbag.png');
     this.load.image('punchbag_swing', 'assets/sprites/punchbag_swing.png');
     this.load.image('l1_handrails', 'assets/sprites/l1_handrails.png');
+    this.load.image('l3_mover', 'assets/sprites/l3_mover.png');
     this.load.image('l3_handrails', 'assets/sprites/l3_handrails.png');
     this.load.image('l3_top_rail', 'assets/sprites/l3_top_rail.png');
 
@@ -228,7 +229,20 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const speedScale = 1 + this.loop * 0.22;
     const rawDef = window.LEVEL_DATA[mapIdx];
     // Kopya al: 3. bölümde rescueLadder tamamlanınca sadece bu koşuda eklensin
-    this.levelDef = Object.assign({}, rawDef, { ladders: rawDef.ladders.slice() });
+    this.levelDef = Object.assign({}, rawDef, { ladders: rawDef.ladders.slice(), movers: [] });
+    // 3. bölüm: ip merdiven baştan vardır ama yalnızca açılan kısmı kadar tırmanılır (limitY = çıkılabilen en üst ayak hizası)
+    if (rawDef.rescueLadder) {
+      this.rescueLadder = Object.assign({}, rawDef.rescueLadder, { limitY: rawDef.rescueLadder.yBot });
+      this.levelDef.rescueLadder = this.rescueLadder;
+      this.levelDef.ladders.push(this.rescueLadder);
+    }
+    if (rawDef.mover) {
+      const m = rawDef.mover;
+      const sp = this.add.image(m.xLeft, m.y, 'l3_mover').setOrigin(0.5, 0.1).setDepth(7);
+      sp.setScale(m.w / sp.width);
+      this.mover = { id: 'mover', mover: true, y: m.y, x1: m.xLeft - m.w / 2, x2: m.xLeft + m.w / 2, cx: m.xLeft, target: m.xLeft, armed: true, rideT: 0, sprite: sp, def: m };
+      this.levelDef.movers.push(this.mover);
+    }
     this.cDef = window.COLLECTIBLE_TYPES[this.levelDef.collectibleType] || window.COLLECTIBLE_TYPES.heart;
 
     this.add.image(640, 360, this.levelDef.bgKey).setDisplaySize(1280, 720).setDepth(0);
@@ -468,6 +482,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.handlePunch();
     }
 
+    this.updateMover(dt);
     this.player.update(dt, { dirX, up, down });
     if (this.handrailsOverlay) {
       const sideClimb = this.player.state === 'climb' && this.player.activeLadder &&
@@ -693,13 +708,37 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   enableRescueLadder() {
     this.ladderReady = true;
-    this.levelDef.ladders.push(this.levelDef.rescueLadder);
+    this.levelDef.rescueLadder.limitY = this.levelDef.rescueLadder.yTop;
     window.AudioManager.play(this, 'sfx_spinach', 0.8);
     const rl = this.levelDef.rescueLadder;
     const hint = this.add.text(rl.xTop, rl.yTop - 52, window.I18N.t('climbRescue'), {
       fontSize: '30px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 6
     }).setOrigin(0.5).setDepth(75);
     this.tweens.add({ targets: hint, y: hint.y - 10, duration: 420, yoyo: true, repeat: -1 });
+  }
+
+  // Kayan platform: oyuncu üstüne binince karşı uca gider ve onu taşır; inmeden tekrar hareket etmez
+  updateMover(dt) {
+    const m = this.mover;
+    if (!m) return;
+    const pl = this.player;
+    const on = pl.state === 'ground' && Math.abs(pl.y - m.y) <= 8 && pl.x >= m.x1 && pl.x <= m.x2;
+    if (!on) { m.armed = true; m.rideT = 0; }
+    else if (m.armed && m.cx === m.target) {
+      m.rideT += dt;
+      if (m.rideT >= 0.3) {
+        m.armed = false;
+        m.target = Math.abs(m.cx - m.def.xLeft) < 1 ? m.def.xRight : m.def.xLeft;
+        window.AudioManager.play(this, 'sfx_seesaw', 0.4);
+      }
+    }
+    if (m.cx !== m.target) {
+      const step = Math.min(Math.abs(m.target - m.cx), m.def.speed * dt) * Math.sign(m.target - m.cx);
+      m.cx += step;
+      m.x1 += step; m.x2 += step;
+      m.sprite.x = m.cx;
+      if (on) pl.sprite.x += step;
+    }
   }
 
   goMenu() {
@@ -773,6 +812,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const h = this.ladderReveal.height;
       const revealH = Math.max(1, Math.round(h * frac));
       this.ladderReveal.setVisible(true).setCrop(0, h - revealH, w, revealH);
+      // Açılan kısma tırmanılabilir: ayak hizası, görünen merdivenin tepesinin 30 px altına kadar çıkar
+      const lp = this.levelDef.ladderPiecePos, rl = this.levelDef.rescueLadder;
+      const topY = lp.y + lp.h * (1 - frac);
+      rl.limitY = frac >= 1 ? rl.yTop : Math.min(rl.yBot, topY + 30);
       return;
     }
     const slots = this.levelDef.heartSlots;

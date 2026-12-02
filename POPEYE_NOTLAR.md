@@ -1,6 +1,11 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.048`
+- **Sürüm:** `v0.049`
+- **Değişiklik Notu (v0.049):**
+  - 3. bölüm ip merdiveni (`rescueLadder`) artık baştan `ladders` içinde; `limitY` ile yalnızca açılan kısmı kadar tırmanılır (`placeCollectedItem` günceller, 12 harfte tepeye kadar).
+  - Dik merdivenden yana basınca aynı hizada kat/kayan platform varsa (50 px içinde) düşmeden oraya geçilir; ara kattan dik merdivene de binilir (`tryStartClimb`).
+  - Düşerken yukarı/aşağı basınca geçilen merdivene her noktasından tutunulur (`ladderAt` / `grabLadder`, tüm bölümler).
+  - 3. bölüme kayan platform (`l3_mover.png`, `levelDef.mover`, `updateMover`): f3a–f3b boşluğunda; binince 0.3 sn sonra karşıya taşır, inip tekrar binince geri döner. Yalnızca oyuncu kullanır (`player.plats`), düşmanlar kullanmaz.
 - **Değişiklik Notu (v0.048):**
   - 2. bölümde trabzan ön katmanı kaldırıldı (`l2_handrails.png` silindi): trabzan arka planda, karakter önde.
   - Safinaz'ın konuşma balonu artık önünde-üstünde, kuyruğu ona bakar ve yürürken takip eder; sağda yer yoksa aynalanıp sola geçer (`showCatchBubble`).
