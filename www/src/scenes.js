@@ -66,6 +66,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('punchbag', 'assets/sprites/punchbag.png');
     this.load.image('punchbag_swing', 'assets/sprites/punchbag_swing.png');
     this.load.image('l1_handrails', 'assets/sprites/l1_handrails.png');
+    this.load.image('l3_handrails', 'assets/sprites/l3_handrails.png');
+    this.load.image('l3_top_rail', 'assets/sprites/l3_top_rail.png');
 
     // v0.029: orijinal Nintendo Popeye eksik sprite'ları (notalar, H-E-L-P, şişe, merdiven basamağı, porte, Wimpy, Swee'Pea, Bernard, ara sahne)
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
@@ -230,8 +232,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     this.add.image(640, 360, this.levelDef.bgKey).setDisplaySize(1280, 720).setDepth(0);
     this.handrailsOverlay = null;
-    if (mapIdx === 1) {
-      this.handrailsOverlay = this.add.image(640, 360, 'l1_handrails').setDisplaySize(1280, 720).setDepth(5);
+    if (this.levelDef.handrailsKey) {
+      this.handrailsOverlay = this.add.image(640, 360, this.levelDef.handrailsKey).setDisplaySize(1280, 720).setDepth(5);
+    }
+    if (this.levelDef.topRailKey) {
+      // Tepe korkuluğu Safinaz'ın (depth:17) önünde durur ki arkada yürüyormuş gibi görünsün
+      this.add.image(640, 360, this.levelDef.topRailKey).setDisplaySize(1280, 720).setDepth(18);
     }
 
     // 2. bölüm (Sokak): notaların dizileceği nota çizgisi (porte)
@@ -240,11 +246,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const staff = this.add.image(sp.x, sp.y, 'music_staff').setDepth(12);
       staff.setDisplaySize(sp.width, 96);
     }
-    // 3. bölüm (Gemi): orijinal 3D üst merdiven parçası; harf toplandıkça aşağıdan yukarıya crop ile açılır
+    // 3. bölüm (Gemi): orijinal 3D üst ip merdiven parçası; harf toplandıkça aşağıdan yukarıya crop ile açılır
     this.ladderReveal = null;
-    if (this.levelDef.collectionMode === 'ladder') {
-      this.ladderReveal = this.add.image(618, 183, 'l3_ladder_piece')
-        .setOrigin(0, 0).setDisplaySize(44, 122).setDepth(5).setVisible(false);
+    if (this.levelDef.collectionMode === 'ladder' && this.levelDef.ladderPiecePos) {
+      const lp = this.levelDef.ladderPiecePos;
+      this.ladderReveal = this.add.image(lp.x, lp.y, 'l3_ladder_piece')
+        .setOrigin(0, 0).setDisplaySize(lp.w, lp.h).setDepth(6).setVisible(false);
     }
 
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
@@ -576,6 +583,17 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.showPopup(this.bluto.x, this.bluto.y - 60, '+500', '#2ed573');
       }
     }
+
+    // 2. bölüm tahterevalli (Wimpy): atlamak için tahterevallinin yanında yumruk atmak gerekir
+    if (this.levelDef.seesaw && this.seesawCooldown <= 0 && this.player.state === 'ground') {
+      if (Math.hypot(this.levelDef.seesaw.x - this.player.x, this.levelDef.seesaw.y - this.player.y) < 62) {
+        this.seesawCooldown = 1.2;
+        this.seesawSprite.setTexture('seesaw_R');
+        this.time.delayedCall(350, () => this.seesawSprite?.setTexture('seesaw_L'));
+        if (this.wimpy) this.wimpy.bounce();
+        this.player.launchTo(this.levelDef.seesaw.targetY);
+      }
+    }
   }
 
   checkCollisions() {
@@ -620,16 +638,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: bh, y: bh.y - 55, alpha: 0, duration: 750, onComplete: () => bh.destroy() });
     }
 
-    // Tahterevalli (+ 2. bölümde Wimpy zıplaması)
-    if (this.levelDef.seesaw && this.seesawCooldown <= 0 && this.player.state === 'ground') {
-      if (Math.hypot(this.levelDef.seesaw.x - px, this.levelDef.seesaw.y - this.player.y) < 40) {
-        this.seesawCooldown = 1.2;
-        this.seesawSprite.setTexture('seesaw_R');
-        this.time.delayedCall(350, () => this.seesawSprite?.setTexture('seesaw_L'));
-        if (this.wimpy) this.wimpy.bounce();
-        this.player.launchTo(this.levelDef.seesaw.targetY);
-      }
-    }
+    // Tahterevalli artık yumrukla tetiklenir (handlePunch)
 
     for (let i = this.projectiles.items.length - 1; i >= 0; i--) {
       const pr = this.projectiles.items[i];

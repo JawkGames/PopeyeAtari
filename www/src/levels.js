@@ -39,6 +39,7 @@ window.COLLECTIBLE_TYPES = {
 window.LEVEL_DATA = {
   1: {
     bgKey: 'bg_level1',
+    handrailsKey: 'l1_handrails',
     collectibleType: 'heart',
     collectionMode: 'slots',
     waterY: 655,
@@ -116,35 +117,44 @@ window.LEVEL_DATA = {
     ]
   },
   3: {
-    // Orijinal 3. bölüm: Gemi (v0.038 yeni görsel). H-E-L-P harfleri toplanır, Olive'e çıkan üst merdiven maskeyle açılır.
+    // Orijinal 3. bölüm: Gemi (v0.042 yeni görsel + 3 şeffaf katman: l3_top_rail, l3_handrails, l3_ladder_piece)
     bgKey: 'bg_level2',
+    handrailsKey: 'l3_handrails',
+    topRailKey: 'l3_top_rail',
+    ladderPiecePos: { x: 590, y: 188, w: 93, h: 206 },
     collectibleType: 'letter',
     collectionMode: 'ladder',
     hasKidnapIntro: true,
-    rescueLadder: { xTop: 640, yTop: 183, xBot: 640, yBot: 305 },
+    rescueLadder: { xTop: 641, yTop: 192, xBot: 641, yBot: 425 },
     waterY: 648,
-    oliveY: 183,
-    oliveBounds: [540, 740],
-    playerSpawn: { x: 640, y: 608 },
-    blutoSpawn: { x: 420, y: 452 },
+    oliveY: 192,
+    oliveBounds: [475, 975],
+    playerSpawn: { x: 641, y: 615 },
+    blutoSpawn: { x: 450, y: 425 },
     hasHag: true,
     hasVulture: true,
     heartSlots: [],
-    // Ispanak: üst güverte sol ve sağ varillerin üstü
-    spinachSpots: [{ x: 78, y: 280 }, { x: 1212, y: 280 }],
+    // Ispanak: sağdaki iki siyah direğin (bollard) üstü
+    spinachSpots: [{ x: 1173, y: 392 }, { x: 1176, y: 495 }],
     platforms: [
-      { id: 'f4_top', y: 183, x1: 515, x2: 765 }, // Olive'in tepesi (merdiven tamamlanınca çıkılır)
-      { id: 'f3', y: 305, x1: -50, x2: 1330 },
-      { id: 'f2', y: 452, x1: -50, x2: 1330 },
-      { id: 'f1', y: 608, x1: 125, x2: 1155 }     // En alt su üstü ahşap iskele
+      { id: 'f4_top', y: 192, x1: 452, x2: 1002 }, // Olive'in tepesi (tepe korkuluğu l3_top_rail önünde durur)
+      { id: 'f3a',    y: 324, x1: 310, x2: 598 },
+      { id: 'f3b',    y: 324, x1: 830, x2: 1114 },
+      { id: 'f2a',    y: 425, x1: 270, x2: 750 },
+      { id: 'f2b',    y: 425, x1: 830, x2: 1200 },
+      { id: 'f1a',    y: 528, x1: -50, x2: 412 },  // THRU sol uç
+      { id: 'f1b',    y: 528, x1: 510, x2: 1330 }, // Orta köprü + THRU sağ uç
+      { id: 'f0',     y: 615, x1: 350, x2: 1015 }  // En alt su-üstü ahşap gemi tabanı
     ],
     ladders: [
-      // Üst merdiven (y=183..305) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
-      { xTop: 640, yTop: 305, xBot: 640, yBot: 608 },
-      { xTop: 132, yTop: 305, xBot: 256, yBot: 452 },
-      { xTop: 238, yTop: 452, xBot: 356, yBot: 608 },
-      { xTop: 1148, yTop: 305, xBot: 1024, yBot: 452 },
-      { xTop: 1042, yTop: 452, xBot: 924, yBot: 608 }
+      // Orta üst ip merdiven (y=192..425) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
+      { xTop: 641, yTop: 425, xBot: 641, yBot: 528 },
+      { xTop: 432, yTop: 324, xBot: 344, yBot: 425 },
+      { xTop: 282, yTop: 425, xBot: 194, yBot: 528 },
+      { xTop: 286, yTop: 528, xBot: 374, yBot: 615 },
+      { xTop: 1018, yTop: 324, xBot: 1108, yBot: 425 },
+      { xTop: 1038, yTop: 425, xBot: 1126, yBot: 528 },
+      { xTop: 1034, yTop: 528, xBot: 946, yBot: 615 }
     ]
   }
 };
