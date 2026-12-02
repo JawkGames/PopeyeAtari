@@ -290,18 +290,24 @@ window.SeaHagEnemy = class SeaHagEnemy {
 };
 
 // Akbaba Bernard (3. bölüm Gemi): uçar, yumrukla vurulup kovulabilir (+500 puan, 10 sn sonra döner)
+// vulture_fly: 12 karelik sabit boyutlu sheet; tüm kareler boyun noktasından hizalı (origin = boyun).
+window.VULTURE_NECK = { x: 0.744, y: 0.570 };
+window.VULTURE_SCALE = 0.72;
 window.VultureEnemy = class VultureEnemy {
   constructor(scene, yBase) {
     this.scene = scene;
     this.yBase = yBase;
-    this.sprite = scene.add.sprite(1150, yBase, 'vulture_0').setOrigin(0.5, 0.5).setDepth(18);
-    this.baseScale = 58 / this.sprite.height;
-    this.sprite.setScale(-this.baseScale, this.baseScale);
+    this.sprite = scene.add.sprite(1150, yBase, 'vulture_fly', 0)
+      .setOrigin(window.VULTURE_NECK.x, window.VULTURE_NECK.y).setDepth(19);
+    this.baseScale = window.VULTURE_SCALE;
     this.dir = -1;
+    this.turn = this.dir; // yön dönüşünde yumuşak çevirme (-1..1)
+    this.sprite.setScale(this.turn * this.baseScale, this.baseScale);
     this.t = 0;
     this.state = 'fly'; // fly, knocked, away
     this.awayTimer = 0;
     this.vy = 0;
+    this.sprite.play('vulture_fly');
   }
 
   get active() { return this.state === 'fly' && this.sprite.visible; }
@@ -319,7 +325,9 @@ window.VultureEnemy = class VultureEnemy {
       this.awayTimer -= dt;
       if (this.awayTimer <= 0) {
         this.state = 'fly';
+        this.t = 0;
         this.dir = Math.random() < 0.5 ? -1 : 1;
+        this.turn = this.dir;
         this.sprite.setPosition(this.dir < 0 ? 1240 : 40, this.yBase).setAngle(0).setVisible(true);
         this.sprite.setScale(this.dir * this.baseScale, this.baseScale);
       }
@@ -338,11 +346,20 @@ window.VultureEnemy = class VultureEnemy {
       return;
     }
     this.t += dt;
+    // Yumuşak süzülme: yavaş, iki dalgalı salınım + hafif eğim
+    const prevY = this.sprite.y;
     this.sprite.x += this.dir * 92 * dt;
-    this.sprite.y = this.yBase + Math.sin(this.t * 2.8) * 32;
-    if (this.sprite.x < 60) { this.dir = 1; this.sprite.setScale(this.baseScale, this.baseScale); }
-    if (this.sprite.x > 1220) { this.dir = -1; this.sprite.setScale(-this.baseScale, this.baseScale); }
-    this.sprite.play('vulture_fly', true);
+    this.sprite.y = this.yBase + Math.sin(this.t * 1.6) * 22 + Math.sin(this.t * 0.7) * 8;
+    const vy = (this.sprite.y - prevY) / Math.max(dt, 0.001);
+    const tilt = Phaser.Math.Clamp(vy * 0.12, -10, 10) * this.dir;
+    this.sprite.angle += (tilt - this.sprite.angle) * Math.min(1, dt * 4);
+    if (this.sprite.x < 60) this.dir = 1;
+    if (this.sprite.x > 1220) this.dir = -1;
+    // Dönüşte boyut zıplamasın: yatay ölçek yumuşakça çevrilir, dikey ölçek hiç değişmez
+    this.turn += Phaser.Math.Clamp(this.dir - this.turn, -dt * 5, dt * 5);
+    const sx = (Math.abs(this.turn) < 0.08 ? Math.sign(this.turn || this.dir) * 0.08 : this.turn) * this.baseScale;
+    this.sprite.setScale(sx, this.baseScale);
+    if (!this.sprite.anims.isPlaying) this.sprite.play('vulture_fly');
   }
 };
 

@@ -50,8 +50,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('olive_win_0', 'assets/sprites/olive_win_0.png');
 
     for (let i = 0; i < 3; i++) this.load.image(`hag_${i}`, `assets/sprites/hag_${i}.png`);
-    this.load.image('vulture_0', 'assets/sprites/vulture_0.png');
-    this.load.image('vulture_1', 'assets/sprites/vulture_1.png');
+    this.load.spritesheet('vulture_fly', 'assets/sprites/vulture_fly.png', { frameWidth: 170, frameHeight: 174 });
     this.load.image('skull_0', 'assets/sprites/skull_0.png');
     this.load.image('heart_0', 'assets/sprites/heart_0.png');
     this.load.image('heart_1', 'assets/sprites/heart_1.png');
@@ -125,7 +124,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.anims.create({ key: 'olive_kiss', frames: [{ key: 'olive_kiss_0' }, { key: 'olive_kiss_1' }], frameRate: 4, repeat: 0 });
 
     this.anims.create({ key: 'hag_walk', frames: seq('hag', 3), frameRate: 6, repeat: -1 });
-    this.anims.create({ key: 'vulture_fly', frames: [{ key: 'vulture_0' }, { key: 'vulture_1' }], frameRate: 6, repeat: -1 });
+    this.anims.create({ key: 'vulture_fly', frames: this.anims.generateFrameNumbers('vulture_fly', { start: 0, end: 11 }), frameRate: 12, repeat: -1 });
     this.anims.create({ key: 'heart_float', frames: [{ key: 'heart_0' }, { key: 'heart_1' }, { key: 'heart_2' }, { key: 'heart_1' }], frameRate: 5, repeat: -1 });
     this.anims.create({ key: 'bottle_break', frames: [{ key: 'bottle_break_0' }, { key: 'bottle_break_1' }, { key: 'bottle_break_2' }], frameRate: 10, repeat: 0 });
   }
@@ -385,8 +384,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
       onComplete: () => {
         // Olive geminin tepesine bırakılır, Bernard uzaklaşır
         this.olive.sprite.setPosition(dropX, dropY).setTexture('olive_panic_0').setVisible(true);
-        carry.setTexture('vulture_0');
-        carry.setScale(58 / carry.height);
+        carry.setTexture('vulture_fly', 0).setOrigin(window.VULTURE_NECK.x, window.VULTURE_NECK.y);
+        carry.setScale(window.VULTURE_SCALE);
         this.showCatchBubble();
         this.tweens.add({
           targets: carry,

@@ -1,6 +1,9 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.043`
+- **Sürüm:** `v0.044`
+- **Değişiklik Notu (v0.044):**
+  - Akbaba Bernard uçuşu, kullanıcının 12 karelik GIF'inden üretilen tek sprite sheet'e (`vulture_fly.png`, 12×170x174) geçirildi; tüm kareler **boyun noktasından** hizalı (`VULTURE_NECK` origin), boyut sabit (`VULTURE_SCALE`), 12 fps kanat çırpma. Eski `vulture_0/1.png` kaldırıldı.
+  - Uçuş yumuşak süzülmeye çevrildi (yavaş çift dalga salınım + hafif eğim), dönüşte yatay ölçek yumuşakça çevrilir; derinlik 19 (tepe korkuluğun önünde, artık kesilmiyor).
 - **Değişiklik Notu (v0.043):**
   - Akbaba uçuş animasyonunun 2. karesi (`vulture_1.png`) kullanıcının yeni şeffaf PNG'siyle güncellendi.
   - 3. bölüm (Gemi) arka planı (`level2.jpg`) sağ/sol THRU kenarlarına uzatılmış yeni görselle yenilendi.
