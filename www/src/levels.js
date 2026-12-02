@@ -113,37 +113,35 @@ window.LEVEL_DATA = {
     ]
   },
   3: {
-    // Orijinal 3. bölüm: Gemi (eski level2.jpg). H-E-L-P harfleri toplanır, Olive'e çıkan üst merdiven basamak basamak oluşur.
+    // Orijinal 3. bölüm: Gemi (v0.038 yeni görsel). H-E-L-P harfleri toplanır, Olive'e çıkan üst merdiven maskeyle açılır.
     bgKey: 'bg_level2',
     collectibleType: 'letter',
     collectionMode: 'ladder',
     hasKidnapIntro: true,
-    rescueLadder: { xTop: 605, yTop: 168, xBot: 605, yBot: 282 },
-    waterY: 625,
-    oliveY: 168,
-    oliveBounds: [340, 760],
-    playerSpawn: { x: 640, y: 495 },
-    blutoSpawn: { x: 380, y: 390 },
+    rescueLadder: { xTop: 640, yTop: 183, xBot: 640, yBot: 305 },
+    waterY: 648,
+    oliveY: 183,
+    oliveBounds: [540, 740],
+    playerSpawn: { x: 640, y: 608 },
+    blutoSpawn: { x: 420, y: 452 },
     hasHag: true,
     hasVulture: true,
-    heartSlots: [], // Merdiven basamakları rescueLadder boyunca otomatik hesaplanır
-    // Ispanak: en sağdaki iki eğik borunun üstü (2. ve 1. kat)
-    spinachSpots: [{ x: 1194, y: 348 }, { x: 1194, y: 456 }],
+    heartSlots: [],
+    // Ispanak: üst güverte sol ve sağ varillerin üstü
+    spinachSpots: [{ x: 78, y: 280 }, { x: 1212, y: 280 }],
     platforms: [
-      { id: 'f4_top', y: 168, x1: 300, x2: 960 }, // Olive'in tepesi (merdiven tamamlanınca çıkılır)
-      { id: 'f3', y: 282, x1: 280, x2: 1120 },
-      { id: 'f2a', y: 390, x1: 200, x2: 743 },
-      { id: 'f2b', y: 390, x1: 825, x2: 1200 },
-      { id: 'f1a', y: 495, x1: -50, x2: 397 },
-      { id: 'f1b', y: 495, x1: 492, x2: 1330 }
+      { id: 'f4_top', y: 183, x1: 515, x2: 765 }, // Olive'in tepesi (merdiven tamamlanınca çıkılır)
+      { id: 'f3', y: 305, x1: -50, x2: 1330 },
+      { id: 'f2', y: 452, x1: -50, x2: 1330 },
+      { id: 'f1', y: 608, x1: 125, x2: 1155 }     // En alt su üstü ahşap iskele
     ],
     ladders: [
-      // Üst merdiven (y=168..282) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
-      { xTop: 605, yTop: 282, xBot: 605, yBot: 495 },
-      { xTop: 405, yTop: 282, xBot: 338, yBot: 390 },
-      { xTop: 257, yTop: 390, xBot: 186, yBot: 495 },
-      { xTop: 1029, yTop: 282, xBot: 1110, yBot: 390 },
-      { xTop: 1045, yTop: 390, xBot: 1124, yBot: 495 }
+      // Üst merdiven (y=183..305) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
+      { xTop: 640, yTop: 305, xBot: 640, yBot: 608 },
+      { xTop: 132, yTop: 305, xBot: 256, yBot: 452 },
+      { xTop: 238, yTop: 452, xBot: 356, yBot: 608 },
+      { xTop: 1148, yTop: 305, xBot: 1024, yBot: 452 },
+      { xTop: 1042, yTop: 452, xBot: 924, yBot: 608 }
     ]
   }
 };

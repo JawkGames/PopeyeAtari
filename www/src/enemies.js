@@ -310,8 +310,6 @@ window.VultureEnemy = class VultureEnemy {
     if (this.state !== 'fly') return false;
     this.state = 'knocked';
     this.vy = -240;
-    this.sprite.anims.stop();
-    this.sprite.setTexture('vulture_ko');
     window.AudioManager.play(this.scene, 'sfx_punch_hit', 0.8);
     return true;
   }

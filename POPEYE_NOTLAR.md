@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.037`
+- **Sürüm:** `v0.038`
+- **Değişiklik Notu (v0.038):** 3. bölüm (Gemi) kullanıcının yeni su-üstü iskeleli arka planıyla (`level2.jpg`, 1280x720) yenilendi; tüm platformlar (`f4_top:183`, `f3:305`, `f2:452`, `f1:608`, `waterY:648`), merdivenler, ıspanak yerleri ve `l3_ladder_piece.png` (`x:618..662, y:183..305`) maskesi yeni görselden ölçüldü. Akbaba Bernard eski orijinal 3D sprite'larına (`vulture_0..1`, `olive_panic_0`, `bernard_carry`) geri döndürüldü.
 - **Değişiklik Notu (v0.037):** Kullanıcının yeni 3x3 Akbaba Bernard + Olive animasyon seti (`vulture_0..2`, `bernard_carry_0..2`, `vulture_grab`, `olive_panic_0`, `vulture_ko`) ve geniş 3D altın-ahşap nota portesi (`music_staff.png`) kesilip temizlenerek oyuna bağlandı; kaçırma sahnesi ve akbaba uçuşu/sersemlemesi tam animasyonlu oldu.
 - **Değişiklik Notu (v0.036):** Kullanıcının getirdiği 3D Pixar sprite sayfaları kesilip temizlenerek oyuna bağlandı: tüm küçük nesneler (`note_0..2`, `letter_H/E/L/P`, `bottle_0`, `bottle_break_0..2`, `splash_0`, `pipe_puff`, `bonus_heart`, `alert_badge`, genişletilmiş 3D altın `music_staff`) + karakterler (`wimpy_sit`, `wimpy_jump`, `sweepea_0`, `popeye_face_0`, `popeye_face_1`). Batan nesne uyarısı `alert_badge`, Swee'Pea bonusu `bonus_heart` ile güncellendi.
 - **Değişiklik Notu (v0.035):** 3. bölümde (Gemi) yapay merdiven basamakları kaldırıldı; orijinal `level2.jpg`'nin kendi 3D üst merdiven parçası (`l3_ladder_piece.png`, `x:573..647, y:174..275`) harf toplandıkça `setCrop` maskesiyle aşağıdan yukarıya doğru 12 adımda açılır.
