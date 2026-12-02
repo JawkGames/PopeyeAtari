@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.039`
+- **Sürüm:** `v0.040`
+- **Değişiklik Notu (v0.040):** Reklam kartı stilindeki yeni şeffaf PNG arayüz buton seti (`ic_pause`, `ic_sound_on`, `ic_sound_off`, `ic_fullscreen`, `ic_globe`, `ic_play`, `btn_green`, `btn_red`, `panel_board`) şeffaflığı korunarak kesilip oyuna bağlandı; duraklatma paneli ve buton yazı hizalaması yeni panele göre ortalandı.
 - **Değişiklik Notu (v0.039):** 2. bölüm (Sokak) için kullanıcının getirdiği gece temalı lacivert-gümüş nota portesi (`music_staff.png`) ve yumuşak renkli 3D notalar (`note_0..2.png`) şeffaflığı korunarak kesilip oyuna bağlandı.
 - **Değişiklik Notu (v0.038):** 3. bölüm (Gemi) kullanıcının yeni su-üstü iskeleli arka planıyla (`level2.jpg`, 1280x720) yenilendi; tüm platformlar (`f4_top:183`, `f3:305`, `f2:452`, `f1:608`, `waterY:648`), merdivenler, ıspanak yerleri ve `l3_ladder_piece.png` (`x:618..662, y:183..305`) maskesi yeni görselden ölçüldü. Akbaba Bernard eski orijinal 3D sprite'larına (`vulture_0..1`, `olive_panic_0`, `bernard_carry`) geri döndürüldü.
 - **Değişiklik Notu (v0.037):** Kullanıcının yeni 3x3 Akbaba Bernard + Olive animasyon seti (`vulture_0..2`, `bernard_carry_0..2`, `vulture_grab`, `olive_panic_0`, `vulture_ko`) ve geniş 3D altın-ahşap nota portesi (`music_staff.png`) kesilip temizlenerek oyuna bağlandı; kaçırma sahnesi ve akbaba uçuşu/sersemlemesi tam animasyonlu oldu.
