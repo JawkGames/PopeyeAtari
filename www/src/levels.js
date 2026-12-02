@@ -113,8 +113,8 @@ window.LEVEL_DATA = {
       { xTop: 340, yTop: 320, xBot: 340, yBot: 430 },
       { xTop: 340, yTop: 535, xBot: 340, yBot: 635 },
       { xTop: 790, yTop: 535, xBot: 790, yBot: 635 },
-      { xTop: 1220, yTop: 430, xBot: 1115, yBot: 535 },
-      { xTop: 1214, yTop: 535, xBot: 1114, yBot: 635 }
+      { xTop: 1232, yTop: 430, xBot: 1127, yBot: 535 },
+      { xTop: 1226, yTop: 535, xBot: 1126, yBot: 635 }
     ]
   },
   3: {
@@ -150,11 +150,11 @@ window.LEVEL_DATA = {
     ladders: [
       // Orta üst ip merdiven (y=192..425) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
       { xTop: 641, yTop: 425, xBot: 641, yBot: 528 },
-      { xTop: 419, yTop: 324, xBot: 331, yBot: 425 },
-      { xTop: 271, yTop: 425, xBot: 181, yBot: 528 },
+      { xTop: 413, yTop: 324, xBot: 325, yBot: 425 },
+      { xTop: 265, yTop: 425, xBot: 175, yBot: 528 },
       { xTop: 295, yTop: 528, xBot: 383, yBot: 615, autoEnter: -1 },
-      { xTop: 1028, yTop: 324, xBot: 1124, yBot: 425 },
-      { xTop: 1048, yTop: 425, xBot: 1142, yBot: 528 },
+      { xTop: 1038, yTop: 324, xBot: 1131, yBot: 425 },
+      { xTop: 1056, yTop: 425, xBot: 1149, yBot: 528 },
       { xTop: 1037, yTop: 528, xBot: 949, yBot: 615, autoEnter: 1 }
     ]
   }

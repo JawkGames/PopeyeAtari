@@ -1,6 +1,8 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.046`
+- **Sürüm:** `v0.047`
+- **Değişiklik Notu (v0.047):**
+  - 2. bölümün iki merdiveni 12 px sağa (basamak ortasına) alındı; 3. bölümün üst dört çapraz merdiveni kirişten uzağa, basamak ortasına kaydırıldı. Güncel değerler `levels.js`'te.
 - **Değişiklik Notu (v0.046):**
   - Merdiven hatları yeniden ölçüldü: ölçüt artık **ayağın basamağın üstünde olması** (yan kirişin/stringer'ın üstünde değil). Basamaklar her merdivende kirişin trabzan tarafındadır; hat basamak ortasından geçer. v0.045'teki merdiven koordinatları geçersiz, güncel değerler `levels.js`'te. 2. bölüm merdivenleri v0.045'teki gibi kaldı.
   - Kontrol yöntemi: karakter merdivende `ladderT=0.5` ve `0.15` konumuna konup ayak çevresi 6x büyütülerek basamakla hizası tek tek doğrulandı.
