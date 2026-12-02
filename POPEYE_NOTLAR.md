@@ -1,6 +1,12 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.047`
+- **Sürüm:** `v0.048`
+- **Değişiklik Notu (v0.048):**
+  - 2. bölümde trabzan ön katmanı kaldırıldı (`l2_handrails.png` silindi): trabzan arka planda, karakter önde.
+  - Safinaz'ın konuşma balonu artık önünde-üstünde, kuyruğu ona bakar ve yürürken takip eder; sağda yer yoksa aynalanıp sola geçer (`showCatchBubble`).
+  - Duraklatma ve bölüm sonu panellerinde düğmeler alt alta yerine **yan yana** (`ui.js createPausePanel`, `scenes.js` bölüm sonu paneli).
+  - Yazı tipi düzeltmesi: `main.js` artık Bangers/Nunito'nun latin-ext alt kümesini de önceden yüklüyor (Türkçe `İ` vb. yedek fonta düşüyordu).
+  - Genel kontrol: 17 dilde 3 bölüm + kaybetme + ara sahne otomatik oynatıldı, konsol/ağ hatası yok.
 - **Değişiklik Notu (v0.047):**
   - 2. bölümün iki merdiveni 12 px sağa (basamak ortasına) alındı; 3. bölümün üst dört çapraz merdiveni kirişten uzağa, basamak ortasına kaydırıldı. Güncel değerler `levels.js`'te.
 - **Değişiklik Notu (v0.046):**

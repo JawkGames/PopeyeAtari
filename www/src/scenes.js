@@ -66,7 +66,6 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('punchbag', 'assets/sprites/punchbag.png');
     this.load.image('punchbag_swing', 'assets/sprites/punchbag_swing.png');
     this.load.image('l1_handrails', 'assets/sprites/l1_handrails.png');
-    this.load.image('l2_handrails', 'assets/sprites/l2_handrails.png');
     this.load.image('l3_handrails', 'assets/sprites/l3_handrails.png');
     this.load.image('l3_top_rail', 'assets/sprites/l3_top_rail.png');
 
@@ -353,15 +352,27 @@ window.GameScene = class GameScene extends Phaser.Scene {
   }
 
   showCatchBubble() {
-    const bubble = this.add.container(this.olive.sprite.x - 120, this.olive.sprite.y - 60).setDepth(40);
+    // Balon Safinaz'ın önünde-üstünde durur, kuyruğu ağzına bakar ve o yürürken onu takip eder.
+    // Görselin kuyruğu sol altta: sağa yer yoksa balon aynalanıp sola geçer.
+    const bubble = this.add.container(0, 0).setDepth(40);
     const bIm = this.add.image(0, 0, 'bubble');
-    bIm.setScale(190 / bIm.width);
-    const bTx = this.add.text(0, -8, window.I18N.t(this.cDef.catchKey), {
-      fontSize: '22px', fontFamily: window.FONT_TITLE, color: '#c0392b', align: 'center', lineSpacing: -2
+    bIm.setScale(170 / bIm.width);
+    const bTx = this.add.text(0, -7, window.I18N.t(this.cDef.catchKey), {
+      fontSize: '21px', fontFamily: window.FONT_TITLE, color: '#c0392b', align: 'center', lineSpacing: -2
     }).setOrigin(0.5);
-    if (bTx.width > 150) bTx.setScale(150 / bTx.width);
+    const fitT = Math.min(1, 132 / bTx.width, 78 / bTx.height);
+    bTx.setScale(fitT);
     bubble.add([bIm, bTx]);
-    this.tweens.add({ targets: bubble, alpha: 0, delay: 1800, duration: 500, onComplete: () => bubble.destroy() });
+    const follow = () => {
+      const o = this.olive.sprite;
+      const left = o.x + 90 + 85 > 1270;
+      bIm.setFlipX(left);
+      bubble.setPosition(o.x + (left ? -90 : 90), Math.max(70, o.y - 100));
+    };
+    follow();
+    this.events.on('update', follow);
+    bubble.once('destroy', () => this.events.off('update', follow));
+    this.tweens.add({ targets: bubble, alpha: 0, delay: 2200, duration: 500, onComplete: () => bubble.destroy() });
   }
 
   // 3. bölüm (Gemi) açılış kaçırma sahnesi: Akbaba Bernard Olive'i kapıp geminin tepesine bırakır
@@ -809,10 +820,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const shade = this.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.55).setInteractive();
     const box = this.add.image(0, 0, 'panel_board');
     box.setScale(500 / box.width);
-    const title = this.add.text(0, -112, window.I18N.t('levelClear'), {
+    const title = this.add.text(0, -84, window.I18N.t('levelClear'), {
       fontSize: '44px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 7
     }).setOrigin(0.5);
-    const bonusBtn = window.ImgButton(this, 'btn_green', `+${bonusPts} ${window.I18N.t('bonus')}`, 250, () => {
+    const bonusBtn = window.ImgButton(this, 'btn_green', `+${bonusPts}\n${window.I18N.t('bonus')}`, 190, () => {
       if (decided) return;
       decided = true;
       panel.destroy();
@@ -821,13 +832,13 @@ window.GameScene = class GameScene extends Phaser.Scene {
         window.AudioManager.play(this, 'sfx_spinach');
         next(bonusPts);
       });
-    }, { ad: true, size: 28, depth: 205 }).setPosition(0, -14);
-    const contBtn = window.ImgButton(this, 'btn_red', window.I18N.t('resume'), 220, () => {
+    }, { ad: true, size: 30, depth: 205 }).setPosition(-104, 34);
+    const contBtn = window.ImgButton(this, 'btn_red', window.I18N.t('resume'), 190, () => {
       if (decided) return;
       decided = true;
       panel.destroy();
       window.Ads.interstitial(() => next(0), 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
-    }, { size: 28, depth: 205 }).setPosition(0, 94);
+    }, { size: 30, depth: 205 }).setPosition(104, 34);
     panel.add([shade, box, title, bonusBtn, contBtn]);
     window.Layout.fixed(panel);
     this.tweens.add({ targets: bonusBtn, scale: 1.05, duration: 420, yoyo: true, repeat: -1 });

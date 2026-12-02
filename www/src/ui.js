@@ -6,9 +6,9 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
   bg.setScale(width / bg.width).setInteractive({ useHandCursor: true });
   const label = scene.add.text(0, opts.textDy ?? 0, text, {
     fontSize: (opts.size || 26) + 'px', fontFamily: window.FONT_TITLE, color: opts.color || '#ffffff',
-    stroke: '#07111e', strokeThickness: 5, align: 'center'
+    stroke: '#07111e', strokeThickness: 5, align: 'center', lineSpacing: -6
   }).setOrigin(0.5);
-  const fit = () => { const m = width * 0.78; label.setScale(label.width > m ? m / label.width : 1); };
+  const fit = () => { label.setScale(1); const m = width * 0.70; label.setScale(label.width > m ? m / label.width : 1); };
   fit();
   c.add([bg, label]);
   if (opts.ad) {
@@ -195,9 +195,9 @@ window.GameUI = class GameUI {
     const shade = s.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.6).setInteractive();
     const box = s.add.image(0, 0, 'panel_board');
     box.setScale(460 / box.width);
-    this.pauseTitle = s.add.text(0, -104, '', { fontSize: '44px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 7 }).setOrigin(0.5);
-    this.resumeBtn = window.ImgButton(s, 'btn_green', '', 205, () => this.setPaused(false)).setPosition(0, -14);
-    this.menuBtn = window.ImgButton(s, 'btn_red', '', 205, () => { this.setPaused(false); s.goMenu(); }).setPosition(0, 88);
+    this.pauseTitle = s.add.text(0, -76, '', { fontSize: '44px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 7 }).setOrigin(0.5);
+    this.resumeBtn = window.ImgButton(s, 'btn_green', '', 176, () => this.setPaused(false), { size: 30 }).setPosition(-96, 32);
+    this.menuBtn = window.ImgButton(s, 'btn_red', '', 176, () => { this.setPaused(false); s.goMenu(); }, { size: 30 }).setPosition(96, 32);
     c.add([shade, box, this.pauseTitle, this.resumeBtn, this.menuBtn]);
     window.Layout.fixed(c);
     this.pausePanel = c;

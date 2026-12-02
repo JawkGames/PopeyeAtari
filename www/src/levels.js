@@ -80,7 +80,6 @@ window.LEVEL_DATA = {
   2: {
     // Orijinal 2. bölüm: Sokak / Bina (eski level3.jpg). Müzik notaları toplanır, porte (nota çizgisi) dolar.
     bgKey: 'bg_level3',
-    handrailsKey: 'l2_handrails',   // arka plandan çıkarılan trabzan ön katmanı (tırmanırken karakterin önünde)
     collectibleType: 'note',
     collectionMode: 'staff',
     staffPos: { x: 640, y: 104, width: 760 },
