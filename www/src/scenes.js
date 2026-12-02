@@ -52,6 +52,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
     for (let i = 0; i < 3; i++) this.load.image(`hag_${i}`, `assets/sprites/hag_${i}.png`);
     this.load.image('vulture_0', 'assets/sprites/vulture_0.png');
     this.load.image('vulture_1', 'assets/sprites/vulture_1.png');
+    this.load.image('vulture_2', 'assets/sprites/vulture_2.png');
+    this.load.image('vulture_grab', 'assets/sprites/vulture_grab.png');
+    this.load.image('vulture_ko', 'assets/sprites/vulture_ko.png');
     this.load.image('skull_0', 'assets/sprites/skull_0.png');
     this.load.image('heart_0', 'assets/sprites/heart_0.png');
     this.load.image('heart_1', 'assets/sprites/heart_1.png');
@@ -71,7 +74,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
       'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
       'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff', 'bonus_heart', 'alert_badge',
-      'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'bernard_carry', 'popeye_face_0', 'popeye_face_1']
+      'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'bernard_carry_0', 'bernard_carry_1', 'bernard_carry_2', 'popeye_face_0', 'popeye_face_1']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
@@ -123,7 +126,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.anims.create({ key: 'olive_kiss', frames: [{ key: 'olive_kiss_0' }, { key: 'olive_kiss_1' }], frameRate: 4, repeat: 0 });
 
     this.anims.create({ key: 'hag_walk', frames: seq('hag', 3), frameRate: 6, repeat: -1 });
-    this.anims.create({ key: 'vulture_fly', frames: [{ key: 'vulture_0' }, { key: 'vulture_1' }], frameRate: 6, repeat: -1 });
+    this.anims.create({ key: 'vulture_fly', frames: [{ key: 'vulture_0' }, { key: 'vulture_1' }, { key: 'vulture_2' }, { key: 'vulture_1' }], frameRate: 8, repeat: -1 });
+    this.anims.create({ key: 'bernard_carry', frames: [{ key: 'bernard_carry_0' }, { key: 'bernard_carry_1' }, { key: 'bernard_carry_2' }, { key: 'bernard_carry_1' }], frameRate: 7, repeat: -1 });
     this.anims.create({ key: 'heart_float', frames: [{ key: 'heart_0' }, { key: 'heart_1' }, { key: 'heart_2' }, { key: 'heart_1' }], frameRate: 5, repeat: -1 });
     this.anims.create({ key: 'bottle_break', frames: [{ key: 'bottle_break_0' }, { key: 'bottle_break_1' }, { key: 'bottle_break_2' }], frameRate: 10, repeat: 0 });
   }
@@ -238,7 +242,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.levelDef.collectionMode === 'staff' && this.levelDef.staffPos) {
       const sp = this.levelDef.staffPos;
       const staff = this.add.image(sp.x, sp.y, 'music_staff').setDepth(12);
-      staff.setScale(sp.width / staff.width);
+      staff.setDisplaySize(sp.width, 96);
     }
     // 3. bölüm (Gemi): orijinal 3D üst merdiven parçası; harf toplandıkça aşağıdan yukarıya crop ile açılır
     this.ladderReveal = null;
@@ -364,8 +368,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     const dropX = this.olive.sprite.x;
     const dropY = this.levelDef.oliveY;
-    const carry = this.add.image(-90, 290, 'bernard_carry').setOrigin(0.5, 0.5).setDepth(45);
-    carry.setScale(120 / carry.height);
+    const carry = this.add.sprite(-90, 290, 'bernard_carry_0').setOrigin(0.5, 0.5).setDepth(45);
+    carry.setScale(136 / carry.height);
+    carry.play('bernard_carry');
 
     window.AudioManager.playMusicOnce(this, 'music_kidnapped', 0.52);
 
@@ -376,10 +381,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
       duration: 1650,
       ease: 'Sine.easeInOut',
       onComplete: () => {
-        // Olive geminin tepesine bırakılır
+        // Olive geminin tepesine bırakılır, Bernard kanat çırparak uzaklaşır
         this.olive.sprite.setPosition(dropX, dropY).setTexture('olive_panic_0').setVisible(true);
-        carry.setTexture('vulture_0');
-        carry.setScale(58 / carry.height);
+        carry.play('vulture_fly');
+        carry.setScale(68 / carry.height);
         this.showCatchBubble();
         this.tweens.add({
           targets: carry,
