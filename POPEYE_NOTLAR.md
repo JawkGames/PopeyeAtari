@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.049`
+- **Sürüm:** `v0.050`
+- **Değişiklik Notu (v0.050):** Kayan platform küçültüldü: yüksekliği yandaki kirişle aynı (17 px, üstü y=321), eni 62 px; gidiş aralığı `xLeft 629` – `xRight 799` (f3a ucu 598, f3b başı 830).
 - **Değişiklik Notu (v0.049):**
   - 3. bölüm ip merdiveni (`rescueLadder`) artık baştan `ladders` içinde; `limitY` ile yalnızca açılan kısmı kadar tırmanılır (`placeCollectedItem` günceller, 12 harfte tepeye kadar).
   - Dik merdivenden yana basınca aynı hizada kat/kayan platform varsa (50 px içinde) düşmeden oraya geçilir; ara kattan dik merdivene de binilir (`tryStartClimb`).

@@ -127,7 +127,7 @@ window.LEVEL_DATA = {
     hasKidnapIntro: true,
     rescueLadder: { xTop: 641, yTop: 192, xBot: 641, yBot: 425 },
     // Kayan platform: f3a ile f3b arasındaki boşlukta; binince karşı tarafa taşır (inip tekrar binince geri döner)
-    mover: { y: 324, w: 100, xLeft: 650, xRight: 778, speed: 120 },
+    mover: { y: 324, w: 62, h: 17, top: 321, xLeft: 629, xRight: 799, speed: 120 },   // h = yandaki kirişin kalınlığı (321..337)
     waterY: 648,
     oliveY: 192,
     oliveBounds: [475, 975],

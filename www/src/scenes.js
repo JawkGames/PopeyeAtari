@@ -238,8 +238,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
     if (rawDef.mover) {
       const m = rawDef.mover;
-      const sp = this.add.image(m.xLeft, m.y, 'l3_mover').setOrigin(0.5, 0.1).setDepth(7);
-      sp.setScale(m.w / sp.width);
+      const sp = this.add.image(m.xLeft, m.top, 'l3_mover').setOrigin(0.5, 0).setDepth(7);
+      sp.setDisplaySize(m.w, m.h);
       this.mover = { id: 'mover', mover: true, y: m.y, x1: m.xLeft - m.w / 2, x2: m.xLeft + m.w / 2, cx: m.xLeft, target: m.xLeft, armed: true, rideT: 0, sprite: sp, def: m };
       this.levelDef.movers.push(this.mover);
     }
