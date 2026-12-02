@@ -155,9 +155,8 @@ window.OliveManager = class OliveManager {
             it.sprite.setScale((this.cDef.dropSize * 1.45) / it.sprite.height);
             it.warnRing = this.scene.add.circle(it.sprite.x, it.sinkBaseY, 24, 0xff2e2e, 0.30)
               .setStrokeStyle(3, 0xff4757, 1).setDepth(25);
-            it.warnText = this.scene.add.text(it.sprite.x, it.sinkBaseY - 34, '!', {
-              fontSize: '26px', fontFamily: window.FONT_TITLE, color: '#ff4757', stroke: '#07111e', strokeThickness: 5
-            }).setOrigin(0.5).setDepth(27);
+            it.warnText = this.scene.add.image(it.sprite.x, it.sinkBaseY - 34, 'alert_badge').setDepth(27);
+            it.warnText.setScale(28 / it.warnText.height);
           }
         } else {
           it.sinkTimer -= dt;

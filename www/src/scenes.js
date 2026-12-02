@@ -70,7 +70,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     // v0.029: orijinal Nintendo Popeye eksik sprite'ları (notalar, H-E-L-P, şişe, merdiven basamağı, porte, Wimpy, Swee'Pea, Bernard, ara sahne)
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
       'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
-      'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff',
+      'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff', 'bonus_heart', 'alert_badge',
       'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'bernard_carry', 'popeye_face_0', 'popeye_face_1']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
@@ -615,6 +615,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
       window.AudioManager.play(this, 'sfx_spinach', 0.7);
       this.addScore(500);
       this.showPopup(this.levelDef.sweepea.x, this.levelDef.sweepea.y - 36, '+500', '#ffd32a');
+      const bh = this.add.image(this.levelDef.sweepea.x, this.levelDef.sweepea.y - 24, 'bonus_heart').setDepth(45);
+      bh.setScale(34 / bh.height);
+      this.tweens.add({ targets: bh, y: bh.y - 55, alpha: 0, duration: 750, onComplete: () => bh.destroy() });
     }
 
     // Tahterevalli (+ 2. bölümde Wimpy zıplaması)
