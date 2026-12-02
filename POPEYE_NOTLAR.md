@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.034`
+- **Sürüm:** `v0.035`
+- **Değişiklik Notu (v0.035):** 3. bölümde (Gemi) yapay merdiven basamakları kaldırıldı; orijinal `level2.jpg`'nin kendi 3D üst merdiven parçası (`l3_ladder_piece.png`, `x:573..647, y:174..275`) harf toplandıkça `setCrop` maskesiyle aşağıdan yukarıya doğru 12 adımda açılır.
 - **Değişiklik Notu (v0.034):** Suya düşen nesne artık 2 aşamalı: önce `itemFloatSec` (5.5 sn) su yüzeyinde sakin bekler (gerilim müziği çalmaz), sonra `itemSinkSec` (5.5 sn) boyunca kırmızı uyarı + batma müziği başlar; toplam 11 sn kurtarma süresi.
 - **Değişiklik Notu (v0.033):** Oyundaki tüm eski efekt sesleri (`click`, `step1..3`, `climb`, `land`, `punch1`, `punch_hit`, `heart`, `heart2`, `spinach`, `throw`, `barrel_break`, `bluto_ko`, `seesaw`, `bucket_drop`, `bucket_hit`, `splash`, `die`, `gameover`, `win`) özgün 8-bit chiptune mono MP3 seslerle baştan üretilip yenilendi.
 - **Değişiklik Notu (v0.032):** 2. bölümde nota çizgisi (porte) yukarı gökyüzüne (`y: 104`, `x: 640`, `w: 760`) alındı. 2. ve 3. bölümdeki THRU/kenar platformları `-50..1330` aralığına uzatılarak sağ/sol kenardan geçerken boşluğa düşüp ölme hatası düzeltildi.

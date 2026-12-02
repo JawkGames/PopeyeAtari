@@ -70,7 +70,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     // v0.029: orijinal Nintendo Popeye eksik sprite'ları (notalar, H-E-L-P, şişe, merdiven basamağı, porte, Wimpy, Swee'Pea, Bernard, ara sahne)
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
       'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
-      'ladder_rung', 'music_staff', 'splash_0', 'pipe_puff',
+      'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff',
       'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'bernard_carry', 'popeye_face_0', 'popeye_face_1']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
@@ -239,6 +239,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const sp = this.levelDef.staffPos;
       const staff = this.add.image(sp.x, sp.y, 'music_staff').setDepth(12);
       staff.setScale(sp.width / staff.width);
+    }
+    // 3. bölüm (Gemi): orijinal 3D üst merdiven parçası; harf toplandıkça aşağıdan yukarıya crop ile açılır
+    this.ladderReveal = null;
+    if (this.levelDef.collectionMode === 'ladder') {
+      this.ladderReveal = this.add.image(573, 174, 'l3_ladder_piece')
+        .setOrigin(0, 0).setDisplaySize(74, 101).setDepth(5).setVisible(false);
     }
 
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
@@ -729,17 +735,14 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
-  // Toplanınca ekranda dolan yer: 1=ev pencereleri, 2=nota portesi, 3=Olive'e çıkan merdiven basamağı
+  // Toplanınca ekranda dolan yer: 1=ev pencereleri, 2=nota portesi, 3=orijinal 3D merdivenin aşağıdan yukarıya açılması
   placeCollectedItem(index, texKey) {
-    if (this.levelDef.collectionMode === 'ladder' && this.levelDef.rescueLadder) {
-      const rl = this.levelDef.rescueLadder;
-      const total = window.GAME_CONFIG.targetHearts;
-      const t = (index + 0.5) / total;
-      const y = Phaser.Math.Linear(rl.yBot - 4, rl.yTop + 4, t);
-      const rung = this.add.image(rl.xTop, y, 'ladder_rung').setDepth(14);
-      const targetScale = 64 / rung.width;
-      rung.setScale(0.01);
-      this.tweens.add({ targets: rung, scale: targetScale, duration: 240, ease: 'Back.easeOut' });
+    if (this.levelDef.collectionMode === 'ladder' && this.ladderReveal) {
+      const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
+      const w = this.ladderReveal.width;
+      const h = this.ladderReveal.height;
+      const revealH = Math.max(1, Math.round(h * frac));
+      this.ladderReveal.setVisible(true).setCrop(0, h - revealH, w, revealH);
       return;
     }
     const slots = this.levelDef.heartSlots;
