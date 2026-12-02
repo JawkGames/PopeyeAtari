@@ -234,8 +234,11 @@ window.PopeyePlayer = class PopeyePlayer {
       }
       const len = Math.hypot(lad.xTop - lad.xBot, lad.yTop - lad.yBot) || 1;
       const climbStep = (window.GAME_CONFIG.climbSpeed * spinachMult * dt) / len;
+      // autoEnter merdivenlerinde (3. bölüm en alt kat) merdiven yönüne yürümek de yukarı çıkarır, tersi indirir
+      const goUp = input.up || (lad.autoEnter && input.dirX === lad.autoEnter);
+      const goDown = input.down || (lad.autoEnter && input.dirX === -lad.autoEnter);
 
-      if (input.up) {
+      if (goUp) {
         this.ladderT = Math.min(1, this.ladderT + climbStep);
         if (isVertical) {
           this.sprite.play('popeye_climb_vert', true);
@@ -244,7 +247,7 @@ window.PopeyePlayer = class PopeyePlayer {
           this.sprite.play('popeye_climb_side', true);
           this.setFacing(lad.xTop >= lad.xBot ? 1 : -1);
         }
-      } else if (input.down) {
+      } else if (goDown) {
         this.ladderT = Math.max(0, this.ladderT - climbStep);
         if (isVertical) {
           this.sprite.play('popeye_climb_vert', true);
@@ -315,6 +318,22 @@ window.PopeyePlayer = class PopeyePlayer {
     } else {
       if (this.punchTimer <= 0) this.sprite.play('popeye_idle', true);
       this.setFacing(this.facing);
+    }
+
+    // En alt katta autoEnter merdiven ucuna yürüyünce düşmeden zorunlu merdivenden yukarı çık
+    if (input.dirX !== 0) {
+      for (const lad of this.levelDef.ladders) {
+        if (!lad.autoEnter || lad.autoEnter !== input.dirX) continue;
+        if (Math.abs(this.sprite.y - lad.yBot) <= 12) {
+          if ((lad.autoEnter < 0 && this.sprite.x <= lad.xBot + 2) || (lad.autoEnter > 0 && this.sprite.x >= lad.xBot - 2)) {
+            this.activeLadder = lad;
+            this.ladderT = 0.02;
+            this.state = 'climb';
+            this.sprite.setPosition(lad.xBot, lad.yBot);
+            return;
+          }
+        }
+      }
     }
 
     // Screen wrap (THRU): kameradan tamamen çıkınca karşı tarafın az içerisinden gelir

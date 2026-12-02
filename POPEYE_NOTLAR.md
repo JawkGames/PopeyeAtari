@@ -1,6 +1,10 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.042`
+- **Sürüm:** `v0.043`
+- **Değişiklik Notu (v0.043):**
+  - Akbaba uçuş animasyonunun 2. karesi (`vulture_1.png`) kullanıcının yeni şeffaf PNG'siyle güncellendi.
+  - 3. bölüm (Gemi) arka planı (`level2.jpg`) sağ/sol THRU kenarlarına uzatılmış yeni görselle yenilendi.
+  - 3. bölüm en alt kat (`f0`, `y=615`) yan merdivenlerine `autoEnter` eklendi: en alt katta sola veya sağa yürüyünce Popeye suya düşmez, otomatik olarak ilgili merdivenden yukarı çıkar.
 - **Değişiklik Notu (v0.042):**
   - 2. bölümde tahterevalli (Wimpy) artık otomatik değil, yanında **yumruk atınca** fırlatır (`handlePunch`).
   - 3. bölüm (Gemi) yeni 5 katlı arka plan (`level2.jpg`) ve şeffaf PNG katmanından ayrılan 3 katmanla güncellendi: `l3_top_rail.png` (Safinaz'ın önünde `depth: 18`), `l3_handrails.png` (6 yan trabzan — 1. bölümdeki gibi tırmanırken `depth: 25`, normalde `depth: 5`), `l3_ladder_piece.png` (`x:590, y:188, 93x206` — harf toplandıkça `setCrop` ile 12 adımda açılan üst ip merdiven). Tüm platformlar (`f4_top:192`, `f3a/b:324`, `f2a/b:425`, `f1a/b:528`, `f0:615`, `waterY:648`), 7 merdiven + `rescueLadder` ve sağdaki 2 direk ıspanak yeri (`1173/392`, `1176/495`) yeni görselden ölçüldü.

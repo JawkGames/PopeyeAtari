@@ -151,10 +151,10 @@ window.LEVEL_DATA = {
       { xTop: 641, yTop: 425, xBot: 641, yBot: 528 },
       { xTop: 432, yTop: 324, xBot: 344, yBot: 425 },
       { xTop: 282, yTop: 425, xBot: 194, yBot: 528 },
-      { xTop: 286, yTop: 528, xBot: 374, yBot: 615 },
+      { xTop: 286, yTop: 528, xBot: 374, yBot: 615, autoEnter: -1 },
       { xTop: 1018, yTop: 324, xBot: 1108, yBot: 425 },
       { xTop: 1038, yTop: 425, xBot: 1126, yBot: 528 },
-      { xTop: 1034, yTop: 528, xBot: 946, yBot: 615 }
+      { xTop: 1034, yTop: 528, xBot: 946, yBot: 615, autoEnter: 1 }
     ]
   }
 };
