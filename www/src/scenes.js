@@ -772,11 +772,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.olive.sprite.setTexture('olive_win_0');
     this.bluto.sprite.setVisible(false);
 
-    const banner = this.add.text(640, 320, window.I18N.t('levelClear'), {
-      fontSize: '52px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
-    }).setOrigin(0.5).setDepth(80);
-
-    // Bölüm sonu özel müziği (Stage Clear 1-3, 3.2 sn ekranla uyumlu)
+    // Bölüm sonu özel müziği (Stage Clear 1-3)
     window.AudioManager.playMusicOnce(this, 'music_clear' + this.mapIdx, 0.55);
     this.offers.hide();
     window.Best.submit(this.score + 500);
@@ -788,29 +784,37 @@ window.GameScene = class GameScene extends Phaser.Scene {
       if (this.mapIdx === 3) this.scene.start('IntermissionScene', payload);
       else this.scene.start('GameScene', payload);
     };
-    // Bölüm sonu bonusu: ödüllü reklam izlenirse +bonus ve bu sefer geçiş reklamı yok
+
+    // v0.041: Otomatik geçme yok — oyuncu DEVAM veya +BONUS (ödüllü reklam) seçmeden geçmez
     const bonusPts = window.GAME_CONFIG.levelBonus * (this.loop + 1);
     let decided = false;
     const s = window.Layout.size(this);
-    const bonusBtn = window.Layout.fixed(window.ImgButton(this, 'btn_green', `+${bonusPts} ${window.I18N.t('bonus')}`, 270, () => {
+    const panel = this.add.container(s.W / 2, s.H / 2).setDepth(200);
+    const shade = this.add.rectangle(0, 0, 4000, 4000, 0x000000, 0.55).setInteractive();
+    const box = this.add.image(0, 0, 'panel_board');
+    box.setScale(500 / box.width);
+    const title = this.add.text(0, -112, window.I18N.t('levelClear'), {
+      fontSize: '44px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 7
+    }).setOrigin(0.5);
+    const bonusBtn = window.ImgButton(this, 'btn_green', `+${bonusPts} ${window.I18N.t('bonus')}`, 250, () => {
       if (decided) return;
       decided = true;
-      bonusBtn.destroy();
+      panel.destroy();
       window.Ads.rewarded((ok) => {
         if (!ok) { window.toast(this, window.I18N.t('adNotReady')); window.Ads.interstitial(() => next(0), 'level'); return; }
         window.AudioManager.play(this, 'sfx_spinach');
         next(bonusPts);
       });
-    }, { ad: true, size: 30, depth: 85 }));
-    bonusBtn.setPosition(s.W / 2, s.H / 2 + 80);
-    this.tweens.add({ targets: bonusBtn, scale: 1.06, duration: 420, yoyo: true, repeat: -1 });
-    this.time.delayedCall(3200, () => {
+    }, { ad: true, size: 28, depth: 205 }).setPosition(0, -14);
+    const contBtn = window.ImgButton(this, 'btn_red', window.I18N.t('resume'), 220, () => {
       if (decided) return;
       decided = true;
-      banner.destroy();
-      bonusBtn.destroy();
+      panel.destroy();
       window.Ads.interstitial(() => next(0), 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
-    });
+    }, { size: 28, depth: 205 }).setPosition(0, 94);
+    panel.add([shade, box, title, bonusBtn, contBtn]);
+    window.Layout.fixed(panel);
+    this.tweens.add({ targets: bonusBtn, scale: 1.05, duration: 420, yoyo: true, repeat: -1 });
   }
 };
 
@@ -892,12 +896,12 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
       }), 'retry');
     });
 
-    // Beni kurtar: ödüllü reklam izlenirse kaldığı bölümden 1 canla devam (oyun başına bir kez değil, her seferinde)
+    // Beni kurtar: ödüllü reklam izlenirse kaldığı bölümden 3 canla devam
     const saveCard = window.AdCard(this, 'card_saveme', 440, () => {
       window.Ads.rewarded((ok) => {
         if (!ok) { window.toast(this, window.I18N.t('adNotReady')); return; }
         this.scene.start('GameScene', {
-          level: this.lastLevel, score: this.lastScore, lives: 1, speedBoost: this.speedBoost
+          level: this.lastLevel, score: this.lastScore, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost
         });
       });
     }).setPosition(640, 644);

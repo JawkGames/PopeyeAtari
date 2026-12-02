@@ -85,20 +85,10 @@ window.GameUI = class GameUI {
     const F = (o) => window.Layout.fixed(o);
     const txt = (size, color) => ({ fontSize: size, fontFamily: window.FONT_TITLE, color, stroke: '#07111e', strokeThickness: 4 });
 
-    // ---- sol üst HUD ----
-    this.hudBox = F(scene.add.rectangle(16, 12, GameUI.HUD_W, 56, 0x081a2b, 0.72)
-      .setOrigin(0, 0).setDepth(90).setStrokeStyle(2, 0x3fa9f5, 0.7));
-    this.heartIcon = F(scene.add.image(42, 40, 'heart_0').setDepth(91));
-    this.heartIcon.setScale(28 / this.heartIcon.height);
-    this.heartsText = F(scene.add.text(64, 28, '', txt('22px', '#ff6b81')).setDepth(91));
-    this.scoreText = F(scene.add.text(160, 28, '', txt('20px', '#ffd32a')).setDepth(91));
-    this.levelText = F(scene.add.text(330, 28, '', txt('20px', '#70a1ff')).setDepth(91));
-
-    // Aktif ödül süreleri (x2 skor, yavaşlatma): HUD altında
-    this.boostText = F(scene.add.text(240, 74, '', txt('17px', '#ffd32a')).setDepth(91));
-
-    this.spinachBarBg = F(scene.add.rectangle(16, 82, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
-    this.spinachBarFill = F(scene.add.rectangle(19, 82, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
+    // ---- sol üst HUD kaldırıldı (v0.041); sadece ıspanak çubuğu ve aktif ödül süreleri ----
+    this.spinachBarBg = F(scene.add.rectangle(16, 26, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
+    this.spinachBarFill = F(scene.add.rectangle(19, 26, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
+    this.boostText = F(scene.add.text(16, 44, '', txt('17px', '#ffd32a')).setDepth(91));
 
     // ---- sağ üst: düğmeler (sağdan sola) + canlar ----
     this.utilBtns = [];
@@ -142,10 +132,10 @@ window.GameUI = class GameUI {
     this.pausePanel.setPosition(W / 2, H / 2);
   }
 
-  // Oyun içi banner sadece HUD ve canlarla çakışmıyorsa gösterilir
+  // Oyun içi banner sadece sağ üst canlarla çakışmıyorsa gösterilir (sol üst HUD kaldırıldı)
   bannerFits(W) {
     const half = window.Ads.bannerGameWidth() / 2 + 8;
-    return 16 + GameUI.HUD_W < W / 2 - half && this.livesLeft > W / 2 + half;
+    return this.livesLeft > W / 2 + half;
   }
 
   createUtilityButton(key, onClick) { return window.UtilButton(this.scene, key, onClick); }
@@ -239,14 +229,10 @@ window.GameUI = class GameUI {
     return v;
   }
 
-  setCollectibleIcon(texKey) {
-    if (!this.heartIcon || !this.scene.textures.exists(texKey)) return;
-    this.heartIcon.setTexture(texKey);
-    this.heartIcon.setScale(28 / this.heartIcon.height);
-  }
-  updateHearts(count) { this.lastHearts = count; this.heartsText.setText(`${count}/${window.GAME_CONFIG.targetHearts}`); }
-  updateScore(score) { this.lastScore = score; this.scoreText.setText(`${window.I18N.t('score')}: ${score}`); }
-  updateLevel(levelNum) { this.lastLevel = levelNum; this.levelText.setText(`${window.I18N.t('level')} ${levelNum}`); }
+  setCollectibleIcon() {}
+  updateHearts(count) { this.lastHearts = count; }
+  updateScore(score) { this.lastScore = score; }
+  updateLevel(levelNum) { this.lastLevel = levelNum; }
   refreshLabels() {
     this.updateHearts(this.lastHearts);
     this.updateScore(this.lastScore);

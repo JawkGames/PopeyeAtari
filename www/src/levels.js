@@ -92,17 +92,20 @@ window.LEVEL_DATA = {
     hasHag: true,
     hasVulture: false,
     heartSlots: [
-      { x: 318, y: 108 }, { x: 374, y: 100 }, { x: 430, y: 106 }, { x: 486, y: 96 },
-      { x: 542, y: 104 }, { x: 598, y: 98 },  { x: 654, y: 108 }, { x: 710, y: 96 },
-      { x: 766, y: 104 }, { x: 822, y: 100 }, { x: 878, y: 108 }, { x: 934, y: 98 }
+      // Sol anahtarından (x~280..365) sonra 1 notalık boşluk bırakıp x=408'den başlar (aralık 52 px)
+      { x: 408, y: 108 }, { x: 460, y: 100 }, { x: 512, y: 106 }, { x: 564, y: 96 },
+      { x: 616, y: 104 }, { x: 668, y: 98 },  { x: 720, y: 108 }, { x: 772, y: 96 },
+      { x: 824, y: 104 }, { x: 876, y: 100 }, { x: 928, y: 108 }, { x: 980, y: 98 }
     ],
     // Ispanak: sol pencerenin pervazı (2. ve 1. kat)
     spinachSpots: [{ x: 252, y: 402 }, { x: 252, y: 504 }],
     platforms: [
-      { id: 'f3', y: 320, x1: 20, x2: 585 },
-      { id: 'f2', y: 430, x1: -50, x2: 1330 },   // THRU katı (sol/sağ geçiş)
-      { id: 'f1', y: 535, x1: 200, x2: 1260 },
-      { id: 'f0', y: 635, x1: -50, x2: 1330 }    // Alt rıhtım (sol/sağ geçiş)
+      { id: 'f3',  y: 320, x1: 20,  x2: 585 },
+      // v0.041: ortadaki boşluk (512..602) eklendi
+      { id: 'f2a', y: 430, x1: -50, x2: 512 },   // THRU sol kat
+      { id: 'f2b', y: 430, x1: 602, x2: 1330 },  // THRU sağ kat
+      { id: 'f1',  y: 535, x1: 200, x2: 1260 },
+      { id: 'f0',  y: 635, x1: -50, x2: 1330 }   // Alt rıhtım (sol/sağ geçiş)
     ],
     ladders: [
       { xTop: 340, yTop: 320, xBot: 340, yBot: 430 },

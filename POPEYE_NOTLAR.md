@@ -1,6 +1,12 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.040`
+- **Sürüm:** `v0.041`
+- **Değişiklik Notu (v0.041):**
+  - Bölüm geçince otomatik 3.2 sn geçiş kaldırıldı; `panel_board` üzerinde `+BONUS` (ödüllü reklam) ve `DEVAM` düğmeleriyle oyuncu seçimi beklenir.
+  - 2. bölümde (`level3.jpg`) `y=430` katındaki boşluk (`512..602`) eklendi (`f2a` / `f2b`).
+  - 2. bölümde porte notaları sol anahtarından uzaklaştırılarak `x=408..980` (`52 px` aralık) aralığına kaydırıldı.
+  - Kaybetme ekranındaki "Beni Kurtar" ödüllü reklamı artık 1 can yerine tam **3 can** (`initialLives`) ile devam ettirir.
+  - Tüm bölümlerde sol üst HUD kutusu (kalp/skor/bölüm yazısı) komple kaldırıldı.
 - **Değişiklik Notu (v0.040):** Reklam kartı stilindeki yeni şeffaf PNG arayüz buton seti (`ic_pause`, `ic_sound_on`, `ic_sound_off`, `ic_fullscreen`, `ic_globe`, `ic_play`, `btn_green`, `btn_red`, `panel_board`) şeffaflığı korunarak kesilip oyuna bağlandı; duraklatma paneli ve buton yazı hizalaması yeni panele göre ortalandı.
 - **Değişiklik Notu (v0.039):** 2. bölüm (Sokak) için kullanıcının getirdiği gece temalı lacivert-gümüş nota portesi (`music_staff.png`) ve yumuşak renkli 3D notalar (`note_0..2.png`) şeffaflığı korunarak kesilip oyuna bağlandı.
 - **Değişiklik Notu (v0.038):** 3. bölüm (Gemi) kullanıcının yeni su-üstü iskeleli arka planıyla (`level2.jpg`, 1280x720) yenilendi; tüm platformlar (`f4_top:183`, `f3:305`, `f2:452`, `f1:608`, `waterY:648`), merdivenler, ıspanak yerleri ve `l3_ladder_piece.png` (`x:618..662, y:183..305`) maskesi yeni görselden ölçüldü. Akbaba Bernard eski orijinal 3D sprite'larına (`vulture_0..1`, `olive_panic_0`, `bernard_carry`) geri döndürüldü.
