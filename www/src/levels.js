@@ -66,15 +66,15 @@ window.LEVEL_DATA = {
       { id: 'f1',   y: 621, x1: -50, x2: 1330 }
     ],
     ladders: [
-      { xTop: 100, yTop: 324, xBot: 197, yBot: 421 },
-      { xTop: 100, yTop: 421, xBot: 197, yBot: 525 },
-      { xTop: 100, yTop: 525, xBot: 197, yBot: 621 },
-      { xTop: 1180, yTop: 324, xBot: 1082, yBot: 421 },
-      { xTop: 1180, yTop: 421, xBot: 1082, yBot: 525 },
-      { xTop: 1180, yTop: 525, xBot: 1082, yBot: 621 },
+      { xTop: 108, yTop: 324, xBot: 205, yBot: 421 },
+      { xTop: 108, yTop: 421, xBot: 205, yBot: 525 },
+      { xTop: 108, yTop: 525, xBot: 205, yBot: 621 },
+      { xTop: 1172, yTop: 324, xBot: 1075, yBot: 421 },
+      { xTop: 1172, yTop: 421, xBot: 1075, yBot: 525 },
+      { xTop: 1172, yTop: 525, xBot: 1075, yBot: 621 },
       { xTop: 632, yTop: 421, xBot: 632, yBot: 525 },
-      { xTop: 585, yTop: 525, xBot: 499, yBot: 621 },
-      { xTop: 695, yTop: 525, xBot: 786, yBot: 621 }
+      { xTop: 575, yTop: 525, xBot: 488, yBot: 621 },
+      { xTop: 706, yTop: 525, xBot: 796, yBot: 621 }
     ]
   },
   2: {
@@ -150,12 +150,12 @@ window.LEVEL_DATA = {
     ladders: [
       // Orta üst ip merdiven (y=192..425) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
       { xTop: 641, yTop: 425, xBot: 641, yBot: 528 },
-      { xTop: 436, yTop: 324, xBot: 348, yBot: 425 },
-      { xTop: 286, yTop: 425, xBot: 198, yBot: 528 },
-      { xTop: 286, yTop: 528, xBot: 374, yBot: 615, autoEnter: -1 },
-      { xTop: 1018, yTop: 324, xBot: 1114, yBot: 425 },
-      { xTop: 1038, yTop: 425, xBot: 1132, yBot: 528 },
-      { xTop: 1046, yTop: 528, xBot: 958, yBot: 615, autoEnter: 1 }
+      { xTop: 419, yTop: 324, xBot: 331, yBot: 425 },
+      { xTop: 271, yTop: 425, xBot: 181, yBot: 528 },
+      { xTop: 295, yTop: 528, xBot: 383, yBot: 615, autoEnter: -1 },
+      { xTop: 1028, yTop: 324, xBot: 1124, yBot: 425 },
+      { xTop: 1048, yTop: 425, xBot: 1142, yBot: 528 },
+      { xTop: 1037, yTop: 528, xBot: 949, yBot: 615, autoEnter: 1 }
     ]
   }
 };
