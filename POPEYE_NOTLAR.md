@@ -1,6 +1,11 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.044`
+- **Sürüm:** `v0.045`
+- **Değişiklik Notu (v0.045):**
+  - 3. bölüm kaçırma sahnesi: kullanıcının 12 karelik akbaba+Safinaz GIF'i `vulture_carry.png` (12×167x179) sheet'ine çevrildi; origin akbabanın boynu. Safinaz bırakılınca aynı noktadan `vulture_fly` animasyonuna geçip kanat çırparak uzaklaşır (eski `bernard_carry.png` kaldırıldı).
+  - Merdiven hatları 3 bölümde tek tek ölçülerek düzeltildi (ayak basamakta, gövde trabzanın iç tarafında): 1. bölüm sağ 3 merdiven (soldakilerin aynası, `1180→1082`), orta-sol (`585→499`); 2. bölüm iki merdiven (`1220→1115`, `1214→1114`); 3. bölüm (`436→348`, `286→198`, `1018→1114`, `1038→1132`, `1038→958`).
+  - 2. bölüme trabzan ön katmanı eklendi (`l2_handrails.png`, arka plandan renk+bölge maskesiyle çıkarıldı; `handrailsKey`) — tırmanırken karakter trabzanın arkasında kalır.
+  - Merdivene binerken ışınlanma kaldırıldı (`enterDX`): nereden binilirse binilsin karakter yumuşakça aynı sabit hatta oturur.
 - **Değişiklik Notu (v0.044):**
   - Akbaba Bernard uçuşu, kullanıcının 12 karelik GIF'inden üretilen tek sprite sheet'e (`vulture_fly.png`, 12×170x174) geçirildi; tüm kareler **boyun noktasından** hizalı (`VULTURE_NECK` origin), boyut sabit (`VULTURE_SCALE`), 12 fps kanat çırpma. Eski `vulture_0/1.png` kaldırıldı.
   - Uçuş yumuşak süzülmeye çevrildi (yavaş çift dalga salınım + hafif eğim), dönüşte yatay ölçek yumuşakça çevrilir; derinlik 19 (tepe korkuluğun önünde, artık kesilmiyor).

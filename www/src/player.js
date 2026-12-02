@@ -150,14 +150,16 @@ window.PopeyePlayer = class PopeyePlayer {
         this.activeLadder = lad;
         this.ladderT = 0;
         this.state = 'climb';
-        this.sprite.setPosition(lad.xBot, lad.yBot);
+        this.enterDX = px - lad.xBot;   // merdiven hattına ışınlanma yok: fark kısa sürede yumuşakça sıfırlanır
+        this.sprite.setPosition(px, lad.yBot);
         return true;
       }
       if (dirY > 0 && Math.abs(py - lad.yTop) <= 14 && Math.abs(px - lad.xTop) <= 26) {
         this.activeLadder = lad;
         this.ladderT = 1;
         this.state = 'climb';
-        this.sprite.setPosition(lad.xTop, lad.yTop);
+        this.enterDX = px - lad.xTop;
+        this.sprite.setPosition(px, lad.yTop);
         return true;
       }
     }
@@ -263,7 +265,10 @@ window.PopeyePlayer = class PopeyePlayer {
       // Çizgi kaydırması: uçlarda 0, ilk/son %15'te yumuşakça tam değere çıkar (platform noktaları bozulmaz)
       const ramp = Phaser.Math.Clamp(Math.min(this.ladderT, 1 - this.ladderT) / 0.15, 0, 1);
       const k = ramp * ramp * (3 - 2 * ramp);
-      this.sprite.x = Phaser.Math.Linear(lad.xBot, lad.xTop, this.ladderT) + (lad.dx || 0) * k;
+      // Her merdivenin tek sabit hattı var: nereden binilirse binilsin aynı hatta oturur
+      this.enterDX = (this.enterDX || 0) * Math.exp(-dt * 16);
+      if (Math.abs(this.enterDX) < 0.5) this.enterDX = 0;
+      this.sprite.x = Phaser.Math.Linear(lad.xBot, lad.xTop, this.ladderT) + (lad.dx || 0) * k + this.enterDX;
       this.sprite.y = Phaser.Math.Linear(lad.yBot, lad.yTop, this.ladderT) + (lad.dy || 0) * k;
 
       if (this.ladderT >= 1) {
@@ -329,7 +334,7 @@ window.PopeyePlayer = class PopeyePlayer {
             this.activeLadder = lad;
             this.ladderT = 0.02;
             this.state = 'climb';
-            this.sprite.setPosition(lad.xBot, lad.yBot);
+            this.enterDX = this.sprite.x - lad.xBot;
             return;
           }
         }

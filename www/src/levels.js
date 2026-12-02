@@ -69,17 +69,18 @@ window.LEVEL_DATA = {
       { xTop: 100, yTop: 324, xBot: 197, yBot: 421 },
       { xTop: 100, yTop: 421, xBot: 197, yBot: 525 },
       { xTop: 100, yTop: 525, xBot: 197, yBot: 621 },
-      { xTop: 1171, yTop: 324, xBot: 1073, yBot: 421 },
-      { xTop: 1171, yTop: 421, xBot: 1073, yBot: 525 },
-      { xTop: 1171, yTop: 525, xBot: 1073, yBot: 621 },
+      { xTop: 1180, yTop: 324, xBot: 1082, yBot: 421 },
+      { xTop: 1180, yTop: 421, xBot: 1082, yBot: 525 },
+      { xTop: 1180, yTop: 525, xBot: 1082, yBot: 621 },
       { xTop: 632, yTop: 421, xBot: 632, yBot: 525 },
-      { xTop: 581, yTop: 525, xBot: 495, yBot: 621 },
+      { xTop: 585, yTop: 525, xBot: 499, yBot: 621 },
       { xTop: 695, yTop: 525, xBot: 786, yBot: 621 }
     ]
   },
   2: {
     // Orijinal 2. bölüm: Sokak / Bina (eski level3.jpg). Müzik notaları toplanır, porte (nota çizgisi) dolar.
     bgKey: 'bg_level3',
+    handrailsKey: 'l2_handrails',   // arka plandan çıkarılan trabzan ön katmanı (tırmanırken karakterin önünde)
     collectibleType: 'note',
     collectionMode: 'staff',
     staffPos: { x: 640, y: 104, width: 760 },
@@ -112,8 +113,8 @@ window.LEVEL_DATA = {
       { xTop: 340, yTop: 320, xBot: 340, yBot: 430 },
       { xTop: 340, yTop: 535, xBot: 340, yBot: 635 },
       { xTop: 790, yTop: 535, xBot: 790, yBot: 635 },
-      { xTop: 1210, yTop: 430, xBot: 1105, yBot: 535 },
-      { xTop: 1205, yTop: 535, xBot: 1105, yBot: 635 }
+      { xTop: 1220, yTop: 430, xBot: 1115, yBot: 535 },
+      { xTop: 1214, yTop: 535, xBot: 1114, yBot: 635 }
     ]
   },
   3: {
@@ -149,12 +150,12 @@ window.LEVEL_DATA = {
     ladders: [
       // Orta üst ip merdiven (y=192..425) başlangıçta yok; 12 H-E-L-P harfi toplanınca açılır!
       { xTop: 641, yTop: 425, xBot: 641, yBot: 528 },
-      { xTop: 432, yTop: 324, xBot: 344, yBot: 425 },
-      { xTop: 282, yTop: 425, xBot: 194, yBot: 528 },
+      { xTop: 436, yTop: 324, xBot: 348, yBot: 425 },
+      { xTop: 286, yTop: 425, xBot: 198, yBot: 528 },
       { xTop: 286, yTop: 528, xBot: 374, yBot: 615, autoEnter: -1 },
-      { xTop: 1018, yTop: 324, xBot: 1108, yBot: 425 },
-      { xTop: 1038, yTop: 425, xBot: 1126, yBot: 528 },
-      { xTop: 1034, yTop: 528, xBot: 946, yBot: 615, autoEnter: 1 }
+      { xTop: 1018, yTop: 324, xBot: 1114, yBot: 425 },
+      { xTop: 1038, yTop: 425, xBot: 1132, yBot: 528 },
+      { xTop: 1046, yTop: 528, xBot: 958, yBot: 615, autoEnter: 1 }
     ]
   }
 };
