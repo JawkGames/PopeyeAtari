@@ -38,10 +38,58 @@ window.MUSIC_LAZY = {
   music_level13: 'assets/audio/music_level13.mp3',
   music_level14: 'assets/audio/music_level14.mp3',
   music_level15: 'assets/audio/music_level15.mp3',
+  music_level16: 'assets/audio/music_level16.mp3',
+  music_level17: 'assets/audio/music_level17.mp3',
+  music_level18: 'assets/audio/music_level18.mp3',
+  music_level19: 'assets/audio/music_level19.mp3',
+  music_level20: 'assets/audio/music_level20.mp3',
+  music_clear16: 'assets/audio/music_clear16.mp3',
+  music_clear17: 'assets/audio/music_clear17.mp3',
+  music_clear18: 'assets/audio/music_clear18.mp3',
+  music_clear19: 'assets/audio/music_clear19.mp3',
+  music_clear20: 'assets/audio/music_clear20.mp3',
   // Orijinal Popeye (NES) bölüm müzikleri: 1-3. bölüm
   music_orig_stage1: 'assets/audio/music_orig_stage1.mp3',
   music_orig_stage2: 'assets/audio/music_orig_stage2.mp3',
   music_orig_stage3: 'assets/audio/music_orig_stage3.mp3'
+};
+
+// v0.061: 16-20. bölümlerin görselleri açılışta değil, yalnızca o bölüme girince yüklenir (hızlı açılış)
+window.STAGE_IMAGES_LAZY = {
+  16: [
+    ['bg_level16', 'assets/bg/level16.jpg'],
+    ['conv_belt', 'assets/sprites/conv_belt.png'],
+    ['conv_press', 'assets/sprites/conv_press.png'],
+    ['conv_switch', 'assets/sprites/conv_switch.png'],
+    ['spinach_can', 'assets/sprites/spinach_can.png']
+  ],
+  17: [
+    ['bg_level17', 'assets/bg/level17.jpg'],
+    ['wind_flag', 'assets/sprites/wind_flag.png'],
+    ['wind_vane', 'assets/sprites/wind_vane.png'],
+    ['wind_gust', 'assets/sprites/wind_gust.png']
+  ],
+  18: [
+    ['bg_level18', 'assets/bg/level18.jpg'],
+    ['grav_btn', 'assets/sprites/grav_btn.png'],
+    ['lab_tube', 'assets/sprites/lab_tube.png']
+  ],
+  19: [
+    ['bg_level19', 'assets/bg/level19.jpg'],
+    ['train_loco', 'assets/sprites/train_loco.png'],
+    ['train_wagon', 'assets/sprites/train_wagon.png'],
+    ['train_tunnel', 'assets/sprites/train_tunnel.png'],
+    ['desert_cactus', 'assets/sprites/desert_cactus.png'],
+    ['train_star', 'assets/sprites/train_star.png']
+  ],
+  20: [
+    ['bg_level20', 'assets/bg/level20.jpg'],
+    ['bg_victory_cove', 'assets/bg/victory_cove.jpg'],
+    ['hag_boss_atk', 'assets/sprites/hag_boss_atk.png'],
+    ['hag_boss_hurt', 'assets/sprites/hag_boss_hurt.png'],
+    ['hag_boss_ko', 'assets/sprites/hag_boss_ko.png'],
+    ['magic_wave', 'assets/sprites/magic_wave.png']
+  ]
 };
 
 window.SOUND_BAGS = [

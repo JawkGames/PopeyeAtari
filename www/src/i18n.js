@@ -122,7 +122,31 @@ window.I18N = (() => {
     strings[l].catchPump = base + '🪣';
     strings[l].catchBulbs = base + '💡';
     strings[l].catchFerris = base + '🎡';
+    strings[l].catchCans = base + '🥫';
+    strings[l].catchWind = base + '🍃';
+    strings[l].catchTubes = base + '🧪';
+    strings[l].catchTrain = base + '⭐';
   });
+  // v0.061: 16-20. bölüm uyarı ve boss yazıları (17 dil)
+  const v61K = ['windWarn', 'gravFlip', 'tunnelWarn', 'bossName', 'bossHint', 'grandVictory'];
+  const addV61 = (l, ...v) => Object.assign(strings[l], Object.fromEntries(v61K.map((k, i) => [k, v[i]])));
+  addV61('en', 'WIND GUST!', 'ANTI-GRAVITY!', 'TUNNEL! DUCK!', 'SEA HAG', 'EAT SPINACH & PUNCH!', 'SEA HAG DEFEATED!');
+  addV61('tr', 'SERT RÜZGÂR!', 'TERS YER ÇEKİMİ!', 'TÜNEL! EĞİL!', 'DENİZ CADISI', 'ISPANAK YE VE YUMRUKLA!', 'DENİZ CADISI YENİLDİ!');
+  addV61('es', '¡VIENTO FUERTE!', '¡ANTIGRAVEDAD!', '¡TÚNEL! ¡AGÁCHATE!', 'BRUJA DEL MAR', '¡ESPINACA Y GOLPEA!', '¡BRUJA DERROTADA!');
+  addV61('pt', 'VENTANIA!', 'ANTIGRAVIDADE!', 'TÚNEL! ABAIXE!', 'BRUXA DO MAR', 'ESPINAFRE E SOCO!', 'BRUXA DERROTADA!');
+  addV61('de', 'STURMBÖE!', 'ANTIGRAVITATION!', 'TUNNEL! DUCKEN!', 'SEEHEXE', 'SPINAT & SCHLAGEN!', 'SEEHEXE BESIEGT!');
+  addV61('fr', 'RAFALE !', 'ANTIGRAVITÉ !', 'TUNNEL ! BAISSE-TOI !', 'SORCIÈRE DES MERS', 'ÉPINARD ET FRAPPE !', 'SORCIÈRE VAINCUE !');
+  addV61('it', 'RAFFICA!', 'ANTIGRAVITÀ!', 'TUNNEL! ABBASSATI!', 'STREGA DEL MARE', 'SPINACI E PUGNO!', 'STREGA SCONFITTA!');
+  addV61('ru', 'ПОРЫВ ВЕТРА!', 'АНТИГРАВИТАЦИЯ!', 'ТУННЕЛЬ! ПРИГНИСЬ!', 'МОРСКАЯ ВЕДЬМА', 'ШПИНАТ И УДАР!', 'ВЕДЬМА ПОВЕРЖЕНА!');
+  addV61('el', 'ΘΥΕΛΛΑ!', 'ΑΝΤΙΒΑΡΥΤΗΤΑ!', 'ΤΟΥΝΕΛ! ΣΚΥΨΕ!', 'ΜΑΓΙΣΣΑ ΤΗΣ ΘΑΛΑΣΣΑΣ', 'ΣΠΑΝΑΚΙ & ΧΤΥΠΑ!', 'Η ΜΑΓΙΣΣΑ ΝΙΚΗΘΗΚΕ!');
+  addV61('id', 'ANGIN KENCANG!', 'ANTIGRAVITASI!', 'TEROWONGAN! TUNDUK!', 'PENYIHIR LAUT', 'BAYAM & PUKUL!', 'PENYIHIR KALAH!');
+  addV61('ms', 'ANGIN KENCANG!', 'ANTIGRAVITI!', 'TEROWONG! TUNDUK!', 'AHLI SIHIR LAUT', 'BAYAM & TUMBUK!', 'AHLI SIHIR TEWAS!');
+  addV61('fil', 'MALAKAS NA HANGIN!', 'ANTIGRAVITAD!', 'TUNNEL! YUKO!', 'MANGKUKULAM', 'SPINACH AT SUNTOK!', 'TALO ANG MANGKUKULAM!');
+  addV61('af', 'WINDSTOOT!', 'ANTISWAARTEKRAG!', 'TONNEL! KOES!', 'SEEHEKS', 'SPINASIE & SLAAN!', 'SEEHEKS VERSLAAN!');
+  addV61('ko', '강풍 주의!', '반중력!', '터널! 숙여!', '바다 마녀', '시금치 먹고 펀치!', '바다 마녀 격파!');
+  addV61('hi', 'तेज़ हवा!', 'उल्टा गुरुत्व!', 'सुरंग! झुको!', 'समुद्री जादूगरनी', 'पालक खाओ और मारो!', 'जादूगरनी हारी!');
+  addV61('ar', 'رياح قوية!', 'انعدام الجاذبية!', 'نفق! انحنِ!', 'ساحرة البحر', 'سبانخ ولكمة!', 'هُزمت الساحرة!');
+  addV61('ur', 'تیز ہوا!', 'الٹی کشش ثقل!', 'سرنگ! جھکو!', 'سمندری جادوگرنی', 'پالک کھاؤ اور مارو!', 'جادوگرنی ہار گئی!');
   // v0.058: 15. bölüm dönme dolap durunca Safinaz'a ulaş uyarısı (17 dil)
   const v58Reach = {
     en: 'REACH OLIVE!', tr: 'SAFİNAZ\'A ULAŞ!', es: '¡LLEGA A OLIVA!',

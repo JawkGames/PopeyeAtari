@@ -150,6 +150,46 @@ window.COLLECTIBLE_TYPES = {
     color: '#ff6b81',
     catchKey: 'catchFerris',
     breakEffect: 'splash'
+  },
+  can: {
+    textures: ['spinach_can'],
+    anim: null,
+    hudIcon: 'spinach_can',
+    dropSize: 28,
+    slotSize: 26,
+    color: '#2ed573',
+    catchKey: 'catchCans',
+    breakEffect: 'splash'
+  },
+  wind: {
+    textures: ['wind_gust'],
+    anim: null,
+    hudIcon: 'wind_gust',
+    dropSize: 28,
+    slotSize: 26,
+    color: '#38bdf8',
+    catchKey: 'catchWind',
+    breakEffect: 'splash'
+  },
+  tube: {
+    textures: ['lab_tube'],
+    anim: null,
+    hudIcon: 'lab_tube',
+    dropSize: 30,
+    slotSize: 26,
+    color: '#4ade80',
+    catchKey: 'catchTubes',
+    breakEffect: 'splash'
+  },
+  train: {
+    textures: ['train_star'],
+    anim: null,
+    hudIcon: 'train_star',
+    dropSize: 28,
+    slotSize: 26,
+    color: '#ffd32a',
+    catchKey: 'catchTrain',
+    breakEffect: 'splash'
   }
 };
 
@@ -725,6 +765,191 @@ window.LEVEL_DATA = {
     ladders: [
       { xTop: 210, yTop: 392, xBot: 385, yBot: 568 },
       { xTop: 1070, yTop: 392, xBot: 895, yBot: 568 }
+    ]
+  },
+  16: {
+    // v0.061 16. Bölüm: Ispanak Konserve Fabrikası (Yürüyen bantlar + pres makinesi + yön şalteri)
+    bgKey: 'bg_level16',
+    collectibleType: 'can',
+    collectionMode: 'slots',
+    conveyor: {
+      speed: 78,
+      switchX: 430, switchY: 635, switchCooldown: 1.4,
+      belts: [
+        { y: 450, x1: 110, x2: 1170, dir: 1, pressL: 85, pressR: 1195 },
+        { y: 635, x1: 270, x2: 1010, dir: -1 }
+      ]
+    },
+    waterY: 680,
+    oliveY: 248,
+    oliveBounds: [250, 1030],
+    playerSpawn: { x: 640, y: 635 },
+    blutoSpawn: { x: 920, y: 450 },
+    hasHag: true,
+    hasHagAlways: false,
+    hasVulture: false,
+    spinachSpots: [{ x: 320, y: 422 }, { x: 960, y: 422 }],
+    heartSlots: [
+      { x: 92, y: 92 }, { x: 136, y: 92 }, { x: 180, y: 92 }, { x: 224, y: 92 }, { x: 268, y: 92 }, { x: 312, y: 92 },
+      { x: 968, y: 92 }, { x: 1012, y: 92 }, { x: 1056, y: 92 }, { x: 1100, y: 92 }, { x: 1144, y: 92 }, { x: 1188, y: 92 }
+    ],
+    platforms: [
+      { id: 'f3', y: 250, x1: -50, x2: 1330 },
+      { id: 'f2', y: 450, x1: -50, x2: 1330 },
+      { id: 'f1', y: 635, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 655, yTop: 250, xBot: 655, yBot: 450 },
+      { xTop: 655, yTop: 450, xBot: 655, yBot: 635 },
+      { xTop: 65, yTop: 450, xBot: 210, yBot: 635 },
+      { xTop: 1215, yTop: 450, xBot: 1070, yBot: 635 }
+    ]
+  },
+  17: {
+    // v0.061 17. Bölüm: Fırtınalı Çatılar (Önceden bayrak uyarılı sert rüzgâr + eğri düşüş + dev rüzgâr gülü)
+    bgKey: 'bg_level17',
+    collectibleType: 'wind',
+    collectionMode: 'slots',
+    wind: {
+      calmSec: 4.5, warnSec: 2.0, gustSec: 3.6,
+      charForce: 82, dropForce: 115,
+      vaneX: 410, vaneY: 625, vaneCooldown: 2.5,
+      flags: [{ x: 525, y: 260 }, { x: 245, y: 625 }]
+    },
+    waterY: 685,
+    oliveY: 258,
+    oliveBounds: [540, 1080],
+    playerSpawn: { x: 520, y: 625 },
+    blutoSpawn: { x: 920, y: 445 },
+    hasHag: true,
+    hasHagAlways: false,
+    hasVulture: true,
+    spinachSpots: [{ x: 840, y: 418 }, { x: 340, y: 598 }],
+    heartSlots: [
+      { x: 92, y: 96 }, { x: 136, y: 96 }, { x: 180, y: 96 }, { x: 224, y: 96 }, { x: 268, y: 96 }, { x: 312, y: 96 },
+      { x: 968, y: 96 }, { x: 1012, y: 96 }, { x: 1056, y: 96 }, { x: 1100, y: 96 }, { x: 1144, y: 96 }, { x: 1188, y: 96 }
+    ],
+    platforms: [
+      { id: 'f3',  y: 260, x1: 500, x2: 1330 },
+      { id: 'f2',  y: 445, x1: 720, x2: 1170 },
+      { id: 'f2b', y: 540, x1: -50, x2: 240 },
+      { id: 'f1',  y: 625, x1: 95,  x2: 1165 }
+    ],
+    ladders: [
+      { xTop: 648, yTop: 260, xBot: 648, yBot: 625 },
+      { xTop: 1085, yTop: 260, xBot: 825, yBot: 445 },
+      { xTop: 1075, yTop: 445, xBot: 845, yBot: 625 },
+      { xTop: 200, yTop: 540, xBot: 200, yBot: 625 }
+    ]
+  },
+  18: {
+    // v0.061 18. Bölüm: Çılgın Bilim Laboratuvarı (8 sn ters yer çekimi + tavan yürüyüşü + yukarı düşen deney tüpleri)
+    bgKey: 'bg_level18',
+    collectibleType: 'tube',
+    collectionMode: 'slots',
+    antiGrav: {
+      btnX: 640, btnY: 635, ceilingY: 115, duration: 8, cooldown: 11
+    },
+    waterY: 685,
+    oliveY: 352,
+    oliveBounds: [410, 870],
+    playerSpawn: { x: 320, y: 635 },
+    blutoSpawn: { x: 940, y: 635 },
+    hasHag: true,
+    hasHagAlways: false,
+    hasVulture: false,
+    spinachSpots: [{ x: 150, y: 438 }, { x: 1130, y: 438 }],
+    heartSlots: [
+      { x: 92, y: 56 }, { x: 136, y: 56 }, { x: 180, y: 56 }, { x: 224, y: 56 }, { x: 268, y: 56 }, { x: 312, y: 56 },
+      { x: 968, y: 56 }, { x: 1012, y: 56 }, { x: 1056, y: 56 }, { x: 1100, y: 56 }, { x: 1144, y: 56 }, { x: 1188, y: 56 }
+    ],
+    platforms: [
+      { id: 'f_ceil', y: 115, x1: -50, x2: 1330 },
+      { id: 'f2',     y: 355, x1: 365, x2: 915 },
+      { id: 'f2a',    y: 465, x1: -50, x2: 225 },
+      { id: 'f2b',    y: 465, x1: 1055, x2: 1330 },
+      { id: 'f1',     y: 635, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 655, yTop: 115, xBot: 655, yBot: 355 },
+      { xTop: 455, yTop: 355, xBot: 455, yBot: 635 },
+      { xTop: 840, yTop: 355, xBot: 840, yBot: 635 },
+      { xTop: 375, yTop: 355, xBot: 210, yBot: 465 },
+      { xTop: 905, yTop: 355, xBot: 1070, yBot: 465 },
+      { xTop: 55,  yTop: 465, xBot: 195, yBot: 635 },
+      { xTop: 1205, yTop: 465, xBot: 1205, yBot: 635 }
+    ]
+  },
+  19: {
+    // v0.061 19. Bölüm: Vahşi Batı Treni (Kayan çöl + vagon çatısı/içi + tüneller + treni yavaşlatıp Safinaz'a ulaş)
+    bgKey: 'bg_level19',
+    collectibleType: 'train',
+    collectionMode: 'train',
+    train: {
+      baseSpeed: 210,
+      scrollDrift: 34,
+      tunnelEvery: 7.5,
+      roofY: 396,
+      insideY: 544,
+      locoX: 1105
+    },
+    waterY: 660,
+    oliveY: 368,
+    oliveBounds: [1060, 1135],
+    playerSpawn: { x: 460, y: 544 },
+    blutoSpawn: { x: 150, y: 544 },
+    hasHag: false,
+    hasHagAlways: false,
+    hasVulture: true,
+    spinachSpots: [{ x: 350, y: 516 }, { x: 760, y: 516 }],
+    heartSlots: [
+      { x: 92, y: 92 }, { x: 136, y: 92 }, { x: 180, y: 92 }, { x: 224, y: 92 }, { x: 268, y: 92 }, { x: 312, y: 92 },
+      { x: 968, y: 92 }, { x: 1012, y: 92 }, { x: 1056, y: 92 }, { x: 1100, y: 92 }, { x: 1144, y: 92 }, { x: 1188, y: 92 }
+    ],
+    platforms: [
+      { id: 'roof1', y: 396, x1: 60,  x2: 330 },
+      { id: 'roof2', y: 396, x1: 370, x2: 640 },
+      { id: 'roof3', y: 396, x1: 680, x2: 950 },
+      { id: 'loco',  y: 396, x1: 985, x2: 1220 },
+      { id: 'in1',   y: 544, x1: 40,  x2: 1220 }
+    ],
+    ladders: [
+      { xTop: 200, yTop: 396, xBot: 200, yBot: 544 },
+      { xTop: 505, yTop: 396, xBot: 505, yBot: 544 },
+      { xTop: 815, yTop: 396, xBot: 815, yBot: 544 },
+      { xTop: 1030, yTop: 396, xBot: 1030, yBot: 544 }
+    ]
+  },
+  20: {
+    // v0.061 20. Bölüm: Deniz Cadısı'nın Kalesi (3 Aşamalı Gerçek Boss Savaşı + Özel Bitiş Sahnesi)
+    bgKey: 'bg_level20',
+    collectibleType: 'heart',
+    collectionMode: 'boss',
+    boss: {
+      maxHp: 9,
+      x: 980, y: 452,
+      crumbleIds: ['f2a', 'f2b', 'f3']
+    },
+    waterY: 685,
+    oliveY: 220,
+    oliveBounds: [100, 180],
+    playerSpawn: { x: 240, y: 635 },
+    blutoSpawn: { x: -400, y: 635 },
+    hasHag: false,
+    hasHagAlways: false,
+    hasVulture: false,
+    spinachSpots: [{ x: 190, y: 424 }, { x: 1060, y: 424 }, { x: 640, y: 606 }],
+    heartSlots: [],
+    platforms: [
+      { id: 'f3',  y: 282, x1: 765, x2: 1330 },
+      { id: 'f2a', y: 452, x1: -50, x2: 525 },
+      { id: 'f2b', y: 452, x1: 765, x2: 1330 },
+      { id: 'f1',  y: 635, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 295,  yTop: 452, xBot: 295,  yBot: 635 },
+      { xTop: 1145, yTop: 282, xBot: 1145, yBot: 452 },
+      { xTop: 1040, yTop: 452, xBot: 850,  yBot: 635 }
     ]
   }
 };

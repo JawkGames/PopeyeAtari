@@ -1,7 +1,8 @@
 // Mermi türleri tablosu (veri odaklı): yeni mermi türü = buraya yeni satır.
 window.PROJECTILE_TYPES = {
-  bottle: { key: 'bottle_0', size: 34, breakSfx: 'sfx_barrel_break', breakAnim: 'bottle_break', breakKey: 'bottle_break_0' },
-  skull:  { key: 'skull_0',  size: 32, breakSfx: 'sfx_punch_hit',    breakAnim: null,           breakKey: null }
+  bottle:     { key: 'bottle_0',   size: 34, breakSfx: 'sfx_barrel_break', breakAnim: 'bottle_break', breakKey: 'bottle_break_0' },
+  skull:      { key: 'skull_0',    size: 32, breakSfx: 'sfx_punch_hit',    breakAnim: null,           breakKey: null },
+  magic_wave: { key: 'magic_wave', size: 46, breakSfx: 'sfx_punch_hit',    breakAnim: null,           breakKey: null }
 };
 
 window.BlutoEnemy = class BlutoEnemy {

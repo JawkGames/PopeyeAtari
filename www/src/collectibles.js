@@ -144,11 +144,45 @@ window.OliveManager = class OliveManager {
       it.t += dt;
       if (it.type === 'collectible') {
         if (!it.floating && !it.sinking) {
-          it.sprite.y += it.vy * dt;
-          if (it.driftVx) {
+          // 16. bölüm yürüyen bant: bant üstüne düşen konserve bantla akar, prese girerse ezilir!
+          if (it.onBelt) {
+            const b = it.onBelt;
+            const spd = (this.scene.levelDef.conveyor.speed || 75) * (this.scene.conveyorSign || 1) * b.dir;
+            it.sprite.x += spd * dt;
+            it.sprite.y = b.y - 18;
+            if ((b.pressL && it.sprite.x <= b.pressL + 22) || (b.pressR && it.sprite.x >= b.pressR - 22)) {
+              const sx = it.sprite.x;
+              window.AudioManager.play(this.scene, 'sfx_barrel_break', 0.85);
+              this.destroyItemVisuals(it);
+              this.items.splice(i, 1);
+              if (this.onItemSunk) this.onItemSunk(sx, b.y);
+              continue;
+            }
+            if (it.sprite.x < b.x1 - 16 || it.sprite.x > b.x2 + 16) {
+              it.onBelt = null;
+              it.baseX = it.sprite.x;
+            }
+            continue;
+          }
+          // 18. bölüm ters yer çekimi: nesneler yukarı doğru düşer
+          const inv = !!this.scene.gravInverted;
+          it.sprite.y += (inv ? -it.vy * 1.2 : it.vy) * dt;
+          if (inv && it.sprite.y < 126) it.sprite.y = 126;
+          if (this.scene.windForceX) {
+            it.baseX = Phaser.Math.Clamp(it.baseX + this.scene.windForceX * dt, 55, 1225);
+          } else if (it.driftVx) {
             it.baseX = Phaser.Math.Clamp(it.baseX + it.driftVx * dt, 70, 1210);
           }
           it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
+          // 16. bölüm: banda değdiyse banda bin
+          if (!inv && this.scene.conveyorBelts) {
+            for (const b of this.scene.conveyorBelts) {
+              if (b.pressL && Math.abs(it.sprite.y - (b.y - 18)) < 14 && it.sprite.x >= b.x1 && it.sprite.x <= b.x2) {
+                it.onBelt = b;
+                break;
+              }
+            }
+          }
           if (it.sprite.y >= this.levelDef.waterY - 26) {
             // 1. aşama: önce su yüzeyinde sakin bekler (itemFloatSec), henüz alarm/batma başlamaz
             it.floating = true;
@@ -228,12 +262,16 @@ window.SpinachSpots = class SpinachSpots {
     this.scene = scene;
     this.spots = spots || [];
     this.count = 0;
-    this.timer = this.nextWait();
+    this.timer = (scene.levelDef && scene.levelDef.boss) ? 2.2 : this.nextWait();
     this.item = null;
     this.idx = 0;
     this.swapT = 0;
   }
-  nextWait() { const [a, b] = window.GAME_CONFIG.spinachSpawnSec; return a + Math.random() * (b - a); }
+  nextWait() {
+    if (this.scene.levelDef && this.scene.levelDef.boss) return 8 + Math.random() * 4;
+    const [a, b] = window.GAME_CONFIG.spinachSpawnSec;
+    return a + Math.random() * (b - a);
+  }
   place(i) {
     this.idx = i;
     const p = this.spots[i];
@@ -252,7 +290,8 @@ window.SpinachSpots = class SpinachSpots {
       if (this.swapT <= 0 && this.spots.length > 1) this.place((this.idx + 1) % this.spots.length);
       return;
     }
-    if (this.count >= window.GAME_CONFIG.spinachMaxPerLevel) return;
+    const maxSp = (this.scene.levelDef && this.scene.levelDef.boss) ? 999 : window.GAME_CONFIG.spinachMaxPerLevel;
+    if (this.count >= maxSp) return;
     this.timer -= dt;
     if (this.timer <= 0 && ++this.count) this.place(Math.random() < 0.5 ? 0 : Math.floor(Math.random() * this.spots.length));
   }

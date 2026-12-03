@@ -35,7 +35,9 @@ window.PopeyePlayer = class PopeyePlayer {
     else if (key === 'popeye_climb_01') th = 75;
     // Yeni poz kareleri (v0.017) ayakta duruş ölçeğiyle kesildi: hepsi aynı oranla basılır (çömelme kısa görünür)
     const s = window.POPEYE_POSES.includes(key) ? this.targetHeight / 178 : th / (this.sprite.height || 178);
-    this.sprite.setScale(this.facing * s, s);
+    const sy = this.inverted ? -s : (this.ducking ? s * 0.62 : s);
+    this.sprite.setOrigin(0.5, this.inverted ? 0.04 : 0.96);
+    this.sprite.setScale(this.facing * s, sy);
   }
 
   activateSpinach(duration = window.GAME_CONFIG.spinachDuration) {
@@ -112,7 +114,10 @@ window.PopeyePlayer = class PopeyePlayer {
   }
 
   // Oyuncunun basabildiği her şey: sabit katlar + kayan platformlar (düşmanlar yalnızca sabit katları kullanır)
-  get plats() { return this.levelDef.movers && this.levelDef.movers.length ? this.levelDef.platforms.concat(this.levelDef.movers) : this.levelDef.platforms; }
+  get plats() {
+    const base = this.levelDef.platforms.filter((p) => !p.disabled);
+    return this.levelDef.movers && this.levelDef.movers.length ? base.concat(this.levelDef.movers) : base;
+  }
 
   // Merdivenin y hizasındaki konumu (t: 0 = alt, 1 = üst); o hizada merdiven yoksa null
   ladderAt(lad, y) {
