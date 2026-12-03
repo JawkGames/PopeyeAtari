@@ -69,6 +69,8 @@ kurallar = """
 -keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
 -keep class * extends com.getcapacitor.Plugin { *; }
 -keep class com.getcapacitor.community.admob.** { *; }
+-keep class ee.forgr.nativepurchases.** { *; }
+-keep class com.android.billingclient.** { *; }
 -keep class air.popeye.** { *; }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,JavascriptInterface
 -keepclassmembers class * { @android.webkit.JavascriptInterface <methods>; }

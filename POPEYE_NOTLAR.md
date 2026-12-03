@@ -1,6 +1,12 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.061`
+- **Değişiklik Notu (v0.062):**
+  - **Oynanış sırası** `levels.js` `LEVEL_ORDER` = [1,2,3,13,4,14,5,15,6,16,7,17,8,18,9,19,10,11,12,20]: 1-3 orijinal, sonra Claude'un bölümleri (13-19) ile Gemini'ninkiler (4-12) dönüşümlü, boss (20) en sonda. LEVEL_DATA anahtarları değişmedi; `stageOf(levelNum)` -> {pos, key, loop}. Oyuncunun gördüğü numara = sıra (pos). GameScene: `stagePos` (sıra), `mapIdx` (iç anahtar). PC tuşları sırayı izler.
+  - **Bölüm tablosu** `LevelSelectScene`: 3. bölüm bitince açılır, sonraki her bölüm sonunda da gelir (tablodan giderken geçiş reklamı yok). 4-20 küçük resimli kartlar (`assets/thumbs/levelN.jpg`, `thumb_<bgKey>`), açık bölüm oynanır, sıradaki kilitli bölüm ödüllü reklamla açılır, diğerleri sırayla. Menüde ilk kez görüldükten sonra "BÖLÜMLER" düğmesi.
+  - **Premium (ücretli)** `progress.js`: `Progress` (açılan en yüksek sıra `popeye_unlocked`, `popeye_premium`) + `Store` (@capgo/native-purchases, Google Play Billing). Tek seferlik ürün kimliği `config.premiumProductId` = `premium_all_levels`: bütün reklamları kaldırır (ads.js `premium()` banner/geçiş/açılış yok, ödüllüler reklamsız ödül) + bütün bölümleri açar. Açılışta sessiz geri yükleme; tabloda "Satın almayı geri yükle". **Play Console'da bu kimlikle uygulama içi ürün açılmalı** (önce billing'li bir AAB yüklenmiş olmalı).
+  - Yumruklanan özel nesneler zemine oturur: `GameScene.snapProps` + `levels.js` `GROUND_PROPS` (görselin alt saydam boşluğu `alphaPadBottom` ile hesaba katılır).
+  - Bot testi: 20 bölüm rastgele tuşlarla oynatıldı, kazan / tablo / reklamla aç / premium / boss / kaybet akışları denendi, JS hatası yok. Saydam olmayan görsel kalmadı.
 - **Değişiklik Notu (v0.061 — 5 Özgün Mekanikli Yeni Bölüm: 16-20 + Tembel Yükleme + Boss Bitiş Sahnesi):**
   - **Tembel yükleme (Lazy Loading):** 16-20. bölümlerin tüm görselleri (`STAGE_IMAGES_LAZY`) ve müzikleri (`MUSIC_LAZY`: `music_level16..20`, `music_clear16..20`) açılışta değil, yalnızca o bölüme girince (`GameScene.preload`) yüklenir. Mevcut seslere (`ORIG_SOUNDS`) hiç dokunulmadı.
   - **Klavye kısayolları (PC test):** `O`=16, `P`=17, `F`=18, `G`=19, `H`=20 (`LEVEL_KEYS` 20 bölüme uzatıldı).

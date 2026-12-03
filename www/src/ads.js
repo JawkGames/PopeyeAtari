@@ -33,7 +33,7 @@ window.Ads = (() => {
     banner: { want: false, made: false, on: false, h: 0 } };
 
   function load(type) {
-    if (!A || !st.ready || st.loaded[type] || st.loading[type] || !id(type)) return;
+    if (!A || !st.ready || st.loaded[type] || st.loading[type] || !id(type) || premium()) return;
     st.loading[type] = true;
     A[TYPES[type].load]({ adId: id(type), isTesting: !!C.testMode })
       .then(() => { st.loaded[type] = true; st.retry[type] = 0; })
@@ -56,8 +56,12 @@ window.Ads = (() => {
   }
 
   // cb(ödülAlındıMı). Reklam hazır değilse hemen cb(false) döner, oyun asla beklemez.
+  // Premium satın alındıysa hiçbir reklam gösterilmez (progress.js)
+  const premium = () => !!(window.Progress && window.Progress.premium());
+
   function show(type, cb) {
     if (!A) { if (cb) cb(true); return true; }        // tarayıcı testi: reklamsız ödül
+    if (premium()) { if (cb) cb(type !== 'appOpen'); return true; }      // premium: reklam yok, ödül hemen
     if (st.busy || !st.loaded[type]) { load(type); if (cb) cb(false); return false; }
     st.busy = true; st.rewarded = false; st.loaded[type] = false;
     st.onEnd = (ok) => cb && cb(TYPES[type].reward ? st.rewarded : ok);
@@ -71,6 +75,7 @@ window.Ads = (() => {
   function syncBanner() {
     const b = st.banner;
     if (!A || !st.ready || st.busy) return;
+    if (premium()) { if (b.on) { b.on = false; A.hideBanner().catch(() => {}); } return; }
     if (b.want && !b.made) {
       b.made = true; b.on = true;
       A.showBanner({ adId: id('banner'), adSize: 'BANNER', position: 'TOP_CENTER', margin: 0 })
@@ -123,6 +128,7 @@ window.Ads = (() => {
     // Bölüm sonu / yeniden başlama. Oyuncunun ilk bölüm sonunda reklam yok; iki geçiş arası en az 90 sn.
     interstitial(cb, reason) {
       if (reason === 'level') st.levelsCleared++;
+      if (premium()) { if (cb) cb(false); return; }
       const tooSoon = Date.now() - st.lastInterstitial < C.interstitialGapMs;
       if (!A || tooSoon || (reason === 'level' && st.levelsCleared < 2) || !st.loaded.interstitial) {
         load('interstitial'); if (cb) cb(false); return;

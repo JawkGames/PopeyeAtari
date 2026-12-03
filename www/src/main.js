@@ -21,8 +21,9 @@ window.addEventListener('load', async () => {
     input: {
       activePointers: 4
     },
-    scene: [window.BootScene, window.MenuScene, window.GameScene, window.IntermissionScene, window.BossVictoryScene, window.LoseScene]
+    scene: [window.BootScene, window.MenuScene, window.GameScene, window.LevelSelectScene, window.IntermissionScene, window.BossVictoryScene, window.LoseScene]
   };
   window.GAME = new Phaser.Game(config);
   window.Ads.start();
+  window.Store.start();
 });

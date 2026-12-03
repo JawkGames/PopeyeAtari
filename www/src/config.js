@@ -2,7 +2,7 @@
 window.FONT_TITLE = "Bangers, 'Arial Black', Impact, sans-serif";
 window.FONT_BODY = "Nunito, 'Segoe UI', Arial, sans-serif";
 window.GAME_CONFIG = {
-  version: 'v0.061',
+  version: 'v0.062',
   width: 1280,
   height: 720,
   targetHearts: 12,
@@ -24,6 +24,8 @@ window.GAME_CONFIG = {
   bucketStunSec: 9,                 // kova kafasına geçince sersemleme süresi                 // bölüm sonu ödüllü bonus (tur sayısıyla çarpılır)
   offers: { firstDelay: 45, every: 70, visible: 12 },   // oyun içi ödüllü teklif düğmesi (sn)
   isAndroidBuild: false,          // platform.js kendisi doldurur (uygulama = true)
+  // Tek seferlik Play ürünü: bütün reklamları kaldırır + bütün bölümleri açar (Play Console'da bu kimlikle açılmalı)
+  premiumProductId: 'premium_all_levels',
   admob: {
     testMode: false,
     appId: 'ca-app-pub-7983529419004158~6629249968',

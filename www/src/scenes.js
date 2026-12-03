@@ -18,6 +18,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     window.SOUNDS.forEach((s) => this.load.audio(s.key, s.files));
 
     this.load.image('bg_start', 'assets/bg/start.jpg');
+    // Bölüm tablosu küçük resimleri (bgKey -> thumb_bgKey, assets/thumbs)
+    Object.values(window.LEVEL_DATA).forEach((d) => this.load.image('thumb_' + d.bgKey, `assets/thumbs/${d.bgKey.replace('bg_', '')}.jpg`));
     this.load.image('bg_lose', 'assets/bg/lose.jpg');
     this.load.image('bg_level1', 'assets/bg/level1.jpg');
     this.load.image('bg_level2', 'assets/bg/level2.jpg');
@@ -190,6 +192,14 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       });
     });
 
+    // İlk 3 bölüm bir kez bitince menüde BÖLÜMLER düğmesi (bölüm tablosu)
+    if (window.Progress.selectSeen()) {
+      window.ImgButton(this, 'btn_green', window.I18N.t('levelsTitle'), 220, () => {
+        window.AudioManager.play(this, 'sfx_click');
+        this.scene.start('LevelSelectScene', {});
+      }, { size: 28 }).setPosition(1090, 600);
+    }
+
     const speedCard = window.AdCard(this, 'card_speed', 380, () => this.takeSpeed()).setPosition(205, 92);
     const speedBadge = this.add.text(205, 92, '', {
       fontSize: '18px', fontFamily: window.FONT_TITLE, color: '#2ed573', stroke: '#07111e', strokeThickness: 4
@@ -258,8 +268,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   // v0.061: 16-20. bölümlerin görsel ve bölüm sonu müzikleri yalnızca o bölüme girince yüklenir
   preload() {
-    const totalStages = Object.keys(window.LEVEL_DATA).length;
-    const mapIdx = ((this.levelNum - 1) % totalStages) + 1;
+    const mapIdx = window.stageOf(this.levelNum).key;
     const imgs = window.STAGE_IMAGES_LAZY && window.STAGE_IMAGES_LAZY[mapIdx];
     if (imgs) {
       imgs.forEach(([key, url]) => {
@@ -274,11 +283,13 @@ window.GameScene = class GameScene extends Phaser.Scene {
   }
 
   create() {
-    const totalStages = Object.keys(window.LEVEL_DATA).length;
-    this.totalStages = totalStages;
-    const mapIdx = ((this.levelNum - 1) % totalStages) + 1;
+    this.time.delayedCall(0, () => this.snapProps());      // v0.062: yumruklanan nesneler zemine otursun
+    const stage = window.stageOf(this.levelNum);
+    this.totalStages = window.LEVEL_ORDER.length;
+    this.stagePos = stage.pos;                                          // oyuncunun gördüğü bölüm sırası (1..20)
+    const mapIdx = stage.key;                                           // LEVEL_DATA iç anahtarı
     this.mapIdx = mapIdx;
-    this.loop = Math.floor((this.levelNum - 1) / totalStages);          // kaçıncı tur (0 = ilk tur)
+    this.loop = stage.loop;                                             // kaçıncı tur (0 = ilk tur)
     const speedScale = 1 + this.loop * 0.22;
     const rawDef = window.LEVEL_DATA[mapIdx];
     // Kopya al: 3. bölüm rescueLadder ve 20. bölüm çöken platformlar yalnızca bu koşuyu etkilesin
@@ -2169,6 +2180,22 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.tweens.add({ targets: icon, scale: targetScale, duration: 260, ease: 'Back.easeOut' });
   }
 
+  // Yumruklanan özel nesneleri (çan, kol, vana, pompa...) altlarındaki platforma oturtur: havada durmasınlar.
+  // Liste veri odaklı: yeni özel nesne eklenince GROUND_PROPS'a anahtarı eklenir.
+  snapProps() {
+    const keys = window.GROUND_PROPS, plats = this.levelDef.platforms;
+    this.children.list.forEach((o) => {
+      if (!o.texture || !keys.some((k) => o.texture.key.startsWith(k))) return;
+      // Görselin altındaki saydam boşluk hesaba katılır (görünen alt kenar zemine değsin)
+      const bottom = o.y + (1 - o.originY) * o.displayHeight - window.alphaPadBottom(o.texture) * o.displayHeight;
+      let best = null;
+      plats.forEach((p) => {
+        if (o.x >= p.x1 && o.x <= p.x2 && p.y >= bottom - 40 && p.y - bottom < 60 && (!best || p.y < best.y)) best = p;
+      });
+      if (best) o.y += (best.y + 3) - bottom;      // ayak hizasının 3 px içine (Popeye gibi zemine basar)
+    });
+  }
+
   showPopup(x, y, text, color) {
     const t = this.add.text(x, y, text, {
       fontSize: '20px', fontFamily: window.FONT_TITLE, color, stroke: '#07111e', strokeThickness: 4
@@ -2202,11 +2229,15 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const payload = {
         level: this.levelNum + 1, score: this.score + 500 + bonus, lives: this.lives, speedBoost: this.speedBoost
       };
-      // Tüm bölümler (1..4) bitince her tur sonunda klasik "Toot Toot" ara sahnesi!
-      if (this.mapIdx === this.totalStages) this.scene.start('IntermissionScene', payload);
+      // Tüm bölümler bitince her tur sonunda klasik "Toot Toot" ara sahnesi!
+      if (this.stagePos === this.totalStages) this.scene.start('IntermissionScene', payload);
+      else if (toSelect) this.scene.start('LevelSelectScene', { next: payload });      // 3. bölümden sonra: bölüm tablosu
       else this.scene.start('GameScene', payload);
     };
 
+    // v0.062: 3. bölümden itibaren bölüm sonunda bölüm tablosu açılır (sıradaki bölüm ödüllü reklamla açılır;
+    // o yüzden oradan giderken geçiş reklamı gösterilmez)
+    const toSelect = this.stagePos >= window.Progress.FREE && this.stagePos < this.totalStages;
     // v0.041: Otomatik geçme yok — oyuncu DEVAM veya +BONUS (ödüllü reklam) seçmeden geçmez
     const bonusPts = window.GAME_CONFIG.levelBonus * (this.loop + 1);
     let decided = false;
@@ -2232,11 +2263,162 @@ window.GameScene = class GameScene extends Phaser.Scene {
       if (decided) return;
       decided = true;
       panel.destroy();
-      window.Ads.interstitial(() => next(0), 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
+      if (toSelect) next(0);
+      else window.Ads.interstitial(() => next(0), 'level');      // bölüm sonu: geçiş reklamı (kurallar ads.js)
     }, { size: 30, depth: 205 }).setPosition(104, 34);
     panel.add([shade, box, title, bonusBtn, contBtn]);
     window.Layout.fixed(panel);
     this.tweens.add({ targets: bonusBtn, scale: 1.05, duration: 420, yoyo: true, repeat: -1 });
+  }
+};
+
+// Bir dokunun altındaki saydam boşluğun boy oranı (0-1), doku başına bir kez ölçülür
+window.alphaPadBottom = (() => {
+  const cache = {};
+  return (tex) => {
+    const k = tex.key;
+    if (k in cache) return cache[k];
+    let frac = 0;
+    try {
+      const img = tex.getSourceImage(), w = img.width, h = img.height;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, w, h).data;
+      let last = h - 1;
+      outer: for (; last >= 0; last--) for (let x = 0; x < w; x++) if (d[(last * w + x) * 4 + 3] > 20) break outer;
+      frac = (h - 1 - last) / h;
+    } catch (e) {}
+    return (cache[k] = frac);
+  };
+})();
+
+// BÖLÜM TABLOSU (v0.062): ilk 3 bölüm bitince açılır ve sonraki her bölüm sonunda yeniden gelir.
+// 4-20. bölümler görselleriyle yan yana; açık bölüme dokununca oynanır, sıradaki kilitli bölüm ödüllü reklamla açılır,
+// en altta tek seferlik satın alma: bütün reklamları kaldır + bütün bölümleri aç (progress.js Progress / Store).
+window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
+  constructor() { super('LevelSelectScene'); }
+
+  // data.next: bölüm sonundan gelinirse sıradaki bölümün yükü (skor/can taşınır); menüden gelinirse yok
+  init(data) { this.nextData = (data && data.next) || null; }
+
+  create() {
+    const P = window.Progress, total = window.LEVEL_ORDER.length, FREE = P.FREE;
+    P.markSelectSeen();
+    window.Loading.done();
+    window.Ads.banner(true);
+    window.AudioManager.playMusic(this, 'music_menu');
+    window.Back.handler = () => { this.scene.start('MenuScene'); return true; };
+    window.Back.onHide = null;
+    this.busy = false;
+
+    this.add.image(640, 360, 'bg_start').setDisplaySize(1280, 720).setDepth(-2);
+    this.add.rectangle(640, 360, 1280, 720, 0x06101e).setAlpha(0.72).setDepth(-1);
+    this.add.text(640, 78, window.I18N.t('levelsTitle'), {
+      fontSize: '48px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
+    }).setOrigin(0.5);
+
+    const loop = this.nextData ? window.stageOf(this.nextData.level).loop : 0;
+    const nextPos = this.nextData ? window.stageOf(this.nextData.level).pos : 0;
+    const startLevel = (pos) => {
+      const base = this.nextData || { score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: false };
+      this.scene.start('GameScene', { level: loop * total + pos, score: base.score, lives: base.lives, speedBoost: base.speedBoost });
+    };
+
+    // Kartlar: 6 sütun, ortalı satırlar
+    const COLS = 6, CW = 168, CH = 122, GX = 196, GY = 138, Y0 = 178;
+    const list = [];
+    for (let pos = FREE + 1; pos <= total; pos++) list.push(pos);
+    this.cards = [];
+    list.forEach((pos, i) => {
+      const row = Math.floor(i / COLS), inRow = Math.min(COLS, list.length - row * COLS), col = i % COLS;
+      const x = 640 + (col - (inRow - 1) / 2) * GX, y = Y0 + row * GY;
+      this.cards.push(this.makeCard(pos, x, y, CW, CH, nextPos, startLevel));
+    });
+
+    // Alt sıra: satın alma / geri yükleme / menü
+    const toastAt = (msg) => window.toast(this, msg);
+    if (P.premium()) {
+      this.add.text(640, 648, window.I18N.t('premiumOn'), {
+        fontSize: '30px', fontFamily: window.FONT_TITLE, color: '#2ed573', stroke: '#07111e', strokeThickness: 6
+      }).setOrigin(0.5);
+    } else {
+      const price = window.Store.price ? `  (${window.Store.price})` : '';
+      const buyBtn = window.ImgButton(this, 'btn_green', window.I18N.t('premiumBuy').replace(' + ', '\n+ ') + price, 300, () => {
+        if (this.busy) return;
+        this.busy = true;
+        window.Store.buy((r) => {
+          this.busy = false;
+          if (r === 'ok') { toastAt(window.I18N.t('premiumThanks')); this.time.delayedCall(900, () => this.scene.restart({ next: this.nextData })); }
+          else toastAt(window.I18N.t(r === 'web' ? 'storeOnly' : 'buyFail'));
+        });
+      }, { size: 24 }).setPosition(640, 628);
+      this.tweens.add({ targets: buyBtn, scale: 1.04, duration: 520, yoyo: true, repeat: -1 });
+      const restore = this.add.text(990, 664, window.I18N.t('restoreBuy'), {
+        fontSize: '18px', fontFamily: window.FONT_BODY, color: '#cfe8ff', stroke: '#07111e', strokeThickness: 3
+      }).setOrigin(0.5).setInteractive({ useHandCursor: true });
+      restore.on('pointerdown', () => {
+        if (!window.Store.available) { toastAt(window.I18N.t('storeOnly')); return; }
+        window.Store.restore(false, (ok) => {
+          if (ok) this.scene.restart({ next: this.nextData });
+          else toastAt(window.I18N.t('restoreNone'));
+        });
+      });
+    }
+    window.ImgButton(this, 'btn_red', window.I18N.t('menu'), 170, () => this.scene.start('MenuScene'), { size: 26 }).setPosition(250, 648);
+  }
+
+  makeCard(pos, x, y, w, h, nextPos, startLevel) {
+    const P = window.Progress, I = window.I18N;
+    const key = window.LEVEL_ORDER[pos - 1];
+    const def = window.LEVEL_DATA[key];
+    const open = P.isOpen(pos), adNext = !open && pos === P.unlocked() + 1;
+    const c = this.add.container(x, y);
+    const frame = this.add.rectangle(0, 0, w + 8, h + 8, pos === nextPos ? 0xffd32a : 0x1c3d63, 1).setStrokeStyle(3, 0x07111e);
+    const tk = 'thumb_' + def.bgKey;
+    const th = this.add.image(0, -10, this.textures.exists(tk) ? tk : 'bg_start').setDisplaySize(w, w * 9 / 16);
+    if (!open) th.setTint(adNext ? 0x8a8a8a : 0x3a3a3a);
+    const label = this.add.text(0, h / 2 - 9, `${I.t('level')} ${pos}`, {
+      fontSize: '20px', fontFamily: window.FONT_TITLE, color: open ? '#ffffff' : '#9fb3c8', stroke: '#07111e', strokeThickness: 4
+    }).setOrigin(0.5);
+    c.add([frame, th, label]);
+    if (def.boss) {
+      c.add(this.add.text(w / 2 - 6, -h / 2 + 4, 'BOSS', {
+        fontSize: '16px', fontFamily: window.FONT_TITLE, color: '#ff5252', stroke: '#07111e', strokeThickness: 4
+      }).setOrigin(1, 0));
+    }
+    if (adNext) {
+      const b = this.add.image(0, -24, 'badge_ad'); b.setScale(46 / b.width);
+      const tx = this.add.text(0, 14, I.t('unlockAd'), {
+        fontSize: '17px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 4, align: 'center'
+      }).setOrigin(0.5);
+      if (tx.width > w - 10) tx.setScale((w - 10) / tx.width);
+      c.add([b, tx]);
+      this.tweens.add({ targets: b, scale: b.scale * 1.12, duration: 460, yoyo: true, repeat: -1 });
+    } else if (!open) {
+      // Asma kilit (kodla çizilir)
+      const g = this.add.graphics();
+      g.lineStyle(5, 0xd8d8d8, 1).beginPath().arc(0, -30, 11, Math.PI, 0).strokePath();
+      g.fillStyle(0xd8a520, 1).fillRoundedRect(-16, -30, 32, 26, 5);
+      c.add(g);
+    }
+    if (pos === nextPos && open) this.tweens.add({ targets: frame, alpha: 0.45, duration: 420, yoyo: true, repeat: -1 });
+
+    frame.setInteractive({ useHandCursor: true });
+    frame.on('pointerdown', () => {
+      if (this.busy) return;
+      window.AudioManager.play(this, 'sfx_click');
+      this.tweens.add({ targets: c, scale: 0.95, duration: 70, yoyo: true });
+      if (open) { startLevel(pos); return; }
+      if (!adNext) { window.toast(this, I.t('unlockInOrder')); return; }
+      this.busy = true;
+      window.Ads.rewarded((ok) => {
+        this.busy = false;
+        if (!ok) { window.toast(this, I.t('adNotReady')); return; }
+        P.unlock(pos);
+        startLevel(pos);
+      });
+    });
+    return c;
   }
 };
 
