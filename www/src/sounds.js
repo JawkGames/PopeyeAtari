@@ -9,7 +9,9 @@ window.SOUNDS = [
   'music_menu', 'music_game_start', 'music_kidnapped', 'music_sinking', 'music_spinach',
   'music_clear1', 'music_clear2', 'music_clear3', 'music_clear4', 'music_clear5', 'music_clear6',
   'music_clear7', 'music_clear8', 'music_clear9',
-  'music_clear13', 'music_clear14', 'music_clear15'
+  'music_clear13', 'music_clear14', 'music_clear15',
+  // Orijinal Popeye sesleri (kullanıcı isteği, 1-3. bölüm): kısa olanlar açılışta
+  'music_orig_clear1', 'music_orig_clear2', 'music_orig_clear3', 'music_orig_spinach', 'music_orig_kidnapped', 'music_orig_start'
 ].map((k) => ({ key: k.startsWith('music') ? k : 'sfx_' + k, files: [`assets/audio/${k}.mp3`] }));
 
 window.MUSIC_LAZY = {
@@ -24,7 +26,12 @@ window.MUSIC_LAZY = {
   music_level9: 'assets/audio/music_level9.mp3',
   music_level13: 'assets/audio/music_level13.mp3',
   music_level14: 'assets/audio/music_level14.mp3',
-  music_level15: 'assets/audio/music_level15.mp3'
+  music_level15: 'assets/audio/music_level15.mp3',
+  // Orijinal Popeye bölüm müzikleri + batma müziği (uzun, bölüme gelince yüklenir)
+  music_orig_stage1: 'assets/audio/music_orig_stage1.mp3',
+  music_orig_stage2: 'assets/audio/music_orig_stage2.mp3',
+  music_orig_stage3: 'assets/audio/music_orig_stage3.mp3',
+  music_orig_sinking: 'assets/audio/music_orig_sinking.mp3'
 };
 
 window.SOUND_BAGS = [

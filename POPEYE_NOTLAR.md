@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.058`
+- **Değişiklik Notu (v0.059):** 1-3. bölümde orijinal Nintendo Popeye sesleri (kullanıcı kararı, canlı sürüm de böyleydi): `music_orig_stage1-3` (bölüm), `music_orig_clear1-3` (bölüm sonu), `ORIG_MUSIC` (levels.js: ıspanak, batma, oyun başı, kaçırılma). Bölümde `music` alanı yoksa varsayılan (Gemini'nin özgün 8-bit) sesler çalar. Menü müziği değişmedi. Not: telifli; risk kullanıcıya söylendi.
 - **Değişiklik Notu (v0.058 — 3 Özgün Mekanikli Yeni Bölüm: 13, 14 ve 15 + Klavye Kısayolları):**
   - **Klavye kısayolları (PC test):** 9'dan sonraki bölümler `E=10`, `R=11`, `T=12`, `Y=13`, `U=14`, `I=15` tuşlarına atandı (`0/-/+` da korunuyor).
   - **13. Bölüm — Fırtınalı Deniz / Su Alan Gemi (`LEVEL_DATA[13]`, `level13.jpg`, PC kısayol `Y`):**

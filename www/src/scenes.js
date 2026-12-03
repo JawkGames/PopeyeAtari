@@ -491,7 +491,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.showCatchBubble();
       if (this.freshStart) {
         this.introLock = true;
-        window.AudioManager.playMusicOnce(this, 'music_game_start', 0.50, () => {
+        window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, () => {
           this.introLock = false;
           this.syncMusic();
         });
@@ -542,7 +542,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     carry.setScale(S);
     carry.play('vulture_carry');
 
-    window.AudioManager.playMusicOnce(this, 'music_kidnapped', 0.52);
+    window.AudioManager.playMusicOnce(this, this.levelDef.music?.kidnapped || 'music_kidnapped', 0.52);
 
     this.tweens.add({
       targets: carry,
@@ -582,10 +582,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
     let key = ('musicKey' in this.levelDef) ? this.levelDef.musicKey : ('music_level' + this.mapIdx);
     if (this.player.hasSpinach) {
       mode = 'spinach';
-      key = 'music_spinach';
+      key = this.levelDef.music?.spinach || 'music_spinach';
     } else if (this.olive && this.olive.hasSinkingItem()) {
       mode = 'sinking';
-      key = 'music_sinking';
+      key = this.levelDef.music?.sinking || 'music_sinking';
     }
     if (this.currentMusicMode !== mode) {
       this.currentMusicMode = mode;
