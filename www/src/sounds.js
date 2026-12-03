@@ -8,7 +8,8 @@ window.SOUNDS = [
   'bongo_boom', 'geyser_whoosh', 'steam_blast', 'bucket_hit', 'bucket_drop', 'splash',
   'music_menu', 'music_game_start', 'music_kidnapped', 'music_sinking', 'music_spinach',
   'music_clear1', 'music_clear2', 'music_clear3', 'music_clear4', 'music_clear5', 'music_clear6',
-  'music_clear7', 'music_clear8', 'music_clear9'
+  'music_clear7', 'music_clear8', 'music_clear9',
+  'music_clear13', 'music_clear14', 'music_clear15'
 ].map((k) => ({ key: k.startsWith('music') ? k : 'sfx_' + k, files: [`assets/audio/${k}.mp3`] }));
 
 window.MUSIC_LAZY = {
@@ -20,7 +21,10 @@ window.MUSIC_LAZY = {
   music_level6: 'assets/audio/music_level6.mp3',
   music_level7: 'assets/audio/music_level7.mp3',
   music_level8: 'assets/audio/music_level8.mp3',
-  music_level9: 'assets/audio/music_level9.mp3'
+  music_level9: 'assets/audio/music_level9.mp3',
+  music_level13: 'assets/audio/music_level13.mp3',
+  music_level14: 'assets/audio/music_level14.mp3',
+  music_level15: 'assets/audio/music_level15.mp3'
 };
 
 window.SOUND_BAGS = [

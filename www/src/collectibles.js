@@ -18,6 +18,8 @@ window.OliveManager = class OliveManager {
     this.seqIdx = 0;
     this.items = [];
     this.paused = false;
+    this.externalPos = false;
+    this.extDropTimer = 1.6;
   }
 
   pickNewTarget() {
@@ -55,6 +57,7 @@ window.OliveManager = class OliveManager {
         texKey,
         sprite: sp,
         baseX: sp.x,
+        driftVx: this.externalPos ? Phaser.Math.FloatBetween(-28, 28) : 0,
         t: Math.random() * 6,
         vy: 26,
         floating: false,
@@ -104,7 +107,14 @@ window.OliveManager = class OliveManager {
   update(dt) {
     if (this.paused) return;
 
-    if (this.state === 'walk') {
+    if (this.externalPos) {
+      this.extDropTimer -= dt;
+      if (this.extDropTimer <= 0) {
+        this.extDropTimer = Phaser.Math.FloatBetween(1.9, 2.8);
+        this.sprite.play('olive_kiss', true);
+        this.spawnDrop();
+      }
+    } else if (this.state === 'walk') {
       this.sprite.play('olive_walk', true);
       const dx = this.targetX - this.sprite.x;
       if (Math.abs(dx) < 8) {
@@ -135,6 +145,9 @@ window.OliveManager = class OliveManager {
       if (it.type === 'collectible') {
         if (!it.floating && !it.sinking) {
           it.sprite.y += it.vy * dt;
+          if (it.driftVx) {
+            it.baseX = Phaser.Math.Clamp(it.baseX + it.driftVx * dt, 70, 1210);
+          }
           it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
           if (it.sprite.y >= this.levelDef.waterY - 26) {
             // 1. aşama: önce su yüzeyinde sakin bekler (itemFloatSec), henüz alarm/batma başlamaz

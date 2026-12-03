@@ -74,6 +74,7 @@ window.BlutoEnemy = class BlutoEnemy {
   findNearestPlatformBelow(x, y) {
     let best = null;
     for (const p of this.levelDef.platforms) {
+      if (this.scene.floodY && p.y >= this.scene.floodY - 12) continue; // 13. bölüm: su basmış kata inmez
       if (p.y > y + 35 && x >= p.x1 - 20 && x <= p.x2 + 20) {
         if (!best || p.y < best.y) best = p;
       }
@@ -164,6 +165,19 @@ window.BlutoEnemy = class BlutoEnemy {
 
     const speed = 68 * this.speedScale;
     const sameFloor = Math.abs(player.y - this.sprite.y) < 35;
+
+    // 13. bölüm: su Kabasakal'ın bulunduğu katı basarsa üst kata sıçrayıp sıkışır
+    if (this.scene.floodY && this.sprite.y >= this.scene.floodY - 10) {
+      const upSafe = this.findNearestPlatformAbove(this.sprite.x, this.sprite.y) ||
+        this.levelDef.platforms.find((p) => p.y < this.scene.floodY - 20 && this.sprite.x >= p.x1 && this.sprite.x <= p.x2);
+      if (upSafe) {
+        this.targetY = upSafe.y;
+        this.vy = -440;
+        this.state = 'jump';
+        this.sprite.play('bluto_punchup', true);
+        return;
+      }
+    }
 
     if (this.edgeT > 0) this.edgeT -= dt;
     if (sameFloor && !player.isDead && !(this.edgeT > 0)) {

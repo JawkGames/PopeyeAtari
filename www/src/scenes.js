@@ -31,6 +31,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('bg_level10', 'assets/bg/level10.jpg');
     this.load.image('bg_level11', 'assets/bg/level11.jpg');
     this.load.image('bg_level12', 'assets/bg/level12.jpg');
+    this.load.image('bg_level13', 'assets/bg/level13.jpg');
+    this.load.image('bg_level14', 'assets/bg/level14.jpg');
+    this.load.image('bg_level15', 'assets/bg/level15.jpg');
 
     this.load.image('btn_up', 'assets/ui/btn_up.png');
     this.load.image('btn_down', 'assets/ui/btn_down.png');
@@ -105,7 +108,10 @@ window.BootScene = class BootScene extends Phaser.Scene {
       'gear_0', 'gear_1', 'gear_2', 'steam_valve_0',
       'egypt_0', 'egypt_1', 'egypt_2', 'obelisk_0', 'obelisk_lit', 'sun_emblem',
       'carnival_0', 'carnival_1', 'carnival_2', 'striker_0', 'striker_hit', 'carnival_star',
-      'space_0', 'space_1', 'rocket_glow', 'tesla_0']
+      'space_0', 'space_1', 'rocket_glow', 'tesla_0',
+      'pump_part_0', 'pump_part_1', 'hand_pump_0', 'hand_pump_1', 'wave_tile',
+      'bulb_drop_0', 'streetlamp_off', 'streetlamp_on', 'generator_0', 'generator_on',
+      'ferris_wheel', 'ferris_cabin', 'ferris_lever_0', 'ferris_lever_1', 'ferris_bulb_0', 'ferris_bulb_1']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
@@ -404,6 +410,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.spinachSpots = new window.SpinachSpots(this, this.levelDef.spinachSpots);
     this.projectiles = new window.ProjectilePool(this);
 
+    // v0.058: 13. bölüm Su Baskını, 14. bölüm Elektrik Kesintisi, 15. bölüm Dönme Dolap
+    this.initFlood();
+    this.initBlackout();
+    this.initFerris();
+
     this.extraEnemies = [];
     // Kuru kafa atan cadı: 5-6. bölümlerde 1. turda da aktif (hasHagAlways), diğer bölümlerde 2. turdan itibaren
     if (this.levelDef.hasHag && (this.levelDef.hasHagAlways || this.loop >= 1)) this.extraEnemies.push(new window.SeaHagEnemy(this, this.levelDef, speedScale));
@@ -680,7 +691,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
 
     this.updateMover(dt);
+    this.updateFerris(dt);
     this.player.update(dt, { dirX, up, down });
+    this.updateFlood(dt);
+    this.updateBlackout(dt);
     if (this.handrailsOverlay) {
       const sideClimb = this.player.state === 'climb' && this.player.activeLadder &&
         Math.abs(this.player.activeLadder.xTop - this.player.activeLadder.xBot) >= 15;
@@ -714,6 +728,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.ui.updateLives(this.lives);
         if (this.lives > 0) {
           this.olive.clearSinkingItems();
+          if (this.floodY && this.floodY < this.levelDef.playerSpawn.y + 45) {
+            this.floodY = Math.min(this.levelDef.flood.maxY, this.levelDef.playerSpawn.y + 50);
+            this.levelDef.waterY = this.floodY;
+          }
           this.player.revive();
           this.currentMusicMode = null;
           this.syncMusic();
@@ -1019,6 +1037,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
       }
     }
 
+    // 13-14-15. bölümlerin özel mekanik yumrukları
+    this.punchHandPump(px, py);
+    this.punchGenerator(px, py);
+    this.punchFerrisLever(px, py);
+
     // 2. bölüm tahterevalli (Wimpy): atlamak için tahterevallinin yanında yumruk atmak gerekir
     if (this.levelDef.seesaw && this.seesawCooldown <= 0 && this.player.state === 'ground') {
       if (Math.hypot(this.levelDef.seesaw.x - this.player.x, this.levelDef.seesaw.y - this.player.y) < 62) {
@@ -1050,10 +1073,16 @@ window.GameScene = class GameScene extends Phaser.Scene {
           }
           this.addScore(pts);
           this.showPopup(it.sprite.x, it.sprite.y, `+${pts}`, this.cDef.color);
+          if (this.levelDef.flood && this.floodY) {
+            this.floodY = Math.min(this.levelDef.flood.maxY, this.floodY + this.levelDef.flood.catchDrop);
+            this.levelDef.waterY = this.floodY;
+          }
           this.olive.removeItem(i);
           if (this.heartsCollected >= window.GAME_CONFIG.targetHearts) {
             if (this.levelDef.collectionMode === 'ladder') {
               if (!this.ladderReady) this.enableRescueLadder();
+            } else if (this.levelDef.collectionMode === 'ferris') {
+              if (!this.ferrisReady) this.enableFerrisRescue();
             } else {
               this.winLevel();
               return;
@@ -1143,6 +1172,336 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
+  // ===== 13. BÖLÜM: FIRTINALI DENİZ / SU ALAN GEMİ =====
+  initFlood() {
+    this.floodY = null;
+    this.floodRect = null;
+    this.floodWaves = [];
+    this.floodTime = 0;
+    this.lightningTimer = 7;
+    this.lightningFlash = null;
+    this.handPumpSprite = null;
+    this.handPumpCooldown = 0;
+    const fl = this.levelDef.flood;
+    if (!fl) return;
+    this.floodY = fl.startY;
+    this.levelDef.waterY = this.floodY;
+    this.floodRect = this.add.rectangle(640, this.floodY, 1280, 720, 0x0ea5e9, 0.42).setOrigin(0.5, 0).setDepth(32);
+    for (let i = 0; i < 10; i++) {
+      const w = this.add.image(i * 150, this.floodY, 'wave_tile').setOrigin(0.5, 0.72).setDepth(33).setAlpha(0.78);
+      w.setScale(160 / w.width);
+      this.floodWaves.push(w);
+    }
+    this.lightningFlash = this.add.rectangle(640, 360, 1280, 720, 0xe0f2fe, 0).setDepth(44);
+    this.handPumpSprite = this.add.image(fl.pumpX, fl.pumpY, 'hand_pump_0').setOrigin(0.5, 1).setDepth(16);
+    this.handPumpSprite.setScale(66 / this.handPumpSprite.height);
+  }
+
+  updateFlood(dt) {
+    const fl = this.levelDef.flood;
+    if (!fl || this.floodY === null) return;
+    this.floodTime += dt;
+    if (this.handPumpCooldown > 0) {
+      this.handPumpCooldown -= dt;
+      if (this.handPumpCooldown <= 0 && this.handPumpSprite) this.handPumpSprite.setAlpha(1);
+    }
+    this.floodY = Math.max(fl.minY, this.floodY - fl.riseRate * dt);
+    this.levelDef.waterY = this.floodY;
+    const bob = Math.sin(this.floodTime * 3.2) * 3.5;
+    if (this.floodRect) this.floodRect.y = this.floodY + bob;
+    const shift = (this.floodTime * 42) % 150;
+    this.floodWaves.forEach((w, i) => {
+      w.x = i * 150 - shift;
+      w.y = this.floodY + Math.sin(this.floodTime * 4 + i * 0.9) * 4;
+    });
+    // Şimşek parlaması
+    this.lightningTimer -= dt;
+    if (this.lightningTimer <= 0 && this.lightningFlash) {
+      this.lightningTimer = Phaser.Math.FloatBetween(6.5, 11.5);
+      this.lightningFlash.setAlpha(0.45);
+      this.tweens.add({ targets: this.lightningFlash, alpha: 0, duration: 280 });
+    }
+    // Su basmış kata inen Popeye boğulup can kaybeder
+    if (!this.player.isDead && this.player.y > this.floodY - 6) {
+      window.AudioManager.play(this, 'sfx_splash', 0.85);
+      this.player.kill();
+    }
+  }
+
+  punchHandPump(px, py) {
+    const fl = this.levelDef.flood;
+    if (!fl || !this.handPumpSprite || this.handPumpCooldown > 0) return;
+    if (Math.hypot(fl.pumpX - px, (fl.pumpY - 30) - py) < 86) {
+      this.handPumpCooldown = fl.pumpCooldown;
+      this.handPumpSprite.setTexture('hand_pump_1').setAlpha(0.65);
+      this.handPumpSprite.setScale(66 / this.handPumpSprite.height);
+      window.AudioManager.play(this, 'sfx_geyser_whoosh', 0.85);
+      this.time.delayedCall(450, () => {
+        if (this.handPumpSprite) {
+          this.handPumpSprite.setTexture('hand_pump_0');
+          this.handPumpSprite.setScale(66 / this.handPumpSprite.height);
+        }
+      });
+      this.floodY = Math.min(fl.maxY, this.floodY + fl.pumpDrop);
+      this.levelDef.waterY = this.floodY;
+      this.addScore(200);
+      this.showPopup(fl.pumpX, fl.pumpY - 64, '+200', '#38bdf8');
+    }
+  }
+
+  // ===== 14. BÖLÜM: ELEKTRİK KESİNTİSİ / KARANLIK ŞEHİR =====
+  initBlackout() {
+    this.blackoutLamps = [];
+    this.blackoutGenSprite = null;
+    this.blackoutGenCooldown = 0;
+    this.blackoutFullTimer = 0;
+    this.blackoutTex = null;
+    this.blackoutOverlay = null;
+    this.blackoutGlowGfx = null;
+    const bo = this.levelDef.blackout;
+    if (!bo) return;
+    bo.lamps.forEach((pos) => {
+      const sp = this.add.image(pos.x, pos.y, 'streetlamp_off').setOrigin(0.5, 1).setDepth(14);
+      sp.setScale(86 / sp.height);
+      this.blackoutLamps.push({ sprite: sp, x: pos.x, y: pos.y - 68, lit: false });
+    });
+    this.blackoutGenSprite = this.add.image(bo.genX, bo.genY, 'generator_0').setOrigin(0.5, 1).setDepth(16);
+    this.blackoutGenSprite.setScale(60 / this.blackoutGenSprite.height);
+
+    // Düşük çözünürlüklü (320x180) dinamik karanlık maskesi: mobilde 60 FPS
+    if (this.textures.exists('blackout_mask')) this.textures.remove('blackout_mask');
+    this.blackoutTex = this.textures.createCanvas('blackout_mask', 320, 180);
+    this.blackoutOverlay = this.add.image(640, 360, 'blackout_mask').setDisplaySize(1280, 720).setDepth(46);
+    this.blackoutGlowGfx = this.add.graphics().setDepth(47);
+    this.events.once('shutdown', () => {
+      if (this.textures.exists('blackout_mask')) this.textures.remove('blackout_mask');
+    });
+  }
+
+  updateBlackout(dt) {
+    const bo = this.levelDef.blackout;
+    if (!bo || !this.blackoutTex || !this.blackoutOverlay) return;
+    if (this.blackoutGenCooldown > 0) {
+      this.blackoutGenCooldown -= dt;
+      if (this.blackoutGenCooldown <= 0 && this.blackoutGenSprite) this.blackoutGenSprite.setAlpha(1);
+    }
+    if (this.blackoutFullTimer > 0) {
+      this.blackoutFullTimer -= dt;
+      this.blackoutOverlay.setAlpha(0.05);
+      if (this.blackoutGlowGfx) this.blackoutGlowGfx.clear();
+      if (this.blackoutFullTimer <= 0 && this.blackoutGenSprite) {
+        this.blackoutGenSprite.setTexture('generator_0');
+        this.blackoutGenSprite.setScale(60 / this.blackoutGenSprite.height);
+      }
+      return;
+    }
+    this.blackoutOverlay.setAlpha(1);
+    const ctx = this.blackoutTex.context;
+    const S = 0.25; // 1280x720 -> 320x180
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = 'rgba(2, 4, 14, 0.96)';
+    ctx.fillRect(0, 0, 320, 180);
+
+    ctx.globalCompositeOperation = 'destination-out';
+    const punchLight = (wx, wy, rad) => {
+      const gx = wx * S, gy = wy * S, gr = rad * S;
+      const grad = ctx.createRadialGradient(gx, gy, gr * 0.22, gx, gy, gr);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.65, 'rgba(0,0,0,0.82)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(gx, gy, gr, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    // Popeye el feneri
+    punchLight(this.player.x, this.player.y - 36, bo.playerRadius);
+    // Safinaz'ın balkonunda küçük sıcak ışık
+    punchLight(this.olive.sprite.x, this.olive.sprite.y - 32, 72);
+    // Yanan sokak lambaları
+    for (const lp of this.blackoutLamps) {
+      if (lp.lit) punchLight(lp.x, lp.y, bo.lampRadius);
+    }
+    this.blackoutTex.refresh();
+
+    // Karanlıkta gerilim: Kabasakal'ın parlayan kırmızı gözleri + mermi ve ampul parıltıları
+    const g = this.blackoutGlowGfx;
+    g.clear();
+    if (this.bluto.active) {
+      const ex = this.bluto.x + this.bluto.facing * 8;
+      const ey = this.bluto.y - 62;
+      g.fillStyle(0xff2e2e, 0.95);
+      g.fillCircle(ex - 5, ey, 3.5);
+      g.fillCircle(ex + 5, ey, 3.5);
+    }
+    for (const pr of this.projectiles.items) {
+      g.fillStyle(0xffe066, 0.85);
+      g.fillCircle(pr.sprite.x, pr.sprite.y, 6);
+    }
+    for (const it of this.olive.items) {
+      if (it.type === 'collectible') {
+        g.fillStyle(0xfef08a, 0.72);
+        g.fillCircle(it.sprite.x, it.sprite.y, 9);
+      }
+    }
+  }
+
+  punchGenerator(px, py) {
+    const bo = this.levelDef.blackout;
+    if (!bo || !this.blackoutGenSprite || this.blackoutGenCooldown > 0) return;
+    if (Math.hypot(bo.genX - px, (bo.genY - 28) - py) < 88) {
+      this.blackoutGenCooldown = bo.genCooldown;
+      this.blackoutFullTimer = bo.genDuration;
+      this.blackoutGenSprite.setTexture('generator_on').setAlpha(0.75);
+      this.blackoutGenSprite.setScale(60 / this.blackoutGenSprite.height);
+      window.AudioManager.play(this, 'sfx_steam_blast', 0.85);
+      this.addScore(300);
+      this.showPopup(bo.genX, bo.genY - 64, '+300', '#fde047');
+    }
+  }
+
+  // ===== 15. BÖLÜM: LUNAPARK DÖNME DOLABI =====
+  initFerris() {
+    this.ferrisWheel = null;
+    this.ferrisAngle = -Math.PI / 2; // Kabin 0 (Safinaz) tepeden başlar
+    this.ferrisCabins = [];
+    this.ferrisLights = [];
+    this.ferrisLeverSprite = null;
+    this.ferrisLeverCooldown = 0;
+    this.ferrisStopTimer = 0;
+    this.ferrisReady = false;
+    const fr = this.levelDef.ferris;
+    if (!fr) return;
+
+    this.ferrisWheel = this.add.image(fr.cx, fr.cy, 'ferris_wheel').setDepth(6);
+    this.ferrisWheel.setDisplaySize(fr.radius * 2, fr.radius * 2);
+
+    // 12 dönme dolap ışığı (çember etrafında)
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const b = this.add.image(fr.cx + Math.cos(a) * (fr.radius - 10), fr.cy + Math.sin(a) * (fr.radius - 10), 'bulb_off').setDepth(9);
+      b.setScale(22 / b.height);
+      this.ferrisLights.push({ sprite: b, baseAngle: a, lit: false });
+    }
+
+    // 6 dik duran kabin: 0 = Safinaz'ın kabini, 1..5 = Popeye'nin binebileceği hareketli platformlar
+    for (let i = 0; i < fr.cabinCount; i++) {
+      const baseA = (i / fr.cabinCount) * Math.PI * 2;
+      const cx = fr.cx + Math.cos(this.ferrisAngle + baseA) * fr.radius;
+      const cy = fr.cy + Math.sin(this.ferrisAngle + baseA) * fr.radius;
+      const sp = this.add.image(cx, cy, 'ferris_cabin').setOrigin(0.5, 0.18).setDepth(i === 0 ? 15 : 12);
+      sp.setScale(fr.cabinW / sp.width);
+      const floorY = cy + fr.cabinFloorOff;
+      const cab = {
+        index: i, baseAngle: baseA, sprite: sp,
+        cx, cy, y: floorY, x1: cx - fr.cabinW * 0.48, x2: cx + fr.cabinW * 0.48,
+        mover: i > 0, id: 'fc_' + i
+      };
+      this.ferrisCabins.push(cab);
+      if (i > 0) this.levelDef.movers.push(cab);
+    }
+
+    // Safinaz Kabin 0'ın içinde döner
+    this.olive.externalPos = true;
+    const c0 = this.ferrisCabins[0];
+    this.olive.sprite.setPosition(c0.cx, c0.y - 2).setDepth(16);
+
+    // Kumanda kolu
+    this.ferrisLeverSprite = this.add.image(fr.leverX, fr.leverY, 'ferris_lever_0').setOrigin(0.5, 1).setDepth(16);
+    this.ferrisLeverSprite.setScale(56 / this.ferrisLeverSprite.height);
+  }
+
+  updateFerris(dt) {
+    const fr = this.levelDef.ferris;
+    if (!fr || !this.ferrisWheel) return;
+    if (this.ferrisLeverCooldown > 0) {
+      this.ferrisLeverCooldown -= dt;
+      if (this.ferrisLeverCooldown <= 0 && this.ferrisLeverSprite) this.ferrisLeverSprite.setAlpha(1);
+    }
+    if (this.ferrisStopTimer > 0) {
+      this.ferrisStopTimer -= dt;
+      if (this.ferrisStopTimer <= 0 && this.ferrisLeverSprite) {
+        this.ferrisLeverSprite.setTexture('ferris_lever_0');
+        this.ferrisLeverSprite.setScale(56 / this.ferrisLeverSprite.height);
+      }
+    }
+
+    // 12 ışık tamamlanınca Safinaz'ın kabinini alt biniş hizasına (PI/2) getirip durdur
+    let dAngle = 0;
+    if (this.ferrisReady) {
+      const target = Math.PI / 2;
+      let diff = ((target - this.ferrisAngle) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI;
+      if (Math.abs(diff) > 0.03) {
+        dAngle = Math.sign(diff) * Math.min(Math.abs(diff), fr.speed * 2.2 * dt);
+      }
+    } else if (this.ferrisStopTimer <= 0) {
+      dAngle = fr.speed * dt;
+    }
+
+    this.ferrisAngle += dAngle;
+    this.ferrisWheel.rotation = this.ferrisAngle;
+
+    // 12 teker ışığını döndür
+    for (const lt of this.ferrisLights) {
+      const a = this.ferrisAngle + lt.baseAngle;
+      lt.sprite.setPosition(fr.cx + Math.cos(a) * (fr.radius - 10), fr.cy + Math.sin(a) * (fr.radius - 10));
+    }
+
+    // Kabinleri güncelle + Popeye bir kabinin üstündeyse birlikte taşı
+    const pl = this.player;
+    let carried = false;
+    for (const cab of this.ferrisCabins) {
+      const oldX = cab.cx, oldY = cab.y;
+      const a = this.ferrisAngle + cab.baseAngle;
+      cab.cx = fr.cx + Math.cos(a) * fr.radius;
+      cab.cy = fr.cy + Math.sin(a) * fr.radius;
+      cab.y = cab.cy + fr.cabinFloorOff;
+      cab.x1 = cab.cx - fr.cabinW * 0.48;
+      cab.x2 = cab.cx + fr.cabinW * 0.48;
+      cab.sprite.setPosition(cab.cx, cab.cy);
+
+      if (cab.index === 0) {
+        this.olive.sprite.setPosition(cab.cx, cab.y - 2);
+      } else if (!carried && pl.state === 'ground' && Math.abs(pl.y - oldY) <= 10 && pl.x >= oldX - fr.cabinW * 0.5 && pl.x <= oldX + fr.cabinW * 0.5) {
+        pl.sprite.x += (cab.cx - oldX);
+        pl.sprite.y += (cab.y - oldY);
+        carried = true;
+      }
+    }
+
+    // Tüm ışıklar yandıysa Popeye Safinaz'ın kabinine ulaşınca bölümü kazanır
+    if (this.ferrisReady && !this.player.isDead) {
+      const c0 = this.ferrisCabins[0];
+      if (Math.hypot(this.player.x - c0.cx, (this.player.y - 26) - (c0.y - 24)) < 76) {
+        this.winLevel();
+      }
+    }
+  }
+
+  punchFerrisLever(px, py) {
+    const fr = this.levelDef.ferris;
+    if (!fr || !this.ferrisLeverSprite || this.ferrisLeverCooldown > 0 || this.ferrisReady) return;
+    if (Math.hypot(fr.leverX - px, (fr.leverY - 26) - py) < 86) {
+      this.ferrisLeverCooldown = fr.leverCooldown;
+      this.ferrisStopTimer = fr.stopSec;
+      this.ferrisLeverSprite.setTexture('ferris_lever_1').setAlpha(0.7);
+      this.ferrisLeverSprite.setScale(56 / this.ferrisLeverSprite.height);
+      window.AudioManager.play(this, 'sfx_bell_gong', 0.8);
+      this.addScore(250);
+      this.showPopup(fr.leverX, fr.leverY - 58, '+250', '#ffd32a');
+    }
+  }
+
+  enableFerrisRescue() {
+    this.ferrisReady = true;
+    window.AudioManager.play(this, 'sfx_spinach', 0.8);
+    const fr = this.levelDef.ferris;
+    const hint = this.add.text(fr.cx, fr.cy - 20, window.I18N.t('reachOlive'), {
+      fontSize: '34px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 6
+    }).setOrigin(0.5).setDepth(75);
+    this.tweens.add({ targets: hint, y: hint.y - 12, duration: 420, yoyo: true, repeat: -1 });
+  }
+
   goMenu() {
     window.AudioManager.stopMusic();
     this.scene.start('MenuScene');
@@ -1208,6 +1567,26 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   // Toplanınca ekranda dolan yer: 1=ev pencereleri, 2=nota portesi, 3=orijinal 3D merdiven, 4=fener lambaları + projektör
   placeCollectedItem(index, texKey) {
+    if (this.levelDef.collectionMode === 'blackout') {
+      const lp = this.blackoutLamps[index];
+      if (lp) {
+        lp.lit = true;
+        lp.sprite.setTexture('streetlamp_on');
+        lp.sprite.setScale(86 / lp.sprite.height);
+        this.tweens.add({ targets: lp.sprite, scaleY: lp.sprite.scaleY * 1.15, duration: 160, yoyo: true });
+      }
+      return;
+    }
+    if (this.levelDef.collectionMode === 'ferris') {
+      const lt = this.ferrisLights[index];
+      if (lt) {
+        lt.lit = true;
+        lt.sprite.setTexture('bulb_on');
+        lt.sprite.setScale(0.01);
+        this.tweens.add({ targets: lt.sprite, scale: 26 / lt.sprite.height, duration: 240, ease: 'Back.easeOut' });
+      }
+      return;
+    }
     if (this.levelDef.collectionMode === 'beacon') {
       const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
       const bulb = this.beaconBulbs[index];

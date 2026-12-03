@@ -119,7 +119,20 @@ window.I18N = (() => {
     strings[l].catchEgypt = base + '☀';
     strings[l].catchCarnival = base + '🍭';
     strings[l].catchSpace = base + '🚀';
+    strings[l].catchPump = base + '🪣';
+    strings[l].catchBulbs = base + '💡';
+    strings[l].catchFerris = base + '🎡';
   });
+  // v0.058: 15. bölüm dönme dolap durunca Safinaz'a ulaş uyarısı (17 dil)
+  const v58Reach = {
+    en: 'REACH OLIVE!', tr: 'SAFİNAZ\'A ULAŞ!', es: '¡LLEGA A OLIVA!',
+    pt: 'ALCANCE OLÍVIA!', de: 'ZU OLIVIA!', fr: 'REJOINS OLIVE !',
+    it: 'RAGGIUNGI OLIVA!', ru: 'К ОЛИВ!', el: 'ΦΤΑΣΕ ΤΗΝ ΟΛΙΒ!',
+    id: 'TEMUI OLIVE!', ms: 'CAPAI OLIVE!', fil: 'PUNTAI SI OLIVE!',
+    af: 'BEREIK OLIVE!', ko: '올리브에게 가!', hi: 'ओलिव तक पहुँचो!',
+    ar: 'صل إلى زيتونة!', ur: 'اولیو تک پہنچو!'
+  };
+  Object.entries(v58Reach).forEach(([l, v]) => { if (strings[l]) strings[l].reachOlive = v; });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

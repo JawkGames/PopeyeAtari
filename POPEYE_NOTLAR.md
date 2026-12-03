@@ -1,6 +1,26 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.057`
+- **Sürüm:** `v0.058`
+- **Değişiklik Notu (v0.058 — 3 Özgün Mekanikli Yeni Bölüm: 13, 14 ve 15 + Klavye Kısayolları):**
+  - **Klavye kısayolları (PC test):** 9'dan sonraki bölümler `E=10`, `R=11`, `T=12`, `Y=13`, `U=14`, `I=15` tuşlarına atandı (`0/-/+` da korunuyor).
+  - **13. Bölüm — Fırtınalı Deniz / Su Alan Gemi (`LEVEL_DATA[13]`, `level13.jpg`, PC kısayol `Y`):**
+    - Gemi su alıyor: yarı saydam dalgalı su seviyesi (`floodY`) zamanla yükseliyor (`riseRate: 7.2 px/sn`), şimşek çakıyor.
+    - Safinaz kova ve pompa parçası (`pump_part_0..1`) atar; yakalanan her parça suyu `28 px` indirir.
+    - Su bir katı geçerse o kat kullanılamaz (Popeye suya inerse can kaybeder); Kabasakal da su basmış kata inmez, üst kata sıçrayıp sıkışır (`enemies.js`).
+    - Özel nesne: **El Pompası** (`hand_pump_0..1`, `x:350 y:398`) — yumruklayınca su hızla `105 px` iner (`cooldown: 7 sn`). Müzik: `music_level13`, `music_clear13`.
+  - **14. Bölüm — Elektrik Kesintisi / Karanlık Şehir (`LEVEL_DATA[14]`, `level14.jpg`, PC kısayol `U`):**
+    - Bölüm karanlık başlar (`320x180` dinamik `CanvasTexture` karanlık maskesi, mobilde 60 FPS); yalnızca Popeye'nin el feneri dairesi ve Safinaz'ın balkonunda hafif ışık görünür.
+    - Safinaz ampul (`bulb_drop_0`) atar; yakalanan her ampul 12 sokak lambasından (`streetlamp_off` -> `streetlamp_on`) birini yakar ve kalıcı aydınlık alanı genişletir.
+    - Karanlıkta Kabasakal'ın parlayan kırmızı gözleri ve mermilerin/ampullerin parıltıları maskenin üstünde görünür.
+    - Özel nesne: **Jeneratör** (`generator_0` -> `generator_on`, `x:355 y:455`) — yumruklayınca `5 sn` boyunca bütün ekran aydınlanır (`cooldown: 18 sn`). Müzik: `music_level14`, `music_clear14`.
+  - **15. Bölüm — Lunapark Dönme Dolabı (`LEVEL_DATA[15]`, `level15.jpg`, PC kısayol `I`):**
+    - Merkezde (`640, 268`, yarıçap `242`) dönen dev dönme dolap (`ferris_wheel`) ve 6 dik duran kabin (`ferris_cabin`).
+    - 0. kabinde Safinaz döner ve farklı yükseklik/yönlerden renkli lunapark ampulleri (`ferris_bulb_0..1`) atar (`olive.externalPos = true`).
+    - 1..5. kabinler hareketli platformdur (`levelDef.movers`): Popeye alt iskeleden binip yukarı çıkabilir, zamanlamayı tutturamazsa düşer.
+    - Her yakalanan ampul dönme dolabın 12 ışığından birini yakar; hepsi yanınca dolap Safinaz'ın kabinini alt biniş hizasına getirip durur ve Popeye Safinaz'ın kabinine ulaşınca bölüm biter.
+    - Özel nesne: **Kumanda Kolu** (`ferris_lever_0..1`, `x:130 y:392`) — yumruklayınca dolap `4 sn` durur (`cooldown: 12 sn`). Müzik: `music_level15`, `music_clear15`.
+  - **17 dil:** `catchPump`, `catchBulbs`, `catchFerris`, `reachOlive` eklendi. `IntermissionScene` artık 15 bölüm sonunda çalışır.
+  - **Görsel notu:** 16 yeni sprite tek 4x4 düz `#FF00FF` (magenta) zeminli sayfada topluca üretilip chroma-key + defringe ile kesildi. Ham `#FF00FF` sayfa: `level131415_items_raw_1796318410704.jpg`.
 - **Değişiklik Notu (v0.058):** PC test tuşları tek tablodan (`scenes.js` `LEVEL_KEYS` + `bindLevelKeys`): 1-9 rakam, 10. bölüm E, 11 R, 12 T, 13 Y, 14 U, 15 I, 16 O, 17 P; bölüm sayısı LEVEL_DATA'dan. 10-12. bölümün 16 sprite'ının beyaz arka planı silindi.
 - **Değişiklik Notu (v0.057 — Ekstra 10, 11 ve 12. Bölümler + Müzik Düzenlemesi):**
   - **Müzik düzenlemesi:** İlk 3 bölümde (`LEVEL_DATA[1..3]`) bölüm müziği kaldırıldı (`musicKey: null`, yalnızca oyun efektleri/ıspanak/batma çalar). İlk 3 bölümün müzikleri (`music_level1..3`, `music_clear1..3`) son 3 bölüme (10, 11, 12) atandı.

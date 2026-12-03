@@ -120,6 +120,36 @@ window.COLLECTIBLE_TYPES = {
     color: '#2ed573',
     catchKey: 'catchSpace',
     breakEffect: 'splash'
+  },
+  pump: {
+    textures: ['pump_part_0', 'pump_part_1'],
+    anim: null,
+    hudIcon: 'pump_part_0',
+    dropSize: 28,
+    slotSize: 26,
+    color: '#38bdf8',
+    catchKey: 'catchPump',
+    breakEffect: 'splash'
+  },
+  bulb: {
+    textures: ['bulb_drop_0'],
+    anim: null,
+    hudIcon: 'bulb_drop_0',
+    dropSize: 28,
+    slotSize: 26,
+    color: '#fde047',
+    catchKey: 'catchBulbs',
+    breakEffect: 'splash'
+  },
+  ferris: {
+    textures: ['ferris_bulb_0', 'ferris_bulb_1'],
+    anim: null,
+    hudIcon: 'ferris_bulb_0',
+    dropSize: 28,
+    slotSize: 26,
+    color: '#ff6b81',
+    catchKey: 'catchFerris',
+    breakEffect: 'splash'
   }
 };
 
@@ -583,6 +613,112 @@ window.LEVEL_DATA = {
       { xTop: 96, yTop: 486, xBot: 232, yBot: 632 },
       { xTop: 1184, yTop: 486, xBot: 1048, yBot: 632 },
       { xTop: 640, yTop: 358, xBot: 640, yBot: 632 }
+    ]
+  },
+  13: {
+    // v0.058 13. Bölüm: Fırtınalı Deniz / Su Alan Gemi (yükselen su + kova/pompa ile su tahliyesi + el pompası)
+    bgKey: 'bg_level13',
+    collectibleType: 'pump',
+    collectionMode: 'slots',
+    flood: {
+      startY: 636, minY: 365, maxY: 642, riseRate: 7.2,
+      catchDrop: 28, pumpDrop: 105, pumpX: 350, pumpY: 398, pumpCooldown: 7
+    },
+    waterY: 642,
+    oliveY: 222,
+    oliveBounds: [410, 860],
+    playerSpawn: { x: 640, y: 398 },
+    blutoSpawn: { x: 860, y: 398 },
+    hasHag: true,
+    hasHagAlways: false,
+    hasVulture: true,
+    spinachSpots: [{ x: 430, y: 370 }, { x: 850, y: 370 }],
+    heartSlots: [
+      { x: 92, y: 108 }, { x: 136, y: 108 }, { x: 180, y: 108 }, { x: 224, y: 108 }, { x: 268, y: 108 }, { x: 312, y: 108 },
+      { x: 968, y: 108 }, { x: 1012, y: 108 }, { x: 1056, y: 108 }, { x: 1100, y: 108 }, { x: 1144, y: 108 }, { x: 1188, y: 108 }
+    ],
+    platforms: [
+      { id: 'f3a', y: 220, x1: -50, x2: 105 },
+      { id: 'f3b', y: 220, x1: 1175, x2: 1330 },
+      { id: 'f2',  y: 398, x1: -50, x2: 1330 },
+      { id: 'f1',  y: 568, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 95, yTop: 220, xBot: 275, yBot: 398 },
+      { xTop: 1185, yTop: 220, xBot: 1005, yBot: 398 },
+      { xTop: 78, yTop: 398, xBot: 252, yBot: 568 },
+      { xTop: 1202, yTop: 398, xBot: 1028, yBot: 568 },
+      { xTop: 640, yTop: 398, xBot: 640, yBot: 568 }
+    ]
+  },
+  14: {
+    // v0.058 14. Bölüm: Elektrik Kesintisi / Karanlık Şehir (el feneri maskesi + 12 sokak lambası + jeneratör + parlayan gözler)
+    bgKey: 'bg_level14',
+    collectibleType: 'bulb',
+    collectionMode: 'blackout',
+    blackout: {
+      playerRadius: 155,
+      lampRadius: 148,
+      genX: 355,
+      genY: 455,
+      genCooldown: 18,
+      genDuration: 5,
+      lamps: [
+        { x: 250, y: 600 }, { x: 410, y: 600 }, { x: 560, y: 600 }, { x: 720, y: 600 }, { x: 870, y: 600 }, { x: 1030, y: 600 },
+        { x: 260, y: 455 }, { x: 490, y: 455 }, { x: 790, y: 455 }, { x: 1020, y: 455 },
+        { x: 62, y: 310 },  { x: 1218, y: 310 }
+      ]
+    },
+    waterY: 660,
+    oliveY: 326,
+    oliveBounds: [540, 740],
+    playerSpawn: { x: 640, y: 600 },
+    blutoSpawn: { x: 880, y: 455 },
+    hasHag: true,
+    hasHagAlways: false,
+    hasVulture: false,
+    spinachSpots: [{ x: 295, y: 428 }, { x: 985, y: 428 }],
+    platforms: [
+      { id: 'f3a', y: 310, x1: -50, x2: 105 },
+      { id: 'f3b', y: 310, x1: 1175, x2: 1330 },
+      { id: 'f2',  y: 455, x1: -50, x2: 1330 },
+      { id: 'f1',  y: 600, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 90, yTop: 310, xBot: 210, yBot: 455 },
+      { xTop: 1190, yTop: 310, xBot: 1070, yBot: 455 },
+      { xTop: 55, yTop: 455, xBot: 185, yBot: 600 },
+      { xTop: 1225, yTop: 455, xBot: 1095, yBot: 600 },
+      { xTop: 640, yTop: 455, xBot: 640, yBot: 600 }
+    ]
+  },
+  15: {
+    // v0.058 15. Bölüm: Lunapark Dönme Dolabı (dönen dolap + hareketli kabin platformları + Safinaz kabinde + kumanda kolu)
+    bgKey: 'bg_level15',
+    collectibleType: 'ferris',
+    collectionMode: 'ferris',
+    ferris: {
+      cx: 640, cy: 268, radius: 242, speed: 0.42,
+      cabinCount: 6, cabinW: 86, cabinFloorOff: 54,
+      leverX: 130, leverY: 392, leverCooldown: 12, stopSec: 4
+    },
+    waterY: 642,
+    oliveY: 268,
+    oliveBounds: [600, 680],
+    playerSpawn: { x: 280, y: 568 },
+    blutoSpawn: { x: 980, y: 568 },
+    hasHag: true,
+    hasHagAlways: false,
+    hasVulture: true,
+    spinachSpots: [{ x: 110, y: 364 }, { x: 1170, y: 364 }],
+    platforms: [
+      { id: 'f2a', y: 392, x1: -50, x2: 225 },
+      { id: 'f2b', y: 392, x1: 1055, x2: 1330 },
+      { id: 'f1',  y: 568, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 210, yTop: 392, xBot: 385, yBot: 568 },
+      { xTop: 1070, yTop: 392, xBot: 895, yBot: 568 }
     ]
   }
 };
