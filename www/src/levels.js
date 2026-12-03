@@ -156,16 +156,12 @@ window.COLLECTIBLE_TYPES = {
 // Orijinal 1982 Nintendo Popeye bölüm sırası:
 // 1 = Liman (kalpler), 2 = Sokak/Bina (müzik notaları + Wimpy tahterevalli + Swee'Pea),
 // 3 = Gemi (H-E-L-P harfleri + merdiven inşası + Akbaba Bernard kaçırma sahnesi).
-// 1-3. bölümün olay müzikleri (orijinal Popeye). Diğer bölümler varsayılanı (music_spinach, music_sinking...) kullanır.
-const ORIG_MUSIC = { spinach: 'music_orig_spinach', sinking: 'music_orig_sinking', start: 'music_orig_start', kidnapped: 'music_orig_kidnapped' };
-
 window.LEVEL_DATA = {
   1: {
     bgKey: 'bg_level1',
-    // Orijinal Popeye sesleri (kullanıcı isteği): bölüm, bölüm sonu ve olay müzikleri
+    // Orijinal Popeye (NES) bölüm ve bölüm sonu müziği; olay sesleri sounds.js ORIG_SOUNDS ile her bölümde orijinal
     musicKey: 'music_orig_stage1',
     clearMusicKey: 'music_orig_clear1',
-    music: ORIG_MUSIC,
     handrailsKey: 'l1_handrails',
     collectibleType: 'heart',
     collectionMode: 'slots',
@@ -207,10 +203,9 @@ window.LEVEL_DATA = {
   2: {
     // Orijinal 2. bölüm: Sokak / Bina (eski level3.jpg). Müzik notaları toplanır, porte (nota çizgisi) dolar.
     bgKey: 'bg_level3',
-    // Orijinal Popeye sesleri (kullanıcı isteği): bölüm, bölüm sonu ve olay müzikleri
+    // Orijinal Popeye (NES) bölüm ve bölüm sonu müziği; olay sesleri sounds.js ORIG_SOUNDS ile her bölümde orijinal
     musicKey: 'music_orig_stage2',
     clearMusicKey: 'music_orig_clear2',
-    music: ORIG_MUSIC,
     collectibleType: 'note',
     collectionMode: 'staff',
     staffPos: { x: 640, y: 104, width: 500 },   // v0.052: görsel oranında (860x183), eskisi 760x96 basık ve çok genişti
@@ -250,10 +245,9 @@ window.LEVEL_DATA = {
   3: {
     // Orijinal 3. bölüm: Gemi (v0.042 yeni görsel + 3 şeffaf katman: l3_top_rail, l3_handrails, l3_ladder_piece)
     bgKey: 'bg_level2',
-    // Orijinal Popeye sesleri (kullanıcı isteği): bölüm, bölüm sonu ve olay müzikleri
+    // Orijinal Popeye (NES) bölüm ve bölüm sonu müziği; olay sesleri sounds.js ORIG_SOUNDS ile her bölümde orijinal
     musicKey: 'music_orig_stage3',
     clearMusicKey: 'music_orig_clear3',
-    music: ORIG_MUSIC,
     handrailsKey: 'l3_handrails',
     topRailKey: 'l3_top_rail',
     ladderPiecePos: { x: 590, y: 188, w: 93, h: 206 },

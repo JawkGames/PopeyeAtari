@@ -583,6 +583,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.player.hasSpinach) {
       mode = 'spinach';
       key = this.levelDef.music?.spinach || 'music_spinach';
+    } else if (this.bluto && this.bluto.state === 'bucketed') {
+      // Orijinaldeki gibi: kova Kabasakal'ın kafasındayken "Bucket" müziği
+      mode = 'bucket';
+      key = this.levelDef.music?.bucket || 'music_orig_bucket';
     } else if (this.olive && this.olive.hasSinkingItem()) {
       mode = 'sinking';
       key = this.levelDef.music?.sinking || 'music_sinking';
