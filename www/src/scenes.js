@@ -17,6 +17,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('bg_level7', 'assets/bg/level7.jpg');
     this.load.image('bg_level8', 'assets/bg/level8.jpg');
     this.load.image('bg_level9', 'assets/bg/level9.jpg');
+    this.load.image('bg_level10', 'assets/bg/level10.jpg');
+    this.load.image('bg_level11', 'assets/bg/level11.jpg');
+    this.load.image('bg_level12', 'assets/bg/level12.jpg');
 
     this.load.image('btn_up', 'assets/ui/btn_up.png');
     this.load.image('btn_down', 'assets/ui/btn_down.png');
@@ -88,7 +91,10 @@ window.BootScene = class BootScene extends Phaser.Scene {
       'gem_0', 'gem_1', 'gem_2', 'cannon_0', 'cannon_fire', 'cannonball', 'chest_closed', 'chest_open',
       'flower_0', 'flower_1', 'flower_2', 'bongo_0', 'bongo_hit', 'lotus_glow',
       'pearl_0', 'pearl_1', 'pearl_2', 'geyser_0', 'geyser_burst', 'trident_glow',
-      'gear_0', 'gear_1', 'gear_2', 'steam_valve_0']
+      'gear_0', 'gear_1', 'gear_2', 'steam_valve_0',
+      'egypt_0', 'egypt_1', 'egypt_2', 'obelisk_0', 'obelisk_lit', 'sun_emblem',
+      'carnival_0', 'carnival_1', 'carnival_2', 'striker_0', 'striker_hit', 'carnival_star',
+      'space_0', 'space_1', 'rocket_glow', 'tesla_0']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
@@ -221,6 +227,9 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-SEVEN', () => this.scene.start('GameScene', { level: 7, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-EIGHT', () => this.scene.start('GameScene', { level: 8, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-NINE', () => this.scene.start('GameScene', { level: 9, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-ZERO', () => this.scene.start('GameScene', { level: 10, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-MINUS', () => this.scene.start('GameScene', { level: 11, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-PLUS', () => this.scene.start('GameScene', { level: 12, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
     }
   }
 };
@@ -373,6 +382,22 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.steamSprite = this.add.image(this.levelDef.steamValve.x, this.levelDef.steamValve.y, 'steam_valve_0').setOrigin(0.5, 0.5).setDepth(16);
       this.steamSprite.setScale(56 / this.steamSprite.height);
     }
+    // 10. bölüm Güneş Obeliski, 11. bölüm Panayır Güç Çekici, 12. bölüm Tesla Jeneratörü
+    this.obeliskSprite = null; this.obeliskCooldown = 0;
+    if (this.levelDef.obelisk) {
+      this.obeliskSprite = this.add.image(this.levelDef.obelisk.x, this.levelDef.obelisk.y, 'obelisk_0').setOrigin(0.5, 1).setDepth(16);
+      this.obeliskSprite.setScale(62 / this.obeliskSprite.height);
+    }
+    this.strikerSprite = null; this.strikerCooldown = 0;
+    if (this.levelDef.striker) {
+      this.strikerSprite = this.add.image(this.levelDef.striker.x, this.levelDef.striker.y, 'striker_0').setOrigin(0.5, 1).setDepth(16);
+      this.strikerSprite.setScale(68 / this.strikerSprite.height);
+    }
+    this.teslaSprite = null; this.teslaCooldown = 0;
+    if (this.levelDef.tesla) {
+      this.teslaSprite = this.add.image(this.levelDef.tesla.x, this.levelDef.tesla.y, 'tesla_0').setOrigin(0.5, 1).setDepth(16);
+      this.teslaSprite.setScale(64 / this.teslaSprite.height);
+    }
 
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
     this.bluto = new window.BlutoEnemy(this, this.levelDef.blutoSpawn.x, this.levelDef.blutoSpawn.y, this.levelDef, speedScale);
@@ -450,6 +475,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-SEVEN', () => this.scene.start('GameScene', { level: 7, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-EIGHT', () => this.scene.start('GameScene', { level: 8, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-NINE', () => this.scene.start('GameScene', { level: 9, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-ZERO', () => this.scene.start('GameScene', { level: 10, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-MINUS', () => this.scene.start('GameScene', { level: 11, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-PLUS', () => this.scene.start('GameScene', { level: 12, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
     }
 
     // Bölüm başı yazısı
@@ -550,10 +578,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
   }
 
   // Öncelikli dinamik müzik yönetimi: Ispanak > Suya Batma (Item Sinking) > Bölüm Müziği
+  // v0.057: 1-3. bölümlerde musicKey=null (bölüm müziği çalmaz); 10-12'de music_level1..3 çalar
   syncMusic() {
     if (this.introLock || this.levelWon || this.player.isDead) return;
     let mode = 'stage';
-    let key = 'music_level' + this.mapIdx;
+    let key = ('musicKey' in this.levelDef) ? this.levelDef.musicKey : ('music_level' + this.mapIdx);
     if (this.player.hasSpinach) {
       mode = 'spinach';
       key = 'music_spinach';
@@ -563,7 +592,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
     if (this.currentMusicMode !== mode) {
       this.currentMusicMode = mode;
-      window.AudioManager.playMusic(this, key, mode === 'stage' ? 0.45 : 0.52, true);
+      if (!key) window.AudioManager.stopMusic();
+      else window.AudioManager.playMusic(this, key, mode === 'stage' ? 0.45 : 0.52, true);
     }
   }
 
@@ -603,6 +633,18 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.steamCooldown > 0) {
       this.steamCooldown -= dt;
       if (this.steamCooldown <= 0 && this.steamSprite) this.steamSprite.setAlpha(1);
+    }
+    if (this.obeliskCooldown > 0) {
+      this.obeliskCooldown -= dt;
+      if (this.obeliskCooldown <= 0 && this.obeliskSprite) this.obeliskSprite.setAlpha(1);
+    }
+    if (this.strikerCooldown > 0) {
+      this.strikerCooldown -= dt;
+      if (this.strikerCooldown <= 0 && this.strikerSprite) this.strikerSprite.setAlpha(1);
+    }
+    if (this.teslaCooldown > 0) {
+      this.teslaCooldown -= dt;
+      if (this.teslaCooldown <= 0 && this.teslaSprite) this.teslaSprite.setAlpha(1);
     }
     if (this.freezeTimer > 0) {
       this.freezeTimer -= dt;
@@ -931,6 +973,66 @@ window.GameScene = class GameScene extends Phaser.Scene {
       }
     }
 
+    // 10. bölüm Güneş Obeliski: yumrukla mermileri patlatır + 4 sn mini güç verir
+    if (this.obeliskSprite && this.obeliskCooldown <= 0) {
+      const ob = this.levelDef.obelisk;
+      if (Math.hypot(ob.x - px, (ob.y - 26) - py) < 88) {
+        this.obeliskCooldown = ob.cooldown;
+        this.obeliskSprite.setTexture('obelisk_lit').setAlpha(0.65);
+        this.obeliskSprite.setScale(66 / this.obeliskSprite.height);
+        window.AudioManager.play(this, 'sfx_bell_gong', 0.8);
+        this.time.delayedCall(600, () => {
+          if (this.obeliskSprite) { this.obeliskSprite.setTexture('obelisk_0'); this.obeliskSprite.setScale(62 / this.obeliskSprite.height); }
+        });
+        const sw = this.add.image(ob.x, ob.y - 30, 'shockwave').setDepth(42).setScale(0.25).setAlpha(0.95);
+        this.tweens.add({ targets: sw, scale: 7.0, alpha: 0, duration: 640, ease: 'Cubic.easeOut', onComplete: () => sw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) { this.projectiles.destroyAt(i, true); this.addScore(100); }
+        this.player.activateSpinach(ob.powerSec);
+        this.syncMusic();
+        this.addScore(300);
+        this.showPopup(ob.x, ob.y - 62, '+300', '#ffd32a');
+      }
+    }
+
+    // 11. bölüm Panayır Güç Çekici: yumrukla çan çalar, Kabasakal'ı nakavt eder ve mermileri temizler
+    if (this.strikerSprite && this.strikerCooldown <= 0) {
+      const st = this.levelDef.striker;
+      if (Math.hypot(st.x - px, (st.y - 28) - py) < 88) {
+        this.strikerCooldown = st.cooldown;
+        this.strikerSprite.setTexture('striker_hit').setAlpha(0.65);
+        this.strikerSprite.setScale(72 / this.strikerSprite.height);
+        window.AudioManager.play(this, 'sfx_bell_gong', 0.85);
+        this.time.delayedCall(650, () => {
+          if (this.strikerSprite) { this.strikerSprite.setTexture('striker_0'); this.strikerSprite.setScale(68 / this.strikerSprite.height); }
+        });
+        const sw = this.add.image(st.x, st.y - 40, 'shockwave').setDepth(42).setScale(0.25).setAlpha(0.9);
+        this.tweens.add({ targets: sw, scale: 7.0, alpha: 0, duration: 620, ease: 'Cubic.easeOut', onComplete: () => sw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) { this.projectiles.destroyAt(i, true); this.addScore(100); }
+        if (this.bluto.active && this.bluto.knockOut(st.x)) {
+          this.addScore(500);
+          this.showPopup(this.bluto.x, this.bluto.y - 68, '+500', '#ff6b81');
+        }
+      }
+    }
+
+    // 12. bölüm Tesla Plazma Jeneratörü: yumrukla tüm düşmanları 6 sn dondurur + mermileri yok eder
+    if (this.teslaSprite && this.teslaCooldown <= 0) {
+      const ts = this.levelDef.tesla;
+      if (Math.hypot(ts.x - px, (ts.y - 28) - py) < 88) {
+        this.teslaCooldown = ts.cooldown;
+        this.freezeTimer = ts.stunSec;
+        this.teslaSprite.setAlpha(0.55);
+        window.AudioManager.play(this, 'sfx_steam_blast', 0.85);
+        const fw = this.add.image(ts.x, ts.y - 36, 'frost_wave').setDepth(42).setScale(0.25).setAlpha(0.95);
+        this.tweens.add({ targets: fw, scale: 7.5, alpha: 0, duration: 680, ease: 'Cubic.easeOut', onComplete: () => fw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) { this.projectiles.destroyAt(i, true); this.addScore(100); }
+        this.bluto.sprite.setTint(0x2ed573);
+        for (const ex of this.extraEnemies) ex.sprite.setTint(0x2ed573);
+        this.addScore(400);
+        this.showPopup(ts.x, ts.y - 56, '+400', '#2ed573');
+      }
+    }
+
     // 2. bölüm tahterevalli (Wimpy): atlamak için tahterevallinin yanında yumruk atmak gerekir
     if (this.levelDef.seesaw && this.seesawCooldown <= 0 && this.player.state === 'ground') {
       if (Math.hypot(this.levelDef.seesaw.x - this.player.x, this.levelDef.seesaw.y - this.player.y) < 62) {
@@ -1189,8 +1291,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.olive.sprite.setTexture('olive_win_0');
     this.bluto.sprite.setVisible(false);
 
-    // Bölüm sonu özel müziği (Stage Clear 1-3)
-    window.AudioManager.playMusicOnce(this, 'music_clear' + this.mapIdx, 0.55);
+    // Bölüm sonu özel müziği (veri odaklı clearMusicKey; 10-12'de music_clear1..3)
+    const clearKey = this.levelDef.clearMusicKey || ('music_clear' + this.mapIdx);
+    window.AudioManager.playMusicOnce(this, clearKey, 0.55);
     this.offers.hide();
     window.Best.submit(this.score + 500);
     const next = (bonus) => {

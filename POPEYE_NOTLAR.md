@@ -1,6 +1,12 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.056`
+- **Sürüm:** `v0.057`
+- **Değişiklik Notu (v0.057 — Ekstra 10, 11 ve 12. Bölümler + Müzik Düzenlemesi):**
+  - **Müzik düzenlemesi:** İlk 3 bölümde (`LEVEL_DATA[1..3]`) bölüm müziği kaldırıldı (`musicKey: null`, yalnızca oyun efektleri/ıspanak/batma çalar). İlk 3 bölümün müzikleri (`music_level1..3`, `music_clear1..3`) son 3 bölüme (10, 11, 12) atandı.
+  - **10. Bölüm — Antik Mısır Limanı (`LEVEL_DATA[10]`, `level10.jpg`, PC kısayol `0`):** Mısır hazineleri (`egypt_0..2`), üstte parlayan Güneş Diski (`sun_emblem`), özel mekanik **Güneş Obeliski** (`obelisk`, yumrukla mermileri patlatır + 4 sn mini güç verir). Müzik: `music_level1`.
+  - **11. Bölüm — Gece Panayırı İskelesi (`LEVEL_DATA[11]`, `level11.jpg`, PC kısayol `-`):** Panayır ödülleri (`carnival_0..2`), dönen Panayır Yıldızı (`carnival_star`), özel mekanik **Güç Çekici** (`striker`, yumrukla Kabasakal'ı nakavt eder ve mermileri temizler). Müzik: `music_level2`.
+  - **12. Bölüm — Ay Üssü / Uzay İstasyonu (`LEVEL_DATA[12]`, `level12.jpg`, PC kısayol `=`):** Uzay enerji çekirdekleri (`space_0..1`), parlayan Roket (`rocket_glow`), özel mekanik **Tesla Plazma Jeneratörü** (`tesla`, yumrukla tüm düşmanları 6 sn dondurur + mermileri yok eder). Müzik: `music_level3`.
+  - **17 dil:** `catchEgypt`, `catchCarnival`, `catchSpace` eklendi. `IntermissionScene` artık 12 bölüm sonunda çalışır.
 - **Değişiklik Notu (v0.056 — Ekstra 7, 8 ve 9. Bölümler):**
   - **7. Bölüm — Tropikal Orman / Ağaç Evi (`LEVEL_DATA[7]`, `level7.jpg`, PC kısayol `7`):** Çiçek/ananas (`flower_0..2`), üstte açan dev lotus (`lotus_glow`), özel mekanik **Tamtam Davulu** (`bongo`, yumrukla mermileri patlatır + 4 sn mini güç verir, `sfx_bongo_boom`).
   - **8. Bölüm — Batık Atlantis Tapınağı (`LEVEL_DATA[8]`, `level8.jpg`, PC kısayol `8`):** İnci (`pearl_0..2`), parlayan Poseidon mızrağı (`trident_glow`), özel mekanik **Su Geyser Vanası** (`geyser`, yumrukla Kabasakal'ı nakavt eder ve mermileri temizler, `sfx_geyser_whoosh`). Cadı 1. turda da aktif.

@@ -116,6 +116,9 @@ window.I18N = (() => {
     strings[l].catchFlowers = base + '🌺';
     strings[l].catchPearls = base + '🫧';
     strings[l].catchGears = base + '⚙';
+    strings[l].catchEgypt = base + '☀';
+    strings[l].catchCarnival = base + '🍭';
+    strings[l].catchSpace = base + '🚀';
   });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();

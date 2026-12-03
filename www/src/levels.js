@@ -90,6 +90,36 @@ window.COLLECTIBLE_TYPES = {
     color: '#ffd32a',
     catchKey: 'catchGears',
     breakEffect: 'splash'
+  },
+  egypt: {
+    textures: ['egypt_0', 'egypt_1', 'egypt_2'],
+    anim: null,
+    hudIcon: 'egypt_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#ffd32a',
+    catchKey: 'catchEgypt',
+    breakEffect: 'splash'
+  },
+  carnival: {
+    textures: ['carnival_0', 'carnival_1', 'carnival_2'],
+    anim: null,
+    hudIcon: 'carnival_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#ff6b81',
+    catchKey: 'catchCarnival',
+    breakEffect: 'splash'
+  },
+  space: {
+    textures: ['space_0', 'space_1'],
+    anim: null,
+    hudIcon: 'space_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#2ed573',
+    catchKey: 'catchSpace',
+    breakEffect: 'splash'
   }
 };
 
@@ -99,6 +129,7 @@ window.COLLECTIBLE_TYPES = {
 window.LEVEL_DATA = {
   1: {
     bgKey: 'bg_level1',
+    musicKey: null,              // v0.057: ilk 3 bölümde bölüm müziği çalmaz (10-12'ye taşındı)
     handrailsKey: 'l1_handrails',
     collectibleType: 'heart',
     collectionMode: 'slots',
@@ -140,6 +171,7 @@ window.LEVEL_DATA = {
   2: {
     // Orijinal 2. bölüm: Sokak / Bina (eski level3.jpg). Müzik notaları toplanır, porte (nota çizgisi) dolar.
     bgKey: 'bg_level3',
+    musicKey: null,              // v0.057: ilk 3 bölümde bölüm müziği çalmaz (10-12'ye taşındı)
     collectibleType: 'note',
     collectionMode: 'staff',
     staffPos: { x: 640, y: 104, width: 500 },   // v0.052: görsel oranında (860x183), eskisi 760x96 basık ve çok genişti
@@ -179,6 +211,7 @@ window.LEVEL_DATA = {
   3: {
     // Orijinal 3. bölüm: Gemi (v0.042 yeni görsel + 3 şeffaf katman: l3_top_rail, l3_handrails, l3_ladder_piece)
     bgKey: 'bg_level2',
+    musicKey: null,              // v0.057: ilk 3 bölümde bölüm müziği çalmaz (10-12'ye taşındı)
     handrailsKey: 'l3_handrails',
     topRailKey: 'l3_top_rail',
     ladderPiecePos: { x: 590, y: 188, w: 93, h: 206 },
@@ -440,6 +473,116 @@ window.LEVEL_DATA = {
       { xTop: 94, yTop: 486, xBot: 204, yBot: 616 },
       { xTop: 1186, yTop: 486, xBot: 1076, yBot: 616 },
       { xTop: 640, yTop: 486, xBot: 640, yBot: 616 }
+    ]
+  },
+  10: {
+    // v0.057 Ekstra 10. Bölüm: Antik Mısır Limanı (1. bölümün eski müziği burada çalar!)
+    bgKey: 'bg_level10',
+    musicKey: 'music_level1',
+    clearMusicKey: 'music_clear1',
+    collectibleType: 'egypt',
+    collectionMode: 'emblem',
+    emblem: { x: 640, y: 112, key: 'sun_emblem', spin: false },
+    obelisk: { x: 465, y: 438, cooldown: 18, powerSec: 4 },
+    waterY: 662,
+    oliveY: 224,
+    oliveBounds: [360, 920],
+    playerSpawn: { x: 640, y: 620 },
+    blutoSpawn: { x: 840, y: 440 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: false,
+    spinachSpots: [{ x: 375, y: 410 }, { x: 905, y: 410 }],
+    heartSlots: [
+      { x: 82, y: 96 }, { x: 130, y: 96 }, { x: 178, y: 96 }, { x: 226, y: 96 }, { x: 274, y: 96 }, { x: 322, y: 96 },
+      { x: 958, y: 96 }, { x: 1006, y: 96 }, { x: 1054, y: 96 }, { x: 1102, y: 96 }, { x: 1150, y: 96 }, { x: 1198, y: 96 }
+    ],
+    platforms: [
+      { id: 'f3a', y: 282, x1: -50, x2: 112 },
+      { id: 'f3b', y: 282, x1: 1168, x2: 1330 },
+      { id: 'f2',  y: 440, x1: -50, x2: 1330 },
+      { id: 'f1',  y: 620, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 102, yTop: 282, xBot: 262, yBot: 440 },
+      { xTop: 1178, yTop: 282, xBot: 1018, yBot: 440 },
+      { xTop: 55, yTop: 440, xBot: 215, yBot: 620 },
+      { xTop: 1225, yTop: 440, xBot: 1065, yBot: 620 },
+      { xTop: 640, yTop: 440, xBot: 640, yBot: 620 }
+    ]
+  },
+  11: {
+    // v0.057 Ekstra 11. Bölüm: Gece Panayırı İskelesi (2. bölümün eski müziği burada çalar!)
+    bgKey: 'bg_level11',
+    musicKey: 'music_level2',
+    clearMusicKey: 'music_clear2',
+    collectibleType: 'carnival',
+    collectionMode: 'emblem',
+    emblem: { x: 640, y: 120, key: 'carnival_star', spin: true },
+    striker: { x: 465, y: 390, cooldown: 18 },
+    waterY: 640,
+    oliveY: 222,
+    oliveBounds: [410, 860],
+    playerSpawn: { x: 640, y: 576 },
+    blutoSpawn: { x: 840, y: 392 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: true,
+    spinachSpots: [{ x: 350, y: 364 }, { x: 930, y: 364 }],
+    heartSlots: [
+      { x: 92, y: 122 }, { x: 136, y: 122 }, { x: 180, y: 122 }, { x: 224, y: 122 }, { x: 268, y: 122 }, { x: 312, y: 122 },
+      { x: 968, y: 122 }, { x: 1012, y: 122 }, { x: 1056, y: 122 }, { x: 1100, y: 122 }, { x: 1144, y: 122 }, { x: 1188, y: 122 }
+    ],
+    platforms: [
+      { id: 'f3a', y: 256, x1: -50, x2: 88 },
+      { id: 'f3b', y: 256, x1: 1192, x2: 1330 },
+      { id: 'f2',  y: 392, x1: -50, x2: 1330 },
+      { id: 'f1',  y: 576, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 78, yTop: 256, xBot: 222, yBot: 392 },
+      { xTop: 1202, yTop: 256, xBot: 1058, yBot: 392 },
+      { xTop: 62, yTop: 392, xBot: 214, yBot: 576 },
+      { xTop: 1218, yTop: 392, xBot: 1066, yBot: 576 },
+      { xTop: 640, yTop: 392, xBot: 640, yBot: 576 }
+    ]
+  },
+  12: {
+    // v0.057 Ekstra 12. Bölüm (Galaktik Final): Ay Üssü / Uzay İstasyonu (3. bölümün eski müziği burada çalar!)
+    bgKey: 'bg_level12',
+    musicKey: 'music_level3',
+    clearMusicKey: 'music_clear3',
+    collectibleType: 'space',
+    collectionMode: 'emblem',
+    emblem: { x: 640, y: 120, key: 'rocket_glow', spin: false },
+    tesla: { x: 450, y: 484, cooldown: 16, stunSec: 6 },
+    waterY: 662,
+    oliveY: 226,
+    oliveBounds: [360, 920],
+    playerSpawn: { x: 640, y: 632 },
+    blutoSpawn: { x: 840, y: 486 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: true,
+    spinachSpots: [{ x: 340, y: 458 }, { x: 940, y: 458 }],
+    heartSlots: [
+      { x: 92, y: 120 }, { x: 136, y: 120 }, { x: 180, y: 120 }, { x: 224, y: 120 }, { x: 268, y: 120 }, { x: 312, y: 120 },
+      { x: 968, y: 120 }, { x: 1012, y: 120 }, { x: 1056, y: 120 }, { x: 1100, y: 120 }, { x: 1144, y: 120 }, { x: 1188, y: 120 }
+    ],
+    platforms: [
+      { id: 'f4', y: 226, x1: -50, x2: 1330 },
+      { id: 'f3', y: 358, x1: 188, x2: 1092 },
+      { id: 'f2', y: 486, x1: -50, x2: 1330 },
+      { id: 'f1', y: 632, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 86, yTop: 226, xBot: 218, yBot: 358 },
+      { xTop: 1194, yTop: 226, xBot: 1062, yBot: 358 },
+      { xTop: 218, yTop: 358, xBot: 96, yBot: 486 },
+      { xTop: 1062, yTop: 358, xBot: 1184, yBot: 486 },
+      { xTop: 96, yTop: 486, xBot: 232, yBot: 632 },
+      { xTop: 1184, yTop: 486, xBot: 1048, yBot: 632 },
+      { xTop: 640, yTop: 358, xBot: 640, yBot: 632 }
     ]
   }
 };
