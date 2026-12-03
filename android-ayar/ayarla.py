@@ -17,6 +17,9 @@ if 'screenOrientation' not in s:
 # Donanim ozellikleri her zaman istege bagli (Play "zorunlu donanim" hatasi olmasin)
 if 'android.hardware.screen.landscape' not in s:
     s = s.replace('<application', '<uses-feature android:name="android.hardware.screen.landscape" android:required="false" />\n    <uses-feature android:name="android.hardware.screen.portrait" android:required="false" />\n    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />\n\n    <application', 1)
+# Google Play satın alma izni (premium ürün; eklenti de ekler ama Play Console bunu arar, garanti olsun)
+if 'com.android.vending.BILLING' not in s:
+    s = s.replace('<application', '<uses-permission android:name="com.android.vending.BILLING" />\n\n    <application', 1)
 if 'gms.ads.APPLICATION_ID' not in s:
     s = s.replace('</application>', '    <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="@string/admob_app_id" />\n    </application>', 1)
 yaz(man, s)
