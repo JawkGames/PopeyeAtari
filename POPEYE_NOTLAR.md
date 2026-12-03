@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.051`
+- **Değişiklik Notu (v0.052):** 2. bölüm nota portesi küçültüldü ve görsel oranında (en 500, `staff.setScale`; eskisi 760x96 basık). Nota yuvaları anahtardan sonra x 478..870, 35.6 px aralık.
 - **Değişiklik Notu (v0.051):** 3. bölümdeki kayan platforma (`updateMover`) hareket süresiyle (`1.07` sn) birebir uyumlu özgün 8-bit mekanik kayma/makara sesi (`mover_slide.mp3` -> `sfx_mover_slide`) eklendi.
 - **Değişiklik Notu (v0.050):** Kayan platform küçültüldü: yüksekliği yandaki kirişle aynı (17 px, üstü y=321), eni 62 px; gidiş aralığı `xLeft 629` – `xRight 799` (f3a ucu 598, f3b başı 830).
 - **Değişiklik Notu (v0.049):**

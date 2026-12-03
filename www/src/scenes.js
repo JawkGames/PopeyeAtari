@@ -259,7 +259,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.levelDef.collectionMode === 'staff' && this.levelDef.staffPos) {
       const sp = this.levelDef.staffPos;
       const staff = this.add.image(sp.x, sp.y, 'music_staff').setDepth(12);
-      staff.setDisplaySize(sp.width, 96);
+      staff.setScale(sp.width / staff.width);   // oranı korunur
     }
     // 3. bölüm (Gemi): orijinal 3D üst ip merdiven parçası; harf toplandıkça aşağıdan yukarıya crop ile açılır
     this.ladderReveal = null;

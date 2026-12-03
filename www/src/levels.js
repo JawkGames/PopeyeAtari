@@ -82,7 +82,7 @@ window.LEVEL_DATA = {
     bgKey: 'bg_level3',
     collectibleType: 'note',
     collectionMode: 'staff',
-    staffPos: { x: 640, y: 104, width: 760 },
+    staffPos: { x: 640, y: 104, width: 500 },   // v0.052: görsel oranında (860x183), eskisi 760x96 basık ve çok genişti
     waterY: 655,
     oliveY: 195,
     oliveBounds: [160, 950],
@@ -93,10 +93,10 @@ window.LEVEL_DATA = {
     hasHag: true,
     hasVulture: false,
     heartSlots: [
-      // Sol anahtarından (x~280..365) sonra 1 notalık boşluk bırakıp x=408'den başlar (aralık 52 px)
-      { x: 408, y: 108 }, { x: 460, y: 100 }, { x: 512, y: 106 }, { x: 564, y: 96 },
-      { x: 616, y: 104 }, { x: 668, y: 98 },  { x: 720, y: 108 }, { x: 772, y: 96 },
-      { x: 824, y: 104 }, { x: 876, y: 100 }, { x: 928, y: 108 }, { x: 980, y: 98 }
+      // Sol anahtarından (x~390..455) sonra başlar, 12 nota eşit aralık (35.6 px)
+      { x: 478, y: 108 }, { x: 514, y: 100 }, { x: 549, y: 106 }, { x: 585, y: 96 },
+      { x: 620, y: 104 }, { x: 656, y: 98 }, { x: 692, y: 108 }, { x: 727, y: 96 },
+      { x: 763, y: 104 }, { x: 798, y: 100 }, { x: 834, y: 108 }, { x: 870, y: 98 }
     ],
     // Ispanak: sol pencerenin pervazı (2. ve 1. kat)
     spinachSpots: [{ x: 252, y: 402 }, { x: 252, y: 504 }],
