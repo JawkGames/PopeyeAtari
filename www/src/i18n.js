@@ -110,6 +110,13 @@ window.I18N = (() => {
   };
   Object.entries(v54Ice).forEach(([l, v]) => { if (strings[l]) strings[l].catchIce = v; });
   Object.entries(v54Gem).forEach(([l, v]) => { if (strings[l]) strings[l].catchGems = v; });
+  // v0.056: 7-8-9. bölümler (çiçek, inci, çark — 17 dil)
+  Object.keys(strings).forEach((l) => {
+    const base = (strings[l].catch || 'POPEYE!!\nCATCH ♥').replace('♥', '');
+    strings[l].catchFlowers = base + '🌺';
+    strings[l].catchPearls = base + '🫧';
+    strings[l].catchGears = base + '⚙';
+  });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

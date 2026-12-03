@@ -60,6 +60,36 @@ window.COLLECTIBLE_TYPES = {
     color: '#ff6b81',
     catchKey: 'catchGems',
     breakEffect: 'splash'
+  },
+  flower: {
+    textures: ['flower_0', 'flower_1', 'flower_2'],
+    anim: null,
+    hudIcon: 'flower_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#ff9ff3',
+    catchKey: 'catchFlowers',
+    breakEffect: 'splash'
+  },
+  pearl: {
+    textures: ['pearl_0', 'pearl_1', 'pearl_2'],
+    anim: null,
+    hudIcon: 'pearl_0',
+    dropSize: 25,
+    slotSize: 25,
+    color: '#70e1ff',
+    catchKey: 'catchPearls',
+    breakEffect: 'splash'
+  },
+  gear: {
+    textures: ['gear_0', 'gear_1', 'gear_2'],
+    anim: null,
+    hudIcon: 'gear_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#ffd32a',
+    catchKey: 'catchGears',
+    breakEffect: 'splash'
   }
 };
 
@@ -299,6 +329,117 @@ window.LEVEL_DATA = {
       { xTop: 162, yTop: 472, xBot: 288, yBot: 616 },
       { xTop: 1118, yTop: 472, xBot: 992, yBot: 616 },
       { xTop: 640, yTop: 332, xBot: 640, yBot: 616 }
+    ]
+  },
+  7: {
+    // v0.056 Ekstra 7. Bölüm: Tropikal Orman / Ağaç Evi Köprüleri
+    // Safinaz çiçek/ananas atar; 12 yuva doldukça üstteki dev lotus çiçeği açar.
+    // Özel mekanik: Tamtam Davulu (bongo) — yumrukla mermileri patlatır + 4 sn mini güç verir.
+    bgKey: 'bg_level7',
+    collectibleType: 'flower',
+    collectionMode: 'emblem',
+    emblem: { x: 640, y: 98, key: 'lotus_glow', spin: false },
+    bongo: { x: 640, y: 354, cooldown: 18, powerSec: 4 },
+    waterY: 656,
+    oliveY: 224,
+    oliveBounds: [460, 820],
+    playerSpawn: { x: 640, y: 622 },
+    blutoSpawn: { x: 350, y: 486 },
+    hasHag: true,
+    hasVulture: true,
+    spinachSpots: [{ x: 420, y: 460 }, { x: 860, y: 460 }],
+    heartSlots: [
+      { x: 112, y: 120 }, { x: 162, y: 120 }, { x: 212, y: 120 }, { x: 262, y: 120 }, { x: 312, y: 120 }, { x: 362, y: 120 },
+      { x: 918, y: 120 }, { x: 968, y: 120 }, { x: 1018, y: 120 }, { x: 1068, y: 120 }, { x: 1118, y: 120 }, { x: 1168, y: 120 }
+    ],
+    platforms: [
+      { id: 'f4', y: 224, x1: 445, x2: 835 },
+      { id: 'f3', y: 356, x1: 278, x2: 1002 },
+      { id: 'f2', y: 486, x1: -50, x2: 1330 },
+      { id: 'f1', y: 622, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 452, yTop: 224, xBot: 328, yBot: 356 },
+      { xTop: 828, yTop: 224, xBot: 952, yBot: 356 },
+      { xTop: 282, yTop: 356, xBot: 162, yBot: 486 },
+      { xTop: 998, yTop: 356, xBot: 1118, yBot: 486 },
+      { xTop: 140, yTop: 486, xBot: 268, yBot: 622 },
+      { xTop: 1140, yTop: 486, xBot: 1012, yBot: 622 },
+      { xTop: 640, yTop: 486, xBot: 640, yBot: 622 }
+    ]
+  },
+  8: {
+    // v0.056 Ekstra 8. Bölüm: Batık Atlantis Tapınağı
+    // Safinaz inciler atar; 12 yuva doldukça Poseidon üç dişli mızrağı parlar.
+    // Özel mekanik: Su Geyser Vanası (geyser) — yumrukla Kabasakal'ı nakavt eder ve mermileri temizler.
+    bgKey: 'bg_level8',
+    collectibleType: 'pearl',
+    collectionMode: 'emblem',
+    emblem: { x: 640, y: 104, key: 'trident_glow', spin: false },
+    geyser: { x: 640, y: 304, cooldown: 18 },
+    waterY: 660,
+    oliveY: 168,
+    oliveBounds: [440, 840],
+    playerSpawn: { x: 640, y: 626 },
+    blutoSpawn: { x: 350, y: 464 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: false,
+    spinachSpots: [{ x: 372, y: 438 }, { x: 908, y: 438 }],
+    heartSlots: [
+      { x: 245, y: 115 }, { x: 285, y: 115 }, { x: 325, y: 115 }, { x: 365, y: 115 }, { x: 405, y: 115 }, { x: 445, y: 115 },
+      { x: 835, y: 115 }, { x: 875, y: 115 }, { x: 915, y: 115 }, { x: 955, y: 115 }, { x: 995, y: 115 }, { x: 1035, y: 115 }
+    ],
+    platforms: [
+      { id: 'f4', y: 168, x1: 420, x2: 860 },
+      { id: 'f3', y: 306, x1: -50, x2: 1330 },
+      { id: 'f2', y: 464, x1: -50, x2: 1330 },
+      { id: 'f1', y: 626, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 424, yTop: 168, xBot: 300, yBot: 306 },
+      { xTop: 856, yTop: 168, xBot: 980, yBot: 306 },
+      { xTop: 112, yTop: 306, xBot: 266, yBot: 464 },
+      { xTop: 1168, yTop: 306, xBot: 1014, yBot: 464 },
+      { xTop: 78, yTop: 464, xBot: 224, yBot: 626 },
+      { xTop: 1202, yTop: 464, xBot: 1056, yBot: 626 },
+      { xTop: 640, yTop: 464, xBot: 640, yBot: 626 }
+    ]
+  },
+  9: {
+    // v0.056 Ekstra 9. Bölüm (Büyük Final): Gökyüzü Zeplini
+    // Safinaz altın çarklar atar; 12 yuva doldukça zeplin çekirdek çarkı parlayarak döner.
+    // Özel mekanik: Buhar Vanası (steamValve) — yumrukla tüm düşmanları 6 sn dondurur + mermileri yok eder.
+    bgKey: 'bg_level9',
+    collectibleType: 'gear',
+    collectionMode: 'emblem',
+    emblem: { x: 640, y: 175, key: 'gear_0', spin: true },
+    steamValve: { x: 465, y: 454, cooldown: 16, stunSec: 6 },
+    waterY: 654,
+    oliveY: 282,
+    oliveBounds: [365, 915],
+    playerSpawn: { x: 640, y: 616 },
+    blutoSpawn: { x: 840, y: 486 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: true,
+    spinachSpots: [{ x: 140, y: 458 }, { x: 1140, y: 458 }],
+    heartSlots: [
+      { x: 92, y: 205 }, { x: 136, y: 205 }, { x: 180, y: 205 }, { x: 224, y: 205 }, { x: 268, y: 205 }, { x: 312, y: 205 },
+      { x: 968, y: 205 }, { x: 1012, y: 205 }, { x: 1056, y: 205 }, { x: 1100, y: 205 }, { x: 1144, y: 205 }, { x: 1188, y: 205 }
+    ],
+    platforms: [
+      { id: 'f3a', y: 356, x1: 0, x2: 332 },
+      { id: 'f3b', y: 356, x1: 948, x2: 1280 },
+      { id: 'f2',  y: 486, x1: -50, x2: 1330 },
+      { id: 'f1',  y: 616, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 118, yTop: 356, xBot: 238, yBot: 486 },
+      { xTop: 1162, yTop: 356, xBot: 1042, yBot: 486 },
+      { xTop: 94, yTop: 486, xBot: 204, yBot: 616 },
+      { xTop: 1186, yTop: 486, xBot: 1076, yBot: 616 },
+      { xTop: 640, yTop: 486, xBot: 640, yBot: 616 }
     ]
   }
 };

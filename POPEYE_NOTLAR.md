@@ -1,6 +1,11 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.055`
+- **Sürüm:** `v0.056`
+- **Değişiklik Notu (v0.056 — Ekstra 7, 8 ve 9. Bölümler):**
+  - **7. Bölüm — Tropikal Orman / Ağaç Evi (`LEVEL_DATA[7]`, `level7.jpg`, PC kısayol `7`):** Çiçek/ananas (`flower_0..2`), üstte açan dev lotus (`lotus_glow`), özel mekanik **Tamtam Davulu** (`bongo`, yumrukla mermileri patlatır + 4 sn mini güç verir, `sfx_bongo_boom`).
+  - **8. Bölüm — Batık Atlantis Tapınağı (`LEVEL_DATA[8]`, `level8.jpg`, PC kısayol `8`):** İnci (`pearl_0..2`), parlayan Poseidon mızrağı (`trident_glow`), özel mekanik **Su Geyser Vanası** (`geyser`, yumrukla Kabasakal'ı nakavt eder ve mermileri temizler, `sfx_geyser_whoosh`). Cadı 1. turda da aktif.
+  - **9. Bölüm — Gökyüzü Zeplini (`LEVEL_DATA[9]`, `level9.jpg`, PC kısayol `9`):** Altın çark (`gear_0..2`), dönen zeplin çekirdek çarkı, özel mekanik **Buhar Vanası** (`steamValve`, yumrukla tüm düşmanları 6 sn dondurur + mermileri yok eder, `sfx_steam_blast`). Cadı + Kabasakal + Akbaba aktif.
+  - **Yeni 8-bit chiptune sesler:** `music_level7..9`, `music_clear7..9`, `bongo_boom`, `geyser_whoosh`, `steam_blast`. 17 dilde `catchFlowers`, `catchPearls`, `catchGears` eklendi. `IntermissionScene` artık 9 bölüm sonunda çalışır.
 - **Değişiklik Notu (v0.055):** 4. bölüm (Deniz Feneri) için kullanıcının şeffaf PNG trabzan seti piksel eşleştirme ile hizalanıp 2 katmana ayrıldı: `l4_handrails.png` (sol/sağ üst merdiven trabzanları — tırmanırken `depth: 25`, normalde `depth: 5`) ve `l4_top_rail.png` (Safinaz'ın balkon korkuluğu — önünde `depth: 18`). Safinaz balkon zeminine tam basacak şekilde yukarı (`oliveY: 186`, `oliveBounds: [576, 706]`) alındı.
 - **Değişiklik Notu (v0.054 — 4. Bölüm Kenar Temizliği + Ekstra 5. ve 6. Bölümler):**
   - **4. Bölüm temizliği:** `star_0..2`, `bulb_off`, `bulb_on` kenarlarındaki beyaz hareler 5 geçişli agresif defringe ile sıfırlandı.

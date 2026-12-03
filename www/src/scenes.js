@@ -14,6 +14,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('bg_level4', 'assets/bg/level4.jpg');
     this.load.image('bg_level5', 'assets/bg/level5.jpg');
     this.load.image('bg_level6', 'assets/bg/level6.jpg');
+    this.load.image('bg_level7', 'assets/bg/level7.jpg');
+    this.load.image('bg_level8', 'assets/bg/level8.jpg');
+    this.load.image('bg_level9', 'assets/bg/level9.jpg');
 
     this.load.image('btn_up', 'assets/ui/btn_up.png');
     this.load.image('btn_down', 'assets/ui/btn_down.png');
@@ -82,7 +85,10 @@ window.BootScene = class BootScene extends Phaser.Scene {
       'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'popeye_face_0', 'popeye_face_1',
       'star_0', 'star_1', 'star_2', 'bell_0', 'bell_ring', 'shockwave', 'bulb_off', 'bulb_on', 'beacon_glow',
       'ice_0', 'ice_1', 'ice_2', 'frost_lever_0', 'frost_lever_1', 'frost_wave', 'aurora_glow', 'ice_cube',
-      'gem_0', 'gem_1', 'gem_2', 'cannon_0', 'cannon_fire', 'cannonball', 'chest_closed', 'chest_open']
+      'gem_0', 'gem_1', 'gem_2', 'cannon_0', 'cannon_fire', 'cannonball', 'chest_closed', 'chest_open',
+      'flower_0', 'flower_1', 'flower_2', 'bongo_0', 'bongo_hit', 'lotus_glow',
+      'pearl_0', 'pearl_1', 'pearl_2', 'geyser_0', 'geyser_burst', 'trident_glow',
+      'gear_0', 'gear_1', 'gear_2', 'steam_valve_0']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
@@ -212,6 +218,9 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-FIVE', () => this.scene.start('GameScene', { level: 5, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-SIX', () => this.scene.start('GameScene', { level: 6, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-SEVEN', () => this.scene.start('GameScene', { level: 7, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-EIGHT', () => this.scene.start('GameScene', { level: 8, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-NINE', () => this.scene.start('GameScene', { level: 9, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
     }
   }
 };
@@ -341,6 +350,30 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.cannonSprite.setScale(62 / this.cannonSprite.height);
     }
 
+    // 7-8-9. bölümler ortak parlayan amblem (lotus / Poseidon mızrağı / dönen altın çark)
+    this.emblemSprite = null;
+    if (this.levelDef.collectionMode === 'emblem' && this.levelDef.emblem) {
+      const em = this.levelDef.emblem;
+      this.emblemSprite = this.add.image(em.x, em.y, em.key).setDepth(13).setAlpha(0.18).setScale(0.35);
+      if (em.spin) this.tweens.add({ targets: this.emblemSprite, angle: 360, duration: 5000, repeat: -1 });
+    }
+    // 7. bölüm Tamtam Davulu, 8. bölüm Su Geyser Vanası, 9. bölüm Buhar Vanası
+    this.bongoSprite = null; this.bongoCooldown = 0;
+    if (this.levelDef.bongo) {
+      this.bongoSprite = this.add.image(this.levelDef.bongo.x, this.levelDef.bongo.y, 'bongo_0').setOrigin(0.5, 1).setDepth(16);
+      this.bongoSprite.setScale(58 / this.bongoSprite.height);
+    }
+    this.geyserSprite = null; this.geyserCooldown = 0;
+    if (this.levelDef.geyser) {
+      this.geyserSprite = this.add.image(this.levelDef.geyser.x, this.levelDef.geyser.y, 'geyser_0').setOrigin(0.5, 1).setDepth(16);
+      this.geyserSprite.setScale(58 / this.geyserSprite.height);
+    }
+    this.steamSprite = null; this.steamCooldown = 0;
+    if (this.levelDef.steamValve) {
+      this.steamSprite = this.add.image(this.levelDef.steamValve.x, this.levelDef.steamValve.y, 'steam_valve_0').setOrigin(0.5, 0.5).setDepth(16);
+      this.steamSprite.setScale(56 / this.steamSprite.height);
+    }
+
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
     this.bluto = new window.BlutoEnemy(this, this.levelDef.blutoSpawn.x, this.levelDef.blutoSpawn.y, this.levelDef, speedScale);
     this.olive = new window.OliveManager(this, this.levelDef, (sx, sy) => this.handleItemSunk(sx, sy));
@@ -414,6 +447,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-FIVE', () => this.scene.start('GameScene', { level: 5, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-SIX', () => this.scene.start('GameScene', { level: 6, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-SEVEN', () => this.scene.start('GameScene', { level: 7, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-EIGHT', () => this.scene.start('GameScene', { level: 8, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-NINE', () => this.scene.start('GameScene', { level: 9, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
     }
 
     // Bölüm başı yazısı
@@ -555,6 +591,18 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.cannonCooldown > 0) {
       this.cannonCooldown -= dt;
       if (this.cannonCooldown <= 0 && this.cannonSprite) this.cannonSprite.setAlpha(1);
+    }
+    if (this.bongoCooldown > 0) {
+      this.bongoCooldown -= dt;
+      if (this.bongoCooldown <= 0 && this.bongoSprite) this.bongoSprite.setAlpha(1);
+    }
+    if (this.geyserCooldown > 0) {
+      this.geyserCooldown -= dt;
+      if (this.geyserCooldown <= 0 && this.geyserSprite) this.geyserSprite.setAlpha(1);
+    }
+    if (this.steamCooldown > 0) {
+      this.steamCooldown -= dt;
+      if (this.steamCooldown <= 0 && this.steamSprite) this.steamSprite.setAlpha(1);
     }
     if (this.freezeTimer > 0) {
       this.freezeTimer -= dt;
@@ -822,6 +870,67 @@ window.GameScene = class GameScene extends Phaser.Scene {
       }
     }
 
+    // 7. bölüm Tamtam Davulu: yumrukla tüm mermileri patlatır + Popeye'ye 4 sn mini güç verir
+    if (this.bongoSprite && this.bongoCooldown <= 0) {
+      const bg = this.levelDef.bongo;
+      if (Math.hypot(bg.x - px, (bg.y - 24) - py) < 88) {
+        this.bongoCooldown = bg.cooldown;
+        this.bongoSprite.setTexture('bongo_hit').setAlpha(0.6);
+        this.bongoSprite.setScale(62 / this.bongoSprite.height);
+        window.AudioManager.play(this, 'sfx_bongo_boom', 0.85);
+        this.time.delayedCall(500, () => {
+          if (this.bongoSprite) { this.bongoSprite.setTexture('bongo_0'); this.bongoSprite.setScale(58 / this.bongoSprite.height); }
+        });
+        const sw = this.add.image(bg.x, bg.y - 24, 'shockwave').setDepth(42).setScale(0.25).setAlpha(0.9);
+        this.tweens.add({ targets: sw, scale: 6.5, alpha: 0, duration: 600, ease: 'Cubic.easeOut', onComplete: () => sw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) { this.projectiles.destroyAt(i, true); this.addScore(100); }
+        this.player.activateSpinach(bg.powerSec);
+        this.syncMusic();
+        this.addScore(250);
+        this.showPopup(bg.x, bg.y - 54, '+250', '#ff9ff3');
+      }
+    }
+
+    // 8. bölüm Su Geyser Vanası: yumrukla dev su sütunu fışkırır, Kabasakal'ı nakavt eder ve mermileri temizler
+    if (this.geyserSprite && this.geyserCooldown <= 0) {
+      const gy = this.levelDef.geyser;
+      if (Math.hypot(gy.x - px, (gy.y - 24) - py) < 88) {
+        this.geyserCooldown = gy.cooldown;
+        this.geyserSprite.setTexture('geyser_burst').setAlpha(0.65);
+        this.geyserSprite.setScale(68 / this.geyserSprite.height);
+        window.AudioManager.play(this, 'sfx_geyser_whoosh', 0.85);
+        this.time.delayedCall(650, () => {
+          if (this.geyserSprite) { this.geyserSprite.setTexture('geyser_0'); this.geyserSprite.setScale(58 / this.geyserSprite.height); }
+        });
+        const fw = this.add.image(gy.x, gy.y - 24, 'frost_wave').setDepth(42).setScale(0.25).setAlpha(0.9);
+        this.tweens.add({ targets: fw, scale: 7.0, alpha: 0, duration: 640, ease: 'Cubic.easeOut', onComplete: () => fw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) { this.projectiles.destroyAt(i, true); this.addScore(100); }
+        if (this.bluto.active && this.bluto.knockOut(gy.x)) {
+          this.addScore(400);
+          this.showPopup(this.bluto.x, this.bluto.y - 68, '+400', '#70e1ff');
+        }
+      }
+    }
+
+    // 9. bölüm Buhar Vanası: yumrukla tüm düşmanları 6 sn dondurur + mermileri yok eder
+    if (this.steamSprite && this.steamCooldown <= 0) {
+      const sv = this.levelDef.steamValve;
+      if (Math.hypot(sv.x - px, sv.y - py) < 88) {
+        this.steamCooldown = sv.cooldown;
+        this.freezeTimer = sv.stunSec;
+        this.steamSprite.setAlpha(0.55);
+        window.AudioManager.play(this, 'sfx_steam_blast', 0.85);
+        this.tweens.add({ targets: this.steamSprite, angle: 360, duration: 500 });
+        const sw = this.add.image(sv.x, sv.y, 'shockwave').setDepth(42).setScale(0.25).setAlpha(0.95);
+        this.tweens.add({ targets: sw, scale: 7.5, alpha: 0, duration: 680, ease: 'Cubic.easeOut', onComplete: () => sw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) { this.projectiles.destroyAt(i, true); this.addScore(100); }
+        this.bluto.sprite.setTint(0xffd32a);
+        for (const ex of this.extraEnemies) ex.sprite.setTint(0xffd32a);
+        this.addScore(400);
+        this.showPopup(sv.x, sv.y - 44, '+400', '#ffd32a');
+      }
+    }
+
     // 2. bölüm tahterevalli (Wimpy): atlamak için tahterevallinin yanında yumruk atmak gerekir
     if (this.levelDef.seesaw && this.seesawCooldown <= 0 && this.player.state === 'ground') {
       if (Math.hypot(this.levelDef.seesaw.x - this.player.x, this.levelDef.seesaw.y - this.player.y) < 62) {
@@ -1051,6 +1160,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.chestSprite.setScale(74 / this.chestSprite.height);
       }
       this.tweens.add({ targets: this.chestSprite, scaleY: this.chestSprite.scaleY * 1.18, duration: 140, yoyo: true });
+    }
+    if (this.levelDef.collectionMode === 'emblem' && this.emblemSprite) {
+      const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
+      this.tweens.add({ targets: this.emblemSprite, alpha: 0.25 + frac * 0.75, scale: 0.4 + frac * 0.65, duration: 280 });
     }
     const slots = this.levelDef.heartSlots;
     if (!slots || index < 0 || index >= slots.length) return;
