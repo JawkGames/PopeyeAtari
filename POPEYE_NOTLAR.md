@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.057`
+- **Değişiklik Notu (v0.058):** PC test tuşları tek tablodan (`scenes.js` `LEVEL_KEYS` + `bindLevelKeys`): 1-9 rakam, 10. bölüm E, 11 R, 12 T, 13 Y, 14 U, 15 I, 16 O, 17 P; bölüm sayısı LEVEL_DATA'dan. 10-12. bölümün 16 sprite'ının beyaz arka planı silindi.
 - **Değişiklik Notu (v0.057 — Ekstra 10, 11 ve 12. Bölümler + Müzik Düzenlemesi):**
   - **Müzik düzenlemesi:** İlk 3 bölümde (`LEVEL_DATA[1..3]`) bölüm müziği kaldırıldı (`musicKey: null`, yalnızca oyun efektleri/ıspanak/batma çalar). İlk 3 bölümün müzikleri (`music_level1..3`, `music_clear1..3`) son 3 bölüme (10, 11, 12) atandı.
   - **10. Bölüm — Antik Mısır Limanı (`LEVEL_DATA[10]`, `level10.jpg`, PC kısayol `0`):** Mısır hazineleri (`egypt_0..2`), üstte parlayan Güneş Diski (`sun_emblem`), özel mekanik **Güneş Obeliski** (`obelisk`, yumrukla mermileri patlatır + 4 sn mini güç verir). Müzik: `music_level1`.

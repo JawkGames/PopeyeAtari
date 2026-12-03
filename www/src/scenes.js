@@ -1,3 +1,14 @@
+// PC testi: bölüme atlama tuşları. 1-9 rakam, 10. bölümden sonra klavyenin üst sırası (E R T Y U I O P).
+// Bölüm sayısı LEVEL_DATA'dan gelir; yeni bölüm eklenince tuş kendiliğinden atanır. Android uygulamasında kapalı.
+window.LEVEL_KEYS = ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'];
+window.bindLevelKeys = (scene, dataFor) => {
+  if (window.GAME_CONFIG.isAndroidBuild || !scene.input.keyboard) return;
+  const count = Object.keys(window.LEVEL_DATA).length;
+  window.LEVEL_KEYS.slice(0, count).forEach((k, i) => {
+    scene.input.keyboard.on('keydown-' + k, () => scene.scene.start('GameScene', dataFor(i + 1)));
+  });
+};
+
 window.BootScene = class BootScene extends Phaser.Scene {
   constructor() { super('BootScene'); }
 
@@ -217,20 +228,8 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       ver.setPosition(s.W - 12, 72);
     });
 
-    if (!window.GAME_CONFIG.isAndroidBuild) {
-      this.input.keyboard.on('keydown-ONE', () => this.scene.start('GameScene', { level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: true }));
-      this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-FIVE', () => this.scene.start('GameScene', { level: 5, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-SIX', () => this.scene.start('GameScene', { level: 6, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-SEVEN', () => this.scene.start('GameScene', { level: 7, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-EIGHT', () => this.scene.start('GameScene', { level: 8, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-NINE', () => this.scene.start('GameScene', { level: 9, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-ZERO', () => this.scene.start('GameScene', { level: 10, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-MINUS', () => this.scene.start('GameScene', { level: 11, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-PLUS', () => this.scene.start('GameScene', { level: 12, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
-    }
+    // PC testi: bölüme atlama tuşları (ortak tablo LEVEL_KEYS, uygulamada kapalı)
+    window.bindLevelKeys(this, (level) => ({ level, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: level === 1 }));
   }
 };
 
@@ -465,20 +464,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.cursors = this.input.keyboard.createCursorKeys();
     this.wasd = this.input.keyboard.addKeys('W,A,S,D,SPACE');
 
-    if (!window.GAME_CONFIG.isAndroidBuild) {
-      this.input.keyboard.on('keydown-ONE', () => this.scene.start('GameScene', { level: 1, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-FIVE', () => this.scene.start('GameScene', { level: 5, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-SIX', () => this.scene.start('GameScene', { level: 6, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-SEVEN', () => this.scene.start('GameScene', { level: 7, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-EIGHT', () => this.scene.start('GameScene', { level: 8, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-NINE', () => this.scene.start('GameScene', { level: 9, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-ZERO', () => this.scene.start('GameScene', { level: 10, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-MINUS', () => this.scene.start('GameScene', { level: 11, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-      this.input.keyboard.on('keydown-PLUS', () => this.scene.start('GameScene', { level: 12, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
-    }
+    window.bindLevelKeys(this, (level) => ({ level, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
 
     // Bölüm başı yazısı
     const intro = this.add.text(640, 300, `${window.I18N.t('level')} ${this.levelNum}`, {
