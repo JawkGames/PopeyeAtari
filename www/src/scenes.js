@@ -72,6 +72,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('l3_mover', 'assets/sprites/l3_mover.png');
     this.load.image('l3_handrails', 'assets/sprites/l3_handrails.png');
     this.load.image('l3_top_rail', 'assets/sprites/l3_top_rail.png');
+    this.load.image('l4_handrails', 'assets/sprites/l4_handrails.png');
+    this.load.image('l4_top_rail', 'assets/sprites/l4_top_rail.png');
 
     // v0.029: orijinal Nintendo Popeye eksik sprite'ları (notalar, H-E-L-P, şişe, merdiven basamağı, porte, Wimpy, Swee'Pea, Bernard, ara sahne)
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',

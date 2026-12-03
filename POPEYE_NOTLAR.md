@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.054`
+- **Sürüm:** `v0.055`
+- **Değişiklik Notu (v0.055):** 4. bölüm (Deniz Feneri) için kullanıcının şeffaf PNG trabzan seti piksel eşleştirme ile hizalanıp 2 katmana ayrıldı: `l4_handrails.png` (sol/sağ üst merdiven trabzanları — tırmanırken `depth: 25`, normalde `depth: 5`) ve `l4_top_rail.png` (Safinaz'ın balkon korkuluğu — önünde `depth: 18`). Safinaz balkon zeminine tam basacak şekilde yukarı (`oliveY: 186`, `oliveBounds: [576, 706]`) alındı.
 - **Değişiklik Notu (v0.054 — 4. Bölüm Kenar Temizliği + Ekstra 5. ve 6. Bölümler):**
   - **4. Bölüm temizliği:** `star_0..2`, `bulb_off`, `bulb_on` kenarlarındaki beyaz hareler 5 geçişli agresif defringe ile sıfırlandı.
   - **Yeni 5. Bölüm — Buzul Liman / Kutup Işıkları (`LEVEL_DATA[5]`, `level5.jpg`, PC kısayol `5`):** Safinaz buz kristalleri (`ice_0..2`) atar; 12 yuva doldukça üstteki kutup ışıkları (`aurora_glow`) parlar. Özel mekanik: **Buz Çapası (`frostLever`, `x:468 y:318`)** — yumruk atınca `sfx_frost_blast` + `frost_wave` yayılır, tüm düşmanları `6` sn buz küpünde (`ice_cube`) dondurur (`+300`, bekleme `20` sn). Cadı kadın (`hasHagAlways: true`) 1. turdan itibaren kuru kafa atar.

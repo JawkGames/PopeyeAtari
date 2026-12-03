@@ -194,13 +194,15 @@ window.LEVEL_DATA = {
     // Safinaz yıldız kristalleri atar; toplandıkça 12 enerji lambası yanar ve fener projektörü parlar.
     // Özel mekanik: Altın Gemi Çanı (bell) — yumruk atınca şok dalgası tüm mermileri patlatır, Kabasakal'ı 5 sn sersemletir.
     bgKey: 'bg_level4',
+    handrailsKey: 'l4_handrails',
+    topRailKey: 'l4_top_rail',
     collectibleType: 'star',
     collectionMode: 'beacon',
     beacon: { x: 640, y: 126 },
     bell: { x: 865, y: 215, cooldown: 18, stunSec: 5 },
     waterY: 640,
-    oliveY: 196,
-    oliveBounds: [565, 715],
+    oliveY: 186,
+    oliveBounds: [576, 706],
     playerSpawn: { x: 640, y: 590 },
     blutoSpawn: { x: 340, y: 428 },
     hasHag: true,
