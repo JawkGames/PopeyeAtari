@@ -11,6 +11,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('bg_level1', 'assets/bg/level1.jpg');
     this.load.image('bg_level2', 'assets/bg/level2.jpg');
     this.load.image('bg_level3', 'assets/bg/level3.jpg');
+    this.load.image('bg_level4', 'assets/bg/level4.jpg');
 
     this.load.image('btn_up', 'assets/ui/btn_up.png');
     this.load.image('btn_down', 'assets/ui/btn_down.png');
@@ -74,7 +75,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
       'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
       'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff', 'bonus_heart', 'alert_badge',
-      'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'popeye_face_0', 'popeye_face_1']
+      'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'popeye_face_0', 'popeye_face_1',
+      'star_0', 'star_1', 'star_2', 'bell_0', 'bell_ring', 'shockwave', 'bulb_off', 'bulb_on', 'beacon_glow']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
@@ -201,6 +203,7 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-ONE', () => this.scene.start('GameScene', { level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: true }));
       this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
     }
   }
 };
@@ -223,9 +226,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
   }
 
   create() {
-    const mapIdx = ((this.levelNum - 1) % 3) + 1;
+    const totalStages = Object.keys(window.LEVEL_DATA).length;
+    this.totalStages = totalStages;
+    const mapIdx = ((this.levelNum - 1) % totalStages) + 1;
     this.mapIdx = mapIdx;
-    this.loop = Math.floor((this.levelNum - 1) / 3);          // kaçıncı tur (0 = ilk tur)
+    this.loop = Math.floor((this.levelNum - 1) / totalStages);          // kaçıncı tur (0 = ilk tur)
     const speedScale = 1 + this.loop * 0.22;
     const rawDef = window.LEVEL_DATA[mapIdx];
     // Kopya al: 3. bölümde rescueLadder tamamlanınca sadece bu koşuda eklensin
@@ -267,6 +272,32 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const lp = this.levelDef.ladderPiecePos;
       this.ladderReveal = this.add.image(lp.x, lp.y, 'l3_ladder_piece')
         .setOrigin(0, 0).setDisplaySize(lp.w, lp.h).setDepth(6).setVisible(false);
+    }
+    // 4. bölüm (Deniz Feneri): 12 enerji lambası + tepedeki fener ışığı + Altın Gemi Çanı
+    this.beaconBulbs = [];
+    this.beaconGlow = null;
+    this.beaconBeam = null;
+    this.beaconBeamR = null;
+    if (this.levelDef.collectionMode === 'beacon' && this.levelDef.beacon) {
+      const bc = this.levelDef.beacon;
+      this.beaconBeam = this.add.triangle(bc.x, bc.y, 0, 0, -480, -85, -480, 85, 0xffe875, 0)
+        .setOrigin(0, 0.5).setDepth(13);
+      this.beaconBeamR = this.add.triangle(bc.x, bc.y, 0, 0, 480, -85, 480, 85, 0xffe875, 0)
+        .setOrigin(0, 0.5).setDepth(13);
+      this.beaconGlow = this.add.image(bc.x, bc.y, 'beacon_glow').setDepth(14).setAlpha(0).setScale(0.18);
+      this.tweens.add({ targets: this.beaconGlow, angle: 360, duration: 9000, repeat: -1 });
+      (this.levelDef.heartSlots || []).forEach((pos) => {
+        const b = this.add.image(pos.x, pos.y, 'bulb_off').setDepth(14);
+        b.setScale(22 / b.height);
+        this.beaconBulbs.push(b);
+      });
+    }
+    this.bellSprite = null;
+    this.bellCooldown = 0;
+    if (this.levelDef.bell) {
+      const bl = this.levelDef.bell;
+      this.bellSprite = this.add.image(bl.x, bl.y, 'bell_0').setOrigin(0.5, 0.2).setDepth(16);
+      this.bellSprite.setScale(56 / this.bellSprite.height);
     }
 
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
@@ -339,6 +370,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-ONE', () => this.scene.start('GameScene', { level: 1, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
     }
 
     // Bölüm başı yazısı
@@ -469,6 +501,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     if (this.seesawCooldown > 0) this.seesawCooldown -= dt;
     if (this.punchBagCooldown > 0) this.punchBagCooldown -= dt;
+    if (this.bellCooldown > 0) {
+      this.bellCooldown -= dt;
+      if (this.bellCooldown <= 0 && this.bellSprite) this.bellSprite.setAlpha(1);
+    }
 
     const left = this.cursors.left.isDown || this.wasd.A.isDown || this.ui.touchState.left;
     const right = this.cursors.right.isDown || this.wasd.D.isDown || this.ui.touchState.right;
@@ -614,6 +650,37 @@ window.GameScene = class GameScene extends Phaser.Scene {
       if (this.bluto.knockOut(this.player.x)) {
         this.addScore(500);
         this.showPopup(this.bluto.x, this.bluto.y - 60, '+500', '#2ed573');
+      }
+    }
+
+    // 4. bölüm Altın Gemi Çanı: yumruk atınca şok dalgası tüm mermileri patlatır, Kabasakal'ı 5 sn sersemletir
+    if (this.bellSprite && this.bellCooldown <= 0) {
+      const bl = this.levelDef.bell;
+      if (Math.hypot(bl.x - px, bl.y - py) < 86) {
+        this.bellCooldown = bl.cooldown;
+        this.bellSprite.setTexture('bell_ring').setAlpha(0.55);
+        this.bellSprite.setScale(56 / this.bellSprite.height);
+        window.AudioManager.play(this, 'sfx_bell_gong', 0.85);
+        this.tweens.add({
+          targets: this.bellSprite, angle: { from: -16, to: 16 }, duration: 90, yoyo: true, repeat: 3,
+          onComplete: () => {
+            if (this.bellSprite) {
+              this.bellSprite.setAngle(0).setTexture('bell_0');
+              this.bellSprite.setScale(56 / this.bellSprite.height);
+            }
+          }
+        });
+        const sw = this.add.image(bl.x, bl.y + 12, 'shockwave').setDepth(42).setScale(0.25).setAlpha(0.95);
+        this.tweens.add({ targets: sw, scale: 7.5, alpha: 0, duration: 680, ease: 'Cubic.easeOut', onComplete: () => sw.destroy() });
+        for (let i = this.projectiles.items.length - 1; i >= 0; i--) {
+          this.projectiles.destroyAt(i, true);
+          this.addScore(100);
+        }
+        if (this.bluto.active && this.bluto.state !== 'bucketed') {
+          this.bluto.putBucketOnHead(bl.stunSec);
+          this.addScore(300);
+          this.showPopup(this.bluto.x, this.bluto.y - 68, '+300', '#ffd32a');
+        }
       }
     }
 
@@ -804,8 +871,25 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
-  // Toplanınca ekranda dolan yer: 1=ev pencereleri, 2=nota portesi, 3=orijinal 3D merdivenin aşağıdan yukarıya açılması
+  // Toplanınca ekranda dolan yer: 1=ev pencereleri, 2=nota portesi, 3=orijinal 3D merdiven, 4=fener lambaları + projektör
   placeCollectedItem(index, texKey) {
+    if (this.levelDef.collectionMode === 'beacon') {
+      const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
+      const bulb = this.beaconBulbs[index];
+      if (bulb) {
+        bulb.setTexture('bulb_on');
+        bulb.setScale(0.01);
+        this.tweens.add({ targets: bulb, scale: 24 / bulb.height, duration: 260, ease: 'Back.easeOut' });
+      }
+      if (this.beaconGlow) {
+        this.tweens.add({ targets: this.beaconGlow, alpha: 0.25 + frac * 0.75, scale: 0.25 + frac * 0.95, duration: 320 });
+      }
+      if (this.beaconBeam && this.beaconBeamR) {
+        this.beaconBeam.setAlpha(frac * 0.28);
+        this.beaconBeamR.setAlpha(frac * 0.28);
+      }
+      return;
+    }
     if (this.levelDef.collectionMode === 'ladder' && this.ladderReveal) {
       const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
       const w = this.ladderReveal.width;
@@ -850,8 +934,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const payload = {
         level: this.levelNum + 1, score: this.score + 500 + bonus, lives: this.lives, speedBoost: this.speedBoost
       };
-      // 3 bölüm bitince (her tur sonunda) klasik "Toot Toot" ara sahnesi!
-      if (this.mapIdx === 3) this.scene.start('IntermissionScene', payload);
+      // Tüm bölümler (1..4) bitince her tur sonunda klasik "Toot Toot" ara sahnesi!
+      if (this.mapIdx === this.totalStages) this.scene.start('IntermissionScene', payload);
       else this.scene.start('GameScene', payload);
     };
 
@@ -894,7 +978,8 @@ window.IntermissionScene = class IntermissionScene extends Phaser.Scene {
 
   init(data) {
     this.nextData = data;
-    this.roundNum = Math.floor(((data.level || 4) - 1) / 3) + 1;
+    const total = Object.keys(window.LEVEL_DATA).length || 4;
+    this.roundNum = Math.floor(((data.level || total + 1) - 1) / total) + 1;
   }
 
   create() {

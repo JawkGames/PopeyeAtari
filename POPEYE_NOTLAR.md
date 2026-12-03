@@ -1,6 +1,12 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.051`
+- **Sürüm:** `v0.053`
+- **Değişiklik Notu (v0.053 — Ekstra 4. Bölüm: Deniz Feneri / Lighthouse Harbor):**
+  - **Yeni 4. Bölüm (`levels.js` `LEVEL_DATA[4]`, `bg_level4` -> `assets/bg/level4.jpg`):** Gün batımı/alacakaranlık gökyüzünde 3D Pixar Deniz Feneri ve 3 katlı ahşap iskeleler (`f3:274`, `f2:428`, `f1:590`, `waterY:640`, 5 merdiven, `spinachSpots: 432/562 & 848/562`). PC test kısayolu: `4` tuşu (`keydown-FOUR`).
+  - **Toplanan nesne (`COLLECTIBLE_TYPES.star`):** Safinaz üst fener balkonundan (`oliveY:196`) 3 çeşit parlak yıldız kristali (`star_0..2`) atar. Toplandıkça üst köprüdeki 12 enerji lambası (`bulb_off` -> `bulb_on`) yanar ve fener odasındaki (`x:640, y:126`) dev fener lambası (`beacon_glow` + iki projektör huzmesi) kademeli olarak parlar.
+  - **Özel mekanik — Altın Gemi Çanı (`bell`, `x:865, y:215`):** Popeye çana yumruk atınca `sfx_bell_gong` çalar, ekrana altın şok dalgası (`shockwave`) yayılır, ekrandaki tüm mermileri anında patlatır (`+100`/mermi) ve Kabasakal'ı `5` sn sersemletir (`+300`, bekleme `18` sn).
+  - **Yeni 8-bit chiptune sesler:** `music_level4.mp3`, `music_clear4.mp3`, `bell_gong.mp3`.
+  - **17 dil:** `catchStars` anahtarı eklendi (`i18n.js`). `IntermissionScene` artık 4 bölüm tamamlanınca tur sonunda çalışır.
 - **Değişiklik Notu (v0.052):** 2. bölüm nota portesi küçültüldü ve görsel oranında (en 500, `staff.setScale`; eskisi 760x96 basık). Nota yuvaları anahtardan sonra x 478..870, 35.6 px aralık.
 - **Değişiklik Notu (v0.051):** 3. bölümdeki kayan platforma (`updateMover`) hareket süresiyle (`1.07` sn) birebir uyumlu özgün 8-bit mekanik kayma/makara sesi (`mover_slide.mp3` -> `sfx_mover_slide`) eklendi.
 - **Değişiklik Notu (v0.050):** Kayan platform küçültüldü: yüksekliği yandaki kirişle aynı (17 px, üstü y=321), eni 62 px; gidiş aralığı `xLeft 629` – `xRight 799` (f3a ucu 598, f3b başı 830).

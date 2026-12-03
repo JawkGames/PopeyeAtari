@@ -81,6 +81,16 @@ window.I18N = (() => {
   addV29('hi', 'पोपाय!!\nपकड़ो ♪', 'पोपाय!!\nबचाओ!', 'ऊपर चढ़ो!', 'पों! पों!', 'राउंड', 'जल्दी!');
   addV29('ar', 'باباي!!\nالتقط ♪', 'باباي!!\nالنجدة!', 'اصعد!', 'توت! توت!', 'جولة', 'أسرع!');
   addV29('ur', 'پوپائے!!\nپکڑو ♪', 'پوپائے!!\nمدد!', 'اوپر چڑھو!', 'توت! توت!', 'راؤنڈ', 'جلدی!');
+  // v0.052: 4. bölüm Deniz Feneri yıldızları (17 dil)
+  const v52 = {
+    en: 'POPEYE!!\nCATCH ★', tr: 'TEMEL REİS!!\nYAKALA ★', es: '¡¡POPEYE!!\n¡ATRAPA ★!',
+    pt: 'POPEYE!!\nPEGUE ★', de: 'POPEYE!!\nFANG ★', fr: 'POPEYE !!\nATTRAPE ★',
+    it: 'POPEYE!!\nPRENDI ★', ru: 'ПОПАЙ!!\nЛОВИ ★', el: 'ΠΟΠΑΪ!!\nΠΙΑΣΕ ★',
+    id: 'POPEYE!!\nTANGKAP ★', ms: 'POPEYE!!\nTANGKAP ★', fil: 'POPEYE!!\nSALUHIN ★',
+    af: 'POPEYE!!\nVANG ★', ko: '뽀빠이!!\n잡아 ★', hi: 'पोपाय!!\nपकड़ो ★',
+    ar: 'باباي!!\nالتقط ★', ur: 'پوپائے!!\nپکڑو ★'
+  };
+  Object.entries(v52).forEach(([l, v]) => { if (strings[l]) strings[l].catchStars = v; });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

@@ -30,6 +30,16 @@ window.COLLECTIBLE_TYPES = {
     color: '#ffd32a',
     catchKey: 'catchHelp',
     breakEffect: 'splash'
+  },
+  star: {
+    textures: ['star_0', 'star_1', 'star_2'],
+    anim: null,
+    hudIcon: 'star_0',
+    dropSize: 26,
+    slotSize: 22,
+    color: '#ffd32a',
+    catchKey: 'catchStars',
+    breakEffect: 'splash'
   }
 };
 
@@ -157,6 +167,43 @@ window.LEVEL_DATA = {
       { xTop: 1038, yTop: 324, xBot: 1131, yBot: 425 },
       { xTop: 1056, yTop: 425, xBot: 1149, yBot: 528 },
       { xTop: 1037, yTop: 528, xBot: 949, yBot: 615, autoEnter: 1 }
+    ]
+  },
+  4: {
+    // v0.052 Ekstra 4. Bölüm: Deniz Feneri (Lighthouse Harbor)
+    // Safinaz yıldız kristalleri atar; toplandıkça 12 enerji lambası yanar ve fener projektörü parlar.
+    // Özel mekanik: Altın Gemi Çanı (bell) — yumruk atınca şok dalgası tüm mermileri patlatır, Kabasakal'ı 5 sn sersemletir.
+    bgKey: 'bg_level4',
+    collectibleType: 'star',
+    collectionMode: 'beacon',
+    beacon: { x: 640, y: 126 },
+    bell: { x: 865, y: 215, cooldown: 18, stunSec: 5 },
+    waterY: 640,
+    oliveY: 196,
+    oliveBounds: [565, 715],
+    playerSpawn: { x: 640, y: 590 },
+    blutoSpawn: { x: 340, y: 428 },
+    hasHag: true,
+    hasVulture: true,
+    spinachSpots: [{ x: 432, y: 562 }, { x: 848, y: 562 }],
+    // Üst köprüde 6 sol + 6 sağ fener enerji lambası yuvası (başta bulb_off, toplandıkça bulb_on)
+    heartSlots: [
+      { x: 376, y: 248 }, { x: 412, y: 248 }, { x: 448, y: 248 },
+      { x: 484, y: 248 }, { x: 520, y: 248 }, { x: 556, y: 248 },
+      { x: 724, y: 248 }, { x: 760, y: 248 }, { x: 796, y: 248 },
+      { x: 832, y: 248 }, { x: 868, y: 248 }, { x: 904, y: 248 }
+    ],
+    platforms: [
+      { id: 'f3', y: 274, x1: 350, x2: 930 },
+      { id: 'f2', y: 428, x1: -50, x2: 1330 },   // THRU orta iskele
+      { id: 'f1', y: 590, x1: -50, x2: 1330 }    // THRU alt su-üstü iskele
+    ],
+    ladders: [
+      { xTop: 354, yTop: 274, xBot: 192, yBot: 428 },
+      { xTop: 926, yTop: 274, xBot: 1088, yBot: 428 },
+      { xTop: 105, yTop: 428, xBot: 256, yBot: 590 },
+      { xTop: 1175, yTop: 428, xBot: 1024, yBot: 590 },
+      { xTop: 640, yTop: 428, xBot: 640, yBot: 590 }
     ]
   }
 };
