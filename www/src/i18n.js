@@ -91,6 +91,25 @@ window.I18N = (() => {
     ar: 'باباي!!\nالتقط ★', ur: 'پوپائے!!\nپکڑو ★'
   };
   Object.entries(v52).forEach(([l, v]) => { if (strings[l]) strings[l].catchStars = v; });
+  // v0.054: 5. bölüm Buzul kristalleri ve 6. bölüm Korsan mücevherleri (17 dil)
+  const v54Ice = {
+    en: 'POPEYE!!\nCATCH ❄', tr: 'TEMEL REİS!!\nYAKALA ❄', es: '¡¡POPEYE!!\n¡ATRAPA ❄!',
+    pt: 'POPEYE!!\nPEGUE ❄', de: 'POPEYE!!\nFANG ❄', fr: 'POPEYE !!\nATTRAPE ❄',
+    it: 'POPEYE!!\nPRENDI ❄', ru: 'ПОПАЙ!!\nЛОВИ ❄', el: 'ΠΟΠΑΪ!!\nΠΙΑΣΕ ❄',
+    id: 'POPEYE!!\nTANGKAP ❄', ms: 'POPEYE!!\nTANGKAP ❄', fil: 'POPEYE!!\nSALUHIN ❄',
+    af: 'POPEYE!!\nVANG ❄', ko: '뽀빠이!!\n잡아 ❄', hi: 'पोपाय!!\nपकड़ो ❄',
+    ar: 'باباي!!\nالتقط ❄', ur: 'پوپائے!!\nپکڑو ❄'
+  };
+  const v54Gem = {
+    en: 'POPEYE!!\nCATCH 💎', tr: 'TEMEL REİS!!\nYAKALA 💎', es: '¡¡POPEYE!!\n¡ATRAPA 💎!',
+    pt: 'POPEYE!!\nPEGUE 💎', de: 'POPEYE!!\nFANG 💎', fr: 'POPEYE !!\nATTRAPE 💎',
+    it: 'POPEYE!!\nPRENDI 💎', ru: 'ПОПАЙ!!\nЛОВИ 💎', el: 'ΠΟΠΑΪ!!\nΠΙΑΣΕ 💎',
+    id: 'POPEYE!!\nTANGKAP 💎', ms: 'POPEYE!!\nTANGKAP 💎', fil: 'POPEYE!!\nSALUHIN 💎',
+    af: 'POPEYE!!\nVANG 💎', ko: '뽀빠이!!\n잡아 💎', hi: 'पोपाय!!\nपकड़ो 💎',
+    ar: 'باباي!!\nالتقط 💎', ur: 'پوپائے!!\nپکڑو 💎'
+  };
+  Object.entries(v54Ice).forEach(([l, v]) => { if (strings[l]) strings[l].catchIce = v; });
+  Object.entries(v54Gem).forEach(([l, v]) => { if (strings[l]) strings[l].catchGems = v; });
   const order = Object.keys(strings);
   const dev = (navigator.language || 'en').toLowerCase();
   const devLang = order.find((l) => dev === l || dev.startsWith(l + '-')) || (dev.startsWith('tl') ? 'fil' : 'en');

@@ -40,6 +40,26 @@ window.COLLECTIBLE_TYPES = {
     color: '#ffd32a',
     catchKey: 'catchStars',
     breakEffect: 'splash'
+  },
+  ice: {
+    textures: ['ice_0', 'ice_1', 'ice_2'],
+    anim: null,
+    hudIcon: 'ice_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#70e1ff',
+    catchKey: 'catchIce',
+    breakEffect: 'splash'
+  },
+  gem: {
+    textures: ['gem_0', 'gem_1', 'gem_2'],
+    anim: null,
+    hudIcon: 'gem_0',
+    dropSize: 26,
+    slotSize: 26,
+    color: '#ff6b81',
+    catchKey: 'catchGems',
+    breakEffect: 'splash'
   }
 };
 
@@ -204,6 +224,79 @@ window.LEVEL_DATA = {
       { xTop: 105, yTop: 428, xBot: 256, yBot: 590 },
       { xTop: 1175, yTop: 428, xBot: 1024, yBot: 590 },
       { xTop: 640, yTop: 428, xBot: 640, yBot: 590 }
+    ]
+  },
+  5: {
+    // v0.054 Ekstra 5. Bölüm: Buzul Liman / Kutup Işıkları (Arctic Frozen Harbor)
+    // Safinaz buz kristalleri atar; toplandıkça 12 yuva dolup kutup ışıkları parlar.
+    // Özel mekanik: Buz Çapası (frostLever) — yumruk atınca buz dalgası tüm düşmanları 6 sn dondurur.
+    bgKey: 'bg_level5',
+    collectibleType: 'ice',
+    collectionMode: 'aurora',
+    auroraPos: { x: 640, y: 78, w: 720 },
+    frostLever: { x: 468, y: 318, cooldown: 20, freezeSec: 6 },
+    waterY: 648,
+    oliveY: 222,
+    oliveBounds: [410, 910],
+    playerSpawn: { x: 640, y: 604 },
+    blutoSpawn: { x: 350, y: 472 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: false,
+    spinachSpots: [{ x: 560, y: 446 }, { x: 895, y: 325 }],
+    heartSlots: [
+      { x: 92, y: 122 }, { x: 146, y: 112 }, { x: 200, y: 122 }, { x: 254, y: 112 }, { x: 308, y: 122 }, { x: 362, y: 112 },
+      { x: 918, y: 112 }, { x: 972, y: 122 }, { x: 1026, y: 112 }, { x: 1080, y: 122 }, { x: 1134, y: 112 }, { x: 1188, y: 122 }
+    ],
+    platforms: [
+      { id: 'f4',  y: 222, x1: 392, x2: 932 },
+      { id: 'f3a', y: 350, x1: 205, x2: 525 },
+      { id: 'f3b', y: 350, x1: 742, x2: 1128 },
+      { id: 'f2',  y: 472, x1: -50, x2: 1330 },
+      { id: 'f1',  y: 604, x1: -50, x2: 1330 }
+    ],
+    ladders: [
+      { xTop: 396, yTop: 222, xBot: 282, yBot: 350 },
+      { xTop: 928, yTop: 222, xBot: 1044, yBot: 350 },
+      { xTop: 208, yTop: 350, xBot: 94, yBot: 472 },
+      { xTop: 72, yTop: 472, xBot: 194, yBot: 604 },
+      { xTop: 1206, yTop: 472, xBot: 1084, yBot: 604 },
+      { xTop: 640, yTop: 472, xBot: 640, yBot: 604 }
+    ]
+  },
+  6: {
+    // v0.054 Ekstra 6. Bölüm (Final): Cadı'nın Korsan Kalesi / Volkanik Ada
+    // Safinaz korsan mücevherleri atar; 12 yuva dolunca ortadaki hazine sandığı açılır.
+    // Özel mekanik: Korsan Topu (cannon) — yumruk atınca gülle fırlatır, mermileri ezer, Kabasakal'ı suya uçurur.
+    bgKey: 'bg_level6',
+    collectibleType: 'gem',
+    collectionMode: 'chest',
+    chestPos: { x: 640, y: 330 },
+    cannon: { x: 375, y: 470, dir: 1, cooldown: 15 },
+    waterY: 652,
+    oliveY: 186,
+    oliveBounds: [365, 915],
+    playerSpawn: { x: 640, y: 616 },
+    blutoSpawn: { x: 860, y: 472 },
+    hasHag: true,
+    hasHagAlways: true,
+    hasVulture: true,
+    spinachSpots: [{ x: 112, y: 444 }, { x: 1168, y: 444 }],
+    heartSlots: [
+      { x: 112, y: 266 }, { x: 158, y: 266 }, { x: 204, y: 266 }, { x: 250, y: 266 }, { x: 296, y: 266 }, { x: 342, y: 266 },
+      { x: 938, y: 266 }, { x: 984, y: 266 }, { x: 1030, y: 266 }, { x: 1076, y: 266 }, { x: 1122, y: 266 }, { x: 1168, y: 266 }
+    ],
+    platforms: [
+      { id: 'f3', y: 332, x1: 72, x2: 1208 },
+      { id: 'f2', y: 472, x1: 72, x2: 1208 },
+      { id: 'f1', y: 616, x1: 72, x2: 1208 }
+    ],
+    ladders: [
+      { xTop: 192, yTop: 332, xBot: 318, yBot: 472 },
+      { xTop: 1088, yTop: 332, xBot: 962, yBot: 472 },
+      { xTop: 162, yTop: 472, xBot: 288, yBot: 616 },
+      { xTop: 1118, yTop: 472, xBot: 992, yBot: 616 },
+      { xTop: 640, yTop: 332, xBot: 640, yBot: 616 }
     ]
   }
 };

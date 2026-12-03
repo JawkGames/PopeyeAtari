@@ -12,6 +12,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('bg_level2', 'assets/bg/level2.jpg');
     this.load.image('bg_level3', 'assets/bg/level3.jpg');
     this.load.image('bg_level4', 'assets/bg/level4.jpg');
+    this.load.image('bg_level5', 'assets/bg/level5.jpg');
+    this.load.image('bg_level6', 'assets/bg/level6.jpg');
 
     this.load.image('btn_up', 'assets/ui/btn_up.png');
     this.load.image('btn_down', 'assets/ui/btn_down.png');
@@ -76,7 +78,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
       'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
       'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff', 'bonus_heart', 'alert_badge',
       'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'popeye_face_0', 'popeye_face_1',
-      'star_0', 'star_1', 'star_2', 'bell_0', 'bell_ring', 'shockwave', 'bulb_off', 'bulb_on', 'beacon_glow']
+      'star_0', 'star_1', 'star_2', 'bell_0', 'bell_ring', 'shockwave', 'bulb_off', 'bulb_on', 'beacon_glow',
+      'ice_0', 'ice_1', 'ice_2', 'frost_lever_0', 'frost_lever_1', 'frost_wave', 'aurora_glow', 'ice_cube',
+      'gem_0', 'gem_1', 'gem_2', 'cannon_0', 'cannon_fire', 'cannonball', 'chest_closed', 'chest_open']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
   }
 
@@ -204,6 +208,8 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-FIVE', () => this.scene.start('GameScene', { level: 5, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-SIX', () => this.scene.start('GameScene', { level: 6, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost }));
     }
   }
 };
@@ -300,6 +306,39 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.bellSprite.setScale(56 / this.bellSprite.height);
     }
 
+    // 5. bölüm (Buzul Liman): Aurora ışıkları + Buz Çapası + donma sayacı
+    this.auroraSprite = null;
+    if (this.levelDef.collectionMode === 'aurora' && this.levelDef.auroraPos) {
+      const ap = this.levelDef.auroraPos;
+      this.auroraSprite = this.add.image(ap.x, ap.y, 'aurora_glow').setDepth(4).setAlpha(0.08);
+      this.auroraSprite.setDisplaySize(ap.w, 120);
+    }
+    this.frostSprite = null;
+    this.frostCooldown = 0;
+    this.freezeTimer = 0;
+    this.iceCubeOverlay = null;
+    if (this.levelDef.frostLever) {
+      const fl = this.levelDef.frostLever;
+      this.frostSprite = this.add.image(fl.x, fl.y, 'frost_lever_0').setOrigin(0.5, 0.5).setDepth(16);
+      this.frostSprite.setScale(56 / this.frostSprite.height);
+    }
+
+    // 6. bölüm (Korsan Kalesi): Hazine Sandığı + Korsan Topu + gülleler
+    this.chestSprite = null;
+    if (this.levelDef.collectionMode === 'chest' && this.levelDef.chestPos) {
+      const cp = this.levelDef.chestPos;
+      this.chestSprite = this.add.image(cp.x, cp.y, 'chest_closed').setOrigin(0.5, 1).setDepth(14);
+      this.chestSprite.setScale(66 / this.chestSprite.height);
+    }
+    this.cannonSprite = null;
+    this.cannonCooldown = 0;
+    this.cannonballs = [];
+    if (this.levelDef.cannon) {
+      const cn = this.levelDef.cannon;
+      this.cannonSprite = this.add.image(cn.x, cn.y, 'cannon_0').setOrigin(0.5, 1).setDepth(16);
+      this.cannonSprite.setScale(62 / this.cannonSprite.height);
+    }
+
     this.player = new window.PopeyePlayer(this, this.levelDef.playerSpawn.x, this.levelDef.playerSpawn.y, this.levelDef);
     this.bluto = new window.BlutoEnemy(this, this.levelDef.blutoSpawn.x, this.levelDef.blutoSpawn.y, this.levelDef, speedScale);
     this.olive = new window.OliveManager(this, this.levelDef, (sx, sy) => this.handleItemSunk(sx, sy));
@@ -307,8 +346,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.projectiles = new window.ProjectilePool(this);
 
     this.extraEnemies = [];
-    // Kuru kafa atan cadı sadece ikinci turdan itibaren (bütün bölümler bir kez bitince)
-    if (this.levelDef.hasHag && this.loop >= 1) this.extraEnemies.push(new window.SeaHagEnemy(this, this.levelDef, speedScale));
+    // Kuru kafa atan cadı: 5-6. bölümlerde 1. turda da aktif (hasHagAlways), diğer bölümlerde 2. turdan itibaren
+    if (this.levelDef.hasHag && (this.levelDef.hasHagAlways || this.loop >= 1)) this.extraEnemies.push(new window.SeaHagEnemy(this, this.levelDef, speedScale));
     this.vulture = null;
     if (this.levelDef.hasVulture) {
       this.vulture = new window.VultureEnemy(this, 245);
@@ -371,6 +410,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.input.keyboard.on('keydown-TWO', () => this.scene.start('GameScene', { level: 2, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-THREE', () => this.scene.start('GameScene', { level: 3, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
       this.input.keyboard.on('keydown-FOUR', () => this.scene.start('GameScene', { level: 4, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-FIVE', () => this.scene.start('GameScene', { level: 5, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+      this.input.keyboard.on('keydown-SIX', () => this.scene.start('GameScene', { level: 6, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
     }
 
     // Bölüm başı yazısı
@@ -505,6 +546,48 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.bellCooldown -= dt;
       if (this.bellCooldown <= 0 && this.bellSprite) this.bellSprite.setAlpha(1);
     }
+    if (this.frostCooldown > 0) {
+      this.frostCooldown -= dt;
+      if (this.frostCooldown <= 0 && this.frostSprite) this.frostSprite.setAlpha(1);
+    }
+    if (this.cannonCooldown > 0) {
+      this.cannonCooldown -= dt;
+      if (this.cannonCooldown <= 0 && this.cannonSprite) this.cannonSprite.setAlpha(1);
+    }
+    if (this.freezeTimer > 0) {
+      this.freezeTimer -= dt;
+      if (this.iceCubeOverlay && this.bluto.active) {
+        this.iceCubeOverlay.setPosition(this.bluto.x, this.bluto.y - 42).setVisible(true);
+      }
+      if (this.freezeTimer <= 0) {
+        this.bluto.sprite.clearTint();
+        for (const ex of this.extraEnemies) ex.sprite.clearTint();
+        if (this.iceCubeOverlay) { this.iceCubeOverlay.destroy(); this.iceCubeOverlay = null; }
+      }
+    }
+    // 6. bölüm gülle hareketi: mermileri ezer, Kabasakal'ı suya uçurur
+    for (let i = this.cannonballs.length - 1; i >= 0; i--) {
+      const cb = this.cannonballs[i];
+      cb.sprite.x += cb.vx * dt;
+      cb.sprite.angle += 420 * dt;
+      for (let j = this.projectiles.items.length - 1; j >= 0; j--) {
+        const pr = this.projectiles.items[j];
+        if (Math.hypot(pr.sprite.x - cb.sprite.x, pr.sprite.y - cb.sprite.y) < 44) {
+          this.projectiles.destroyAt(j, true);
+          this.addScore(100);
+        }
+      }
+      if (this.bluto.active && Math.hypot(this.bluto.x - cb.sprite.x, (this.bluto.y - 38) - cb.sprite.y) < 54) {
+        if (this.bluto.knockOut(cb.sprite.x)) {
+          this.addScore(500);
+          this.showPopup(this.bluto.x, this.bluto.y - 68, '+500', '#ffd32a');
+        }
+      }
+      if (cb.sprite.x < -60 || cb.sprite.x > 1340) {
+        cb.sprite.destroy();
+        this.cannonballs.splice(i, 1);
+      }
+    }
 
     const left = this.cursors.left.isDown || this.wasd.A.isDown || this.ui.touchState.left;
     const right = this.cursors.right.isDown || this.wasd.D.isDown || this.ui.touchState.right;
@@ -525,10 +608,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
         Math.abs(this.player.activeLadder.xTop - this.player.activeLadder.xBot) >= 15;
       this.handrailsOverlay.setDepth(sideClimb ? 25 : 5);
     }
-    // Ödül süreleri; "yavaş zaman" açıkken düşmanlar ve mermiler yarı hızda
+    // Ödül süreleri; "yavaş zaman" açıkken düşmanlar ve mermiler yarı hızda, Buz Çapası dondurduysa düşmanlar durur
     for (const k in this.boosts) if (this.boosts[k] > 0) this.boosts[k] = Math.max(0, this.boosts[k] - dt);
     this.ui.updateBoosts(this.boosts);
-    const edt = this.boosts.slow > 0 ? dt * 0.5 : dt;
+    const edt = this.freezeTimer > 0 ? 0 : (this.boosts.slow > 0 ? dt * 0.5 : dt);
     this.bluto.update(edt, this.player, this.projectiles);
     this.olive.update(dt);
     this.spinachSpots.update(dt);
@@ -681,6 +764,59 @@ window.GameScene = class GameScene extends Phaser.Scene {
           this.addScore(300);
           this.showPopup(this.bluto.x, this.bluto.y - 68, '+300', '#ffd32a');
         }
+      }
+    }
+
+    // 5. bölüm Buz Çapası: yumruk atınca buz dalgası yayılır, tüm düşmanlar 6 sn donar
+    if (this.frostSprite && this.frostCooldown <= 0) {
+      const fl = this.levelDef.frostLever;
+      if (Math.hypot(fl.x - px, fl.y - py) < 86) {
+        this.frostCooldown = fl.cooldown;
+        this.freezeTimer = fl.freezeSec;
+        this.frostSprite.setTexture('frost_lever_1').setAlpha(0.55);
+        this.frostSprite.setScale(56 / this.frostSprite.height);
+        window.AudioManager.play(this, 'sfx_frost_blast', 0.85);
+        this.time.delayedCall(600, () => {
+          if (this.frostSprite) {
+            this.frostSprite.setTexture('frost_lever_0');
+            this.frostSprite.setScale(56 / this.frostSprite.height);
+          }
+        });
+        const fw = this.add.image(fl.x, fl.y, 'frost_wave').setDepth(42).setScale(0.25).setAlpha(0.95);
+        this.tweens.add({ targets: fw, scale: 7.5, alpha: 0, duration: 700, ease: 'Cubic.easeOut', onComplete: () => fw.destroy() });
+        this.bluto.sprite.setTint(0x70e1ff);
+        for (const ex of this.extraEnemies) ex.sprite.setTint(0x70e1ff);
+        if (this.iceCubeOverlay) this.iceCubeOverlay.destroy();
+        if (this.bluto.active) {
+          this.iceCubeOverlay = this.add.image(this.bluto.x, this.bluto.y - 42, 'ice_cube').setDepth(24).setAlpha(0.62);
+          this.iceCubeOverlay.setScale(94 / this.iceCubeOverlay.height);
+        }
+        this.addScore(300);
+        this.showPopup(fl.x, fl.y - 44, '+300', '#70e1ff');
+      }
+    }
+
+    // 6. bölüm Korsan Topu: yumruk atınca gülle fırlatır, mermileri ezer ve Kabasakal'ı suya uçurur
+    if (this.cannonSprite && this.cannonCooldown <= 0) {
+      const cn = this.levelDef.cannon;
+      if (Math.hypot(cn.x - px, (cn.y - 24) - py) < 88) {
+        this.cannonCooldown = cn.cooldown;
+        this.cannonSprite.setTexture('cannon_fire').setAlpha(0.65);
+        this.cannonSprite.setScale(66 / this.cannonSprite.height);
+        window.AudioManager.play(this, 'sfx_cannon_boom', 0.85);
+        this.tweens.add({
+          targets: this.cannonSprite, x: cn.x - cn.dir * 12, duration: 90, yoyo: true,
+          onComplete: () => {
+            if (this.cannonSprite) {
+              this.cannonSprite.x = cn.x;
+              this.cannonSprite.setTexture('cannon_0');
+              this.cannonSprite.setScale(62 / this.cannonSprite.height);
+            }
+          }
+        });
+        const ball = this.add.image(cn.x + cn.dir * 34, cn.y - 34, 'cannonball').setDepth(23);
+        ball.setScale(34 / ball.height);
+        this.cannonballs.push({ sprite: ball, vx: cn.dir * 460 });
       }
     }
 
@@ -901,6 +1037,18 @@ window.GameScene = class GameScene extends Phaser.Scene {
       const topY = lp.y + lp.h * (1 - frac);
       rl.limitY = frac >= 1 ? rl.yTop : Math.min(rl.yBot, topY + 30);
       return;
+    }
+    if (this.levelDef.collectionMode === 'aurora' && this.auroraSprite) {
+      const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
+      this.tweens.add({ targets: this.auroraSprite, alpha: 0.12 + frac * 0.88, duration: 300 });
+    }
+    if (this.levelDef.collectionMode === 'chest' && this.chestSprite) {
+      const done = (index + 1) >= window.GAME_CONFIG.targetHearts;
+      if (done) {
+        this.chestSprite.setTexture('chest_open');
+        this.chestSprite.setScale(74 / this.chestSprite.height);
+      }
+      this.tweens.add({ targets: this.chestSprite, scaleY: this.chestSprite.scaleY * 1.18, duration: 140, yoyo: true });
     }
     const slots = this.levelDef.heartSlots;
     if (!slots || index < 0 || index >= slots.length) return;

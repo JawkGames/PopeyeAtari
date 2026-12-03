@@ -1,6 +1,11 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
-- **Sürüm:** `v0.053`
+- **Sürüm:** `v0.054`
+- **Değişiklik Notu (v0.054 — 4. Bölüm Kenar Temizliği + Ekstra 5. ve 6. Bölümler):**
+  - **4. Bölüm temizliği:** `star_0..2`, `bulb_off`, `bulb_on` kenarlarındaki beyaz hareler 5 geçişli agresif defringe ile sıfırlandı.
+  - **Yeni 5. Bölüm — Buzul Liman / Kutup Işıkları (`LEVEL_DATA[5]`, `level5.jpg`, PC kısayol `5`):** Safinaz buz kristalleri (`ice_0..2`) atar; 12 yuva doldukça üstteki kutup ışıkları (`aurora_glow`) parlar. Özel mekanik: **Buz Çapası (`frostLever`, `x:468 y:318`)** — yumruk atınca `sfx_frost_blast` + `frost_wave` yayılır, tüm düşmanları `6` sn buz küpünde (`ice_cube`) dondurur (`+300`, bekleme `20` sn). Cadı kadın (`hasHagAlways: true`) 1. turdan itibaren kuru kafa atar.
+  - **Yeni 6. Bölüm — Cadı'nın Korsan Kalesi (`LEVEL_DATA[6]`, `level6.jpg`, PC kısayol `6`):** Safinaz korsan mücevherleri (`gem_0..2`) atar; 12 yuva dolunca ortadaki hazine sandığı (`chest_closed` -> `chest_open`) açılır. Özel mekanik: **Korsan Topu (`cannon`, `x:375 y:470`)** — yumruk atınca `sfx_cannon_boom` + gülle (`cannonball`) fırlatır, mermileri ezer ve Kabasakal'ı suya uçurur (`+500`, bekleme `15` sn). Cadı + Kabasakal + Akbaba birlikte aktif.
+  - **Yeni 8-bit chiptune sesler:** `music_level5.mp3`, `music_clear5.mp3`, `frost_blast.mp3`, `music_level6.mp3`, `music_clear6.mp3`, `cannon_boom.mp3`. 17 dilde `catchIce` ve `catchGems` eklendi. `IntermissionScene` artık 6 bölüm sonunda çalışır.
 - **Değişiklik Notu (v0.053 — Ekstra 4. Bölüm: Deniz Feneri / Lighthouse Harbor):**
   - **Yeni 4. Bölüm (`levels.js` `LEVEL_DATA[4]`, `bg_level4` -> `assets/bg/level4.jpg`):** Gün batımı/alacakaranlık gökyüzünde 3D Pixar Deniz Feneri ve 3 katlı ahşap iskeleler (`f3:274`, `f2:428`, `f1:590`, `waterY:640`, 5 merdiven, `spinachSpots: 432/562 & 848/562`). PC test kısayolu: `4` tuşu (`keydown-FOUR`).
   - **Toplanan nesne (`COLLECTIBLE_TYPES.star`):** Safinaz üst fener balkonundan (`oliveY:196`) 3 çeşit parlak yıldız kristali (`star_0..2`) atar. Toplandıkça üst köprüdeki 12 enerji lambası (`bulb_off` -> `bulb_on`) yanar ve fener odasındaki (`x:640, y:126`) dev fener lambası (`beacon_glow` + iki projektör huzmesi) kademeli olarak parlar.
