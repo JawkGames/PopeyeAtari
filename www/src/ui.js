@@ -27,14 +27,13 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
 // Reklam kartı (v0.028): kullanıcının yazısız kart görseli + üstüne kodla yazılar (17 dil). Kartların hepsi
 // AD_CARDS tablosundan: x / y kart içinde oran (0-1), s yazı boyu (kart eninin oranı), w en geniş yazı (oran).
 window.AD_CARDS = {
+  // v0.066 ahşap kartlar: oynat düğmesi görselin içinde (yazı yok); rozet / yıldız görselde
   card_speed: [
-    { k: 'speedTitle', x: 0.655, y: 0.40, s: 0.074, w: 0.58, c: '#ff5a3c', st: '#3d0a04' },
-    { k: 'playAd', x: 0.43, y: 0.905, s: 0.040, w: 0.24, c: '#ffffff', st: '#0b2a55' },
-    { k: 'adBadge', x: 0.936, y: 0.15, s: 0.040, w: 0.07, c: '#3a1d05', st: '#f6d27a' }
+    { k: 'speedTitle', x: 0.585, y: 0.47, s: 0.068, w: 0.50, c: '#ffd88a', st: '#2a1405' },
+    { k: 'adBadge', x: 0.940, y: 0.15, s: 0.036, w: 0.08, c: '#ffe9b8', st: '#3a1d0a' }
   ],
   card_saveme: [
-    { k: 'saveMe', x: 0.50, y: 0.50, s: 0.10, w: 0.42, c: '#ff5a3c', st: '#3d0a04' },
-    { k: 'adReward', x: 0.918, y: 0.49, s: 0.034, w: 0.12, c: '#ffffff', st: '#0b1622' }
+    { k: 'saveMe', x: 0.470, y: 0.50, s: 0.090, w: 0.34, c: '#ffd88a', st: '#2a1405' }
   ]
 };
 window.AdCard = (scene, key, width, fn) => {
