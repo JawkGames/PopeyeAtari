@@ -557,6 +557,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.wasd = this.input.keyboard.addKeys('W,A,S,D,SPACE');
 
     window.bindLevelKeys(this, (level) => ({ level, score: this.score, lives: this.lives, speedBoost: this.speedBoost }));
+    this.bindSecretSkip();
 
     // Bölüm başı yazısı
     const intro = this.add.text(640, 300, `${window.I18N.t('level')} ${this.levelNum}`, {
@@ -726,6 +727,37 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   // Öncelikli dinamik müzik yönetimi: Ispanak > Suya Batma (Item Sinking) > Bölüm Müziği
   // v0.057: 1-3. bölümlerde musicKey=null (bölüm müziği çalmaz); 10-12'de music_level1..3 çalar
+  // Gizli bölüm atlama (v0.086, telefonda da çalışır): boş ekrana tek parmakla 3 kez dokun, hemen ardından
+  // 3 kez sağa kaydır (toplam 5 sn içinde). Düğmelere yapılan dokunuşlar sayılmaz.
+  bindSecretSkip() {
+    let seq = [], t0 = 0, down = null;
+    const reset = () => { seq = []; };
+    this.input.on('pointerdown', (p, over) => {
+      if (over && over.length) { down = null; return; }
+      down = { x: p.x, y: p.y, t: this.time.now };
+    });
+    this.input.on('pointerup', (p) => {
+      if (!down) return;
+      const dx = p.x - down.x, dy = p.y - down.y, dt = this.time.now - down.t;
+      down = null;
+      let g = null;
+      if (Math.abs(dx) < 18 && Math.abs(dy) < 18 && dt < 300) g = 'tap';
+      else if (dx > 90 && Math.abs(dy) < 70 && dt < 600) g = 'swipe';
+      if (!g) { reset(); return; }
+      if (!seq.length) t0 = this.time.now;
+      if (this.time.now - t0 > 5000) { seq = []; t0 = this.time.now; }
+      const want = ['tap', 'tap', 'tap', 'swipe', 'swipe', 'swipe'][seq.length];
+      if (g !== want) { seq = g === 'tap' ? ['tap'] : []; t0 = this.time.now; return; }
+      seq.push(g);
+      if (seq.length === 6) {
+        reset();
+        if (this.levelWon) return;
+        window.Progress.unlock(this.stagePos + 1);
+        this.scene.start('GameScene', { level: this.levelNum + 1, score: this.score, lives: this.lives, speedBoost: this.speedBoost });
+      }
+    });
+  }
+
   syncMusic() {
     if (this.introLock || this.levelWon || this.player.isDead) return;
     let mode = 'stage';

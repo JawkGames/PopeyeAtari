@@ -630,7 +630,7 @@ window.LEVEL_DATA = {
   12: {
     // v0.057 Ekstra 12. Bölüm (Galaktik Final): Ay Üssü / Uzay İstasyonu (3. bölümün eski müziği burada çalar!)
     bgKey: 'bg_level12',
-    musicKey: 'music_level12',
+    musicKey: 'music_level3',
     clearMusicKey: 'music_clear3',
     collectibleType: 'space',
     collectionMode: 'emblem',
