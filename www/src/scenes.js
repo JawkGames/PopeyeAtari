@@ -343,17 +343,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
     // 4. bölüm (Deniz Feneri): 12 enerji lambası + tepedeki fener ışığı + Altın Gemi Çanı
     this.beaconBulbs = [];
-    this.beaconGlow = null;
-    this.beaconBeam = null;
-    this.beaconBeamR = null;
+    this.beaconLight = null;
     if (this.levelDef.collectionMode === 'beacon' && this.levelDef.beacon) {
       const bc = this.levelDef.beacon;
-      this.beaconBeam = this.add.triangle(bc.x, bc.y, 0, 0, -480, -85, -480, 85, 0xffe875, 0)
-        .setOrigin(0, 0.5).setDepth(13);
-      this.beaconBeamR = this.add.triangle(bc.x, bc.y, 0, 0, 480, -85, 480, 85, 0xffe875, 0)
-        .setOrigin(0, 0.5).setDepth(13);
-      this.beaconGlow = this.add.image(bc.x, bc.y, 'beacon_glow').setDepth(14).setAlpha(0).setScale(0.18);
-      this.tweens.add({ targets: this.beaconGlow, angle: 360, duration: 9000, repeat: -1 });
+      // v0.069: fener ışığı kodla (BeaconLight): toplandıkça büyür, dönen huzme, çevre aydınlanır
+      this.beaconLight = new window.BeaconLight(this, bc.x, bc.y);
       (this.levelDef.heartSlots || []).forEach((pos) => {
         const b = this.add.image(pos.x, pos.y, 'bulb_off').setDepth(14);
         b.setScale(22 / b.height);
@@ -650,6 +644,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
   update(time, delta) {
     const dt = Math.min(delta / 1000, 0.05);
+    if (this.beaconLight && !this.ui.paused) this.beaconLight.update(dt);
     if (this.levelWon || this.ui.paused || this.introLock) return;
 
     if (this.seesawCooldown > 0) this.seesawCooldown -= dt;
@@ -2142,13 +2137,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
         bulb.setScale(0.01);
         this.tweens.add({ targets: bulb, scale: 24 / bulb.height, duration: 260, ease: 'Back.easeOut' });
       }
-      if (this.beaconGlow) {
-        this.tweens.add({ targets: this.beaconGlow, alpha: 0.25 + frac * 0.75, scale: 0.25 + frac * 0.95, duration: 320 });
-      }
-      if (this.beaconBeam && this.beaconBeamR) {
-        this.beaconBeam.setAlpha(frac * 0.28);
-        this.beaconBeamR.setAlpha(frac * 0.28);
-      }
+      if (this.beaconLight) this.beaconLight.setLevel(frac);
       return;
     }
     if (this.levelDef.collectionMode === 'ladder' && this.ladderReveal) {
@@ -2355,6 +2344,63 @@ window.WaterSurface = class WaterSurface {
       if (b.y < level + 6) this.bubbles[i] = this.newBubble(false);
       else fx.lineStyle(1.5, 0xd9f4ff, 0.75).strokeCircle(b.x, b.y, b.r);
     });
+  }
+};
+
+// DENİZ FENERİ IŞIĞI (v0.069): kodla çizilen yoğun sarı ışık. setLevel(0..1) toplanan oran; ışık yumuşakça
+// büyür: çekirdek + saçılan hale + dönen çift huzme (fener gibi sağa-sola süpürür) + çevreyi aydınlatan sıcak ton.
+window.BeaconLight = class BeaconLight {
+  constructor(scene, x, y) {
+    this.s = scene; this.x = x; this.y = y;
+    this.target = 0; this.cur = 0; this.t = 0;
+    this.amb = scene.add.rectangle(640, 360, 1280, 720, 0xffd25a, 0).setDepth(12).setBlendMode(Phaser.BlendModes.ADD);
+    this.g = scene.add.graphics().setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
+    this.motes = Array.from({ length: 22 }, () => ({ a: Math.random() * 6.283, d: Math.random(), sp: 0.15 + Math.random() * 0.35, ph: Math.random() * 6.283 }));
+  }
+  setLevel(f) { this.target = Phaser.Math.Clamp(f, 0, 1); }
+  update(dt) {
+    this.t += dt;
+    this.cur += (this.target - this.cur) * Math.min(1, dt * 2.2);
+    const k = this.cur, g = this.g;
+    g.clear();
+    if (k < 0.01) { this.amb.setAlpha(0); return; }
+    const x = this.x, y = this.y, t = this.t;
+    const pulse = 1 + Math.sin(t * 3.1) * 0.05;
+    this.amb.setAlpha(k * 0.13 * pulse);
+    // Saçılan hale: iç içe yumuşak halkalar
+    const R = (70 + k * 330) * pulse;
+    for (let i = 14; i >= 1; i--) {
+      const r = R * (i / 14);
+      g.fillStyle(i > 9 ? 0xffb43c : 0xffe27a, 0.045 + k * 0.035).fillCircle(x, y, r);
+    }
+    // Dönen huzme: sin ile sağa/sola süpürür; uzunluk derinliğe göre kısalır (fener döner gibi)
+    const ang = t * 1.15, dir = Math.cos(ang), depth = Math.abs(dir);
+    const L = (260 + k * 1000) * (0.35 + 0.65 * depth);
+    const W = (40 + k * 120) * (0.55 + 0.45 * (1 - depth));
+    const beam = (sgn, aMul) => {
+      for (let j = 0; j < 5; j++) {
+        const w = W * (1 - j * 0.17), a = (0.07 + k * 0.07) * aMul;
+        g.fillStyle(j < 3 ? 0xffd650 : 0xfff6c8, a);
+        g.fillTriangle(x, y - 6 + j, x + sgn * L, y - w, x + sgn * L, y + w);
+      }
+    };
+    beam(Math.sign(dir) || 1, 1);
+    beam(-(Math.sign(dir) || 1), 0.35 * depth);   // arka huzme sönük
+    // Işın çizgileri (yıldız gibi)
+    for (let i = 0; i < 10; i++) {
+      const a = i * 0.6283 + t * 0.25, l = R * (0.75 + 0.25 * Math.sin(t * 2 + i * 1.7));
+      g.lineStyle(2 + k * 2, 0xfff0a0, 0.10 + k * 0.10).lineBetween(x, y, x + Math.cos(a) * l, y + Math.sin(a) * l);
+    }
+    // Çekirdek
+    g.fillStyle(0xffc63a, 0.55).fillCircle(x, y, (16 + k * 20) * pulse);
+    g.fillStyle(0xfff3b0, 0.85).fillCircle(x, y, (9 + k * 12) * pulse);
+    g.fillStyle(0xffffff, 0.95).fillCircle(x, y, (4 + k * 6) * pulse);
+    // Işıkta uçuşan toz parıltıları
+    for (const m of this.motes) {
+      m.d += m.sp * dt * 0.25; if (m.d > 1) { m.d = 0; m.a = Math.random() * 6.283; }
+      const r = R * (0.2 + m.d * 0.9), al = (1 - m.d) * k * (0.5 + 0.5 * Math.sin(t * 4 + m.ph));
+      g.fillStyle(0xffffe0, al * 0.8).fillCircle(x + Math.cos(m.a) * r, y + Math.sin(m.a) * r * 0.7, 1.6 + k);
+    }
   }
 };
 

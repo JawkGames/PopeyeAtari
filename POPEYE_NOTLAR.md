@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.069)
+- 5. bölüm (key 4, Deniz Feneri): fener ışığı kodla (window.BeaconLight, scenes.js). Toplanan oranla yumuşakça büyür: çekirdek, saçılan sarı hale, sağa-sola süpüren dönen huzme, ışın çizgileri, toz parıltıları, ekranı ısıtan ADD sarı ton. Eski üçgen huzme + beacon_glow görseli kullanılmıyor.
+
 ## Değişiklik Notu (v0.068)
 - ImgButton yazısına padding: DEVAM/MENÜ harf kenarları kesilmiyor.
 - 6. bölüm (blackout): Kabasakal'ın kırmızı gözleri sprite ölçüsünden (displayHeight*0.835 yukarı), sadece karanlıkta; ışığa girince söner.
