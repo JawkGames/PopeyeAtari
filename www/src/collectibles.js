@@ -192,6 +192,12 @@ window.OliveManager = class OliveManager {
             it.sprite.setScale((this.cDef.dropSize * 1.35) / it.sprite.height);
           }
         } else if (it.floating) {
+          // Yükselen su (13. bölüm): nesne batmaz, beyaz yüzey çizgisinin üstünde yüzer ve suyla birlikte yükselir
+          const fw = this.scene.floodWater;
+          if (this.levelDef.flood && fw) {
+            it.sprite.y = fw.surfaceAt(it.sprite.x) - it.sprite.displayHeight * 0.38;
+            continue;
+          }
           it.floatTimer -= dt;
           it.sprite.y = it.sinkBaseY + Math.sin(it.t * 4) * 2.5;
           if (it.floatTimer <= 0) {

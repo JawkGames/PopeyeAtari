@@ -1275,7 +1275,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: this.lightningFlash, alpha: 0, duration: 280 });
     }
     // Su basmış kata inen Popeye boğulup can kaybeder
-    if (!this.player.isDead && this.player.y > this.floodY - 6) {
+    // v0.067: değme = beyaz yüzey çizgisi (ayaklar çizginin altına inince)
+    const surf = this.floodWater ? this.floodWater.surfaceAt(this.player.x) : this.floodY;
+    if (!this.player.isDead && this.player.y > surf + 2) {
       window.AudioManager.play(this, 'sfx_splash', 0.85);
       this.player.kill();
     }
@@ -2302,13 +2304,12 @@ window.WaterSurface = class WaterSurface {
   wave(x, y, t, a1, a2, s) {
     return y + Math.sin(x * 0.018 + t * 2.1 * s) * a1 + Math.sin(x * 0.041 - t * 1.4 * s) * a2;
   }
+  // Beyaz yüzey çizgisinin x'teki yüksekliği: değme (boğulma) ve yüzen nesneler bunu kullanır
+  surfaceAt(x) { return this.level === undefined ? 9999 : this.wave(x, this.level, this.t, 6, 3, 1); }
   draw(level, t, dt) {
     const g = this.g, fx = this.fx, B = 760;
     g.clear(); fx.clear();
-    // Arka dalga (koyu, biraz yukarıda, ters yönde)
-    g.fillStyle(0x0b4f7a, 0.55).beginPath().moveTo(this.X0, B);
-    for (let x = this.X0; x <= this.X1; x += this.STEP) g.lineTo(x, this.wave(x + 60, level - 7, -t, 5, 2.5, 0.8));
-    g.lineTo(this.X1, B).closePath().fillPath();
+    this.level = level; this.t = t;      // surfaceAt için (v0.067: arkadaki koyu dalga kaldırıldı, yüzey = beyaz çizgi)
     // Ön su kütlesi: yukarıdan aşağı koyulaşan bantlar (derinlik)
     const bands = [[0x2bb3e6, 0.50, 0], [0x1d8fca, 0.55, 22], [0x166fa8, 0.62, 60], [0x0f4f83, 0.70, 120], [0x0a3561, 0.78, 200]];
     bands.forEach(([c, a, off]) => {

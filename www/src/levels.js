@@ -667,7 +667,7 @@ window.LEVEL_DATA = {
     collectibleType: 'pump',
     collectionMode: 'slots',
     flood: {
-      startY: 636, minY: 365, maxY: 642, riseRate: 7.2,
+      startY: 636, minY: 365, maxY: 642, riseRate: 2.4,   // v0.067: 1/3 hız (7.2 -> 2.4)
       catchDrop: 28, pumpDrop: 105, pumpX: 350, pumpY: 398, pumpCooldown: 7
     },
     waterY: 642,

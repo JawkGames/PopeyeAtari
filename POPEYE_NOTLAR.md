@@ -210,3 +210,10 @@
   - **Level 2:** Gemi (`level2.jpg`), tahterevalli (`seesaw`), Kabasakal + Cadı (kafatası atar).
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
+
+## Değişiklik Notu (v0.067)
+- Su basan bölüm (key 13): su yükselme hızı 1/3 (riseRate 7.2 → 2.4).
+- Arkadaki koyu dalga kaldırıldı; suyun üstü sadece beyaz yüzey çizgisi (WaterSurface.surfaceAt).
+- Boğulma = oyuncu beyaz çizginin altına inince.
+- Olive'in attığı nesneler bu bölümde batmaz; beyaz çizginin üstünde yüzer, suyla yükselir.
+
