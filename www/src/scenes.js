@@ -532,17 +532,58 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (this.levelDef.hasKidnapIntro) {
       this.playKidnapIntro();
     } else {
-      this.showCatchBubble();
+      // v0.075: eski oyundaki açılış (Kabasakal âşık, Popeye çiçekle gelir, Safinaz Popeye'ye döner).
+      // Kilit hem sahne hem başlangıç müziği bitince açılır.
+      let wait = 1;
+      const release = () => { if (--wait <= 0) { this.introLock = false; this.syncMusic(); } };
+      this.introLock = true;
       if (this.freshStart) {
-        this.introLock = true;
-        window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, () => {
-          this.introLock = false;
-          this.syncMusic();
-        });
-      } else {
-        this.syncMusic();
+        wait++;
+        window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, release);
       }
+      // İlk kareler yükleme yüzünden uzun sürebilir (saat sıçrar); sahne 3. kareden sonra başlasın
+      let fr = 0;
+      const go = () => { if (++fr < 3) return; this.events.off('update', go); this.playLoveIntro(release); };
+      this.events.on('update', go);
     }
+  }
+
+  // Açılış sahnesi (~4.5 sn): bluto_love + kalp → popeye_win (çiçekli) → balon + kırık kalp, Safinaz döner →
+  // Kabasakal sinirlenip zıplar → herkes normale döner. Bluto yoksa sadece balon gösterilir.
+  playLoveIntro(done) {
+    const B = this.bluto, P = this.player, O = this.olive;
+    if (!B || !B.active || !B.sprite.visible) { this.showCatchBubble(); this.time.delayedCall(600, done); return; }
+    const bs = B.sprite, ps = P.sprite, os = O.sprite;
+    const toO = (x) => (os.x >= x ? 1 : -1);
+    const setH = (sp, key, h, dir) => { sp.setTexture(key); const s = h / sp.height; sp.setScale(dir * s, s); };
+    const bh = B.targetHeight;
+    setH(bs, 'bluto_love_0', bh, toO(bs.x));                      // görsel sağa bakıyor
+    const hx = bs.x, hy = bs.y - bh - 26;
+    const heart = this.add.image(hx, hy, 'heart_0').setDepth(41).setScale(0);
+    const at = (ms, fn) => this.time.delayedCall(ms, fn);
+    at(500, () => {
+      this.tweens.add({ targets: heart, scale: 40 / heart.width, duration: 260, ease: 'Back.easeOut' });
+      this.tweens.add({ targets: heart, y: hy - 6, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 260 });
+    });
+    at(1500, () => setH(ps, 'popeye_win_0', P.targetHeight * 190 / 178, toO(ps.x)));   // çiçek uzatan Popeye
+    at(2500, () => {
+      this.showCatchBubble();
+      os.setScale(Math.sign(ps.x - os.x || 1) * Math.abs(os.scaleX), os.scaleY);   // Safinaz Popeye'ye döner
+      this.tweens.killTweensOf(heart);
+      const y = heart.y; heart.destroy();
+      ['heart_broken_L', 'heart_broken_R'].forEach((k, i) => {
+        const h = this.add.image(hx + (i ? 9 : -9), y, k).setDepth(41);
+        h.setScale(40 / h.height);
+        this.tweens.add({ targets: h, x: h.x + (i ? 16 : -16), y: y + 28, angle: i ? 25 : -25, alpha: 0, delay: 300, duration: 600, onComplete: () => h.destroy() });
+      });
+    });
+    at(3000, () => setH(bs, 'bluto_punchup_0', bh, -toO(bs.x)));  // bluto görselleri sola bakıyor
+    at(3500, () => this.tweens.add({ targets: bs, y: bs.y - 70, x: bs.x - 24 * toO(bs.x), duration: 300, yoyo: true, ease: 'Quad.easeOut' }));
+    at(4500, () => {
+      bs.setTexture('bluto_walk_0'); B.setFacing ? B.setFacing(B.facing || 1) : bs.setScale(B.baseScale);
+      ps.setTexture('popeye_idle_0'); P.setFacing(P.facing || 1);
+      done();
+    });
   }
 
   showCatchBubble() {
