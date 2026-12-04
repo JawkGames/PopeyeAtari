@@ -191,8 +191,9 @@ window.BlutoEnemy = class BlutoEnemy {
       this.setFacing(player.x >= this.sprite.x ? 1 : -1);
       b.t -= dt;
       if (b.t <= 0) {
-        if (b.left <= 0) { this.burst = null; this.throwTimer = Phaser.Math.FloatBetween(5, 8) / this.speedScale; return; }
-        b.left--; b.t = 0.36;
+        // normal modda seriler arası bekleme 2 kat
+        if (b.left <= 0) { this.burst = null; this.throwTimer = Phaser.Math.FloatBetween(5, 8) * (hard ? 1 : 2) / this.speedScale; return; }
+        b.left--; b.t = hard ? 0.36 : 0.72;   // normal modda şişeler arası 2 kat
         this.sprite.play('bluto_throw', true);
         const d = this.facing;
         this.scene.time.delayedCall(240, () => {
@@ -276,7 +277,7 @@ window.BlutoEnemy = class BlutoEnemy {
     this.throwTimer -= dt;
     const facingPlayer = (player.x >= this.sprite.x ? 1 : -1) === this.facing;
     if (this.throwTimer <= 0 && sameFloor && facingPlayer && !player.isDead && !player.hasSpinach && (hard || this.alerted)) {
-      this.burst = { left: 5, t: 0 };
+      this.burst = { left: hard ? 5 : 3, t: 0 };   // normal mod: 3 şişe
       this.startBottleMusic();
     }
   }

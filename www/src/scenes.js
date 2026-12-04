@@ -570,23 +570,31 @@ window.GameScene = class GameScene extends Phaser.Scene {
     } else {
       // v0.075: eski oyundaki açılış (Kabasakal âşık, Popeye çiçekle gelir, Safinaz Popeye'ye döner).
       // Kilit hem sahne hem başlangıç müziği bitince açılır.
-      let wait = 1;
-      const release = () => { if (--wait <= 0) { this.introLock = false; this.syncMusic(); } };
+      // v0.080: sahne başlangıç müziği boyunca yayılır; sahne bitince oyun başlar (müzik sürse de),
+      // bölüm müziği başlangıç müziği bitince gelir
+      let musicOn = false, musicLen = 0;
       this.introLock = true;
       if (this.freshStart) {
-        wait++;
-        window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, release);
+        musicOn = true;
+        window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, () => {
+          musicOn = false;
+          if (!this.introLock) this.syncMusic();
+        });
+        const m = window.AudioManager.music;
+        musicLen = (m && m.duration) || 0;
       }
+      const release = () => { this.introLock = false; if (!musicOn) this.syncMusic(); };
+      const len = Phaser.Math.Clamp(musicLen ? musicLen - 0.3 : 6.5, 6, 10);   // saniye
       // İlk kareler yükleme yüzünden uzun sürebilir (saat sıçrar); sahne 3. kareden sonra başlasın
       let fr = 0;
-      const go = () => { if (++fr < 3) return; this.events.off('update', go); this.playLoveIntro(release); };
+      const go = () => { if (++fr < 3) return; this.events.off('update', go); this.playLoveIntro(release, len); };
       this.events.on('update', go);
     }
   }
 
   // Açılış sahnesi (~4.5 sn): bluto_love + kalp → popeye_win (çiçekli) → balon + kırık kalp, Safinaz döner →
   // Kabasakal sinirlenip zıplar → herkes normale döner. Bluto yoksa sadece balon gösterilir.
-  playLoveIntro(done) {
+  playLoveIntro(done, len = 4.5) {
     const B = this.bluto, P = this.player, O = this.olive;
     if (!B || !B.active || !B.sprite.visible || B.sprite.x < 0 || B.sprite.x > 1280) { this.showCatchBubble(); this.time.delayedCall(600, done); return; }
     const bs = B.sprite, ps = P.sprite, os = O.sprite;
@@ -597,7 +605,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     setH(bs, 'bluto_love_0', bh, 1);                              // görseller sola bakıyor: 1 = sola
     const hx = bs.x, hy = bs.y - bh - 26;
     const heart = this.add.image(hx, hy, 'heart_0').setDepth(41).setScale(0);
-    const at = (ms, fn) => this.time.delayedCall(ms, fn);
+    const k = len / 4.5;                              // zaman çizelgesi 4.5 sn'ye göre yazıldı, uzunluğa yayılır
+    const at = (ms, fn) => this.time.delayedCall(ms * k, fn);
     at(500, () => {
       this.tweens.add({ targets: heart, scale: 40 / heart.width, duration: 260, ease: 'Back.easeOut' });
       this.tweens.add({ targets: heart, y: hy - 6, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 260 });
