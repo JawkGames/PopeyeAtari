@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.073)
+- Dokunmatik düğmeler saydam cam kubbe + füme kabartma simge (btn_*.png, basılı btn_*_p.png). Ahşap düğmeler kaldırıldı.
+
 ## Değişiklik Notu (v0.072)
 - Dokunmatik düğmeler büyüdü: window.TOUCH_SIZE {dir:150, punch:165} (eski 88/96). Sol alt ← →, sağ altta ↑ ↓ sütunu + en sağda yumruk.
 
