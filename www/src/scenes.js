@@ -44,6 +44,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('btn_left', 'assets/ui/btn_left.png');
     this.load.image('btn_right', 'assets/ui/btn_right.png');
     this.load.image('btn_punch', 'assets/ui/btn_punch.png');
+    // v0.068 ahşap dokunmatik düğmeler: basılı hâli _p
+    ['up', 'down', 'left', 'right', 'punch'].forEach((k) => this.load.image(`btn_${k}_p`, `assets/ui/btn_${k}_p.png`));
     // v0.020 denizci arayüz seti (yazılar kodla, 17 dil)
     ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_play', 'ic_home', 'ic_fullscreen', 'ic_globe', 'ic_restart',
       'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble',
@@ -1383,11 +1385,22 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const g = this.blackoutGlowGfx;
     g.clear();
     if (this.bluto.active) {
-      const ex = this.bluto.x + this.bluto.facing * 8;
-      const ey = this.bluto.y - 62;
-      g.fillStyle(0xff2e2e, 0.95);
-      g.fillCircle(ex - 5, ey, 3.5);
-      g.fillCircle(ex + 5, ey, 3.5);
+      // v0.068: gözler sprite ölçüsünden (tam gözünde) ve sadece karanlıkta; ışığa girince söner
+      const dh = this.bluto.sprite.displayHeight;
+      const ex = this.bluto.x + this.bluto.facing * dh * 0.029;
+      const ey = this.bluto.y - dh * 0.835;
+      let lit = 0;
+      const inL = (lx, ly, r) => { const d = Math.hypot(ex - lx, ey - ly) / r; lit = Math.max(lit, Phaser.Math.Clamp((1 - d) / 0.35, 0, 1)); };
+      inL(this.player.x, this.player.y - 36, bo.playerRadius);
+      inL(this.olive.sprite.x, this.olive.sprite.y - 32, 72);
+      for (const lp of this.blackoutLamps) if (lp.lit) inL(lp.x, lp.y, bo.lampRadius);
+      const a = 0.95 * (1 - lit);
+      if (a > 0.02) {
+        const r = Math.max(2, dh * 0.013), s = dh * 0.027;
+        g.fillStyle(0xff2e2e, a);
+        g.fillCircle(ex - s, ey, r);
+        g.fillCircle(ex + s, ey, r);
+      }
     }
     for (const pr of this.projectiles.items) {
       g.fillStyle(0xffe066, 0.85);
@@ -2365,7 +2378,7 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
     this.busy = false;
 
     this.add.image(640, 360, 'bg_start').setDisplaySize(1280, 720).setDepth(-2);
-    this.add.rectangle(640, 360, 1280, 720, 0x06101e).setAlpha(0.8).setDepth(-1);
+    this.add.rectangle(640, 360, 1280, 720, 0x06101e).setAlpha(0.4).setDepth(-1);   // v0.068: karartma yarıya
     const ban = this.add.image(640, 52, 'w_banner'); ban.setScale(240 / ban.width);      // iple asılı ahşap tabela
     const ttl = this.add.text(640, 84, window.I18N.t('levelsTitle'), {
       fontSize: '40px', fontFamily: window.FONT_TITLE, color: '#ffe9a8', stroke: '#3a1d0a', strokeThickness: 7
@@ -2433,9 +2446,9 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
     const tk = 'thumb_' + def.bgKey;
     const th = this.add.image(0, -10, this.textures.exists(tk) ? tk : 'bg_start').setDisplaySize(w - 14, (w - 14) * 9 / 16);
     const wf = this.add.image(0, -10, 'w_frame').setDisplaySize(w + 6, (w - 14) * 9 / 16 + 24);
-    if (!open) th.setTint(adNext ? 0x8a8a8a : 0x3a3a3a);
+    // v0.068: kilitli bölümler de renkli; sadece kilit simgesi
     const label = this.add.text(0, h / 2 - 9, `${I.t('level')} ${pos}`, {
-      fontSize: '20px', fontFamily: window.FONT_TITLE, color: open ? '#ffffff' : '#9fb3c8', stroke: '#07111e', strokeThickness: 4
+      fontSize: '20px', fontFamily: window.FONT_TITLE, color: '#ffffff', stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5);
     c.add([frame, th, wf, label]);
     if (def.boss) {
@@ -2452,7 +2465,7 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
       c.add([b, tx]);
       this.tweens.add({ targets: b, scale: b.scale * 1.12, duration: 460, yoyo: true, repeat: -1 });
     } else if (!open) {
-      const lk = this.add.image(0, -12, 'w_lock'); lk.setScale(54 / lk.height);
+      const lk = this.add.image(0, -12, 'w_lock'); lk.setScale(40 / lk.height);   // v0.068: %25 küçük
       c.add(lk);
     }
     if (pos === nextPos && open) this.tweens.add({ targets: frame, alpha: 0.45, duration: 420, yoyo: true, repeat: -1 });

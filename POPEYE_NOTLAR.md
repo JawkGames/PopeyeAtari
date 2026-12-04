@@ -211,6 +211,12 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.068)
+- ImgButton yazısına padding: DEVAM/MENÜ harf kenarları kesilmiyor.
+- 6. bölüm (blackout): Kabasakal'ın kırmızı gözleri sprite ölçüsünden (displayHeight*0.835 yukarı), sadece karanlıkta; ışığa girince söner.
+- Bölüm seçimi: karartma 0.8 → 0.4; kilitli bölümler renkli, sadece kilit (54 → 40 px).
+- Dokunmatik düğmeler ahşap (btn_*.png), basılı hâli btn_*_p.png.
+
 ## Değişiklik Notu (v0.067)
 - Su basan bölüm (key 13): su yükselme hızı 1/3 (riseRate 7.2 → 2.4).
 - Arkadaki koyu dalga kaldırıldı; suyun üstü sadece beyaz yüzey çizgisi (WaterSurface.surfaceAt).

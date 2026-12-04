@@ -7,7 +7,7 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
   const label = scene.add.text(0, opts.textDy ?? 0, text, {
     fontSize: (opts.size || 26) + 'px', fontFamily: window.FONT_TITLE, color: opts.color || '#ffffff',
     stroke: '#07111e', strokeThickness: 5, align: 'center', lineSpacing: -6
-  }).setOrigin(0.5);
+  }).setOrigin(0.5).setPadding(10, 6, 10, 6);   // v0.068: eğik yazının harf kenarları kesilmesin
   // Yazı düğmeye sığsın: en ve boy (v0.065 ahşap düğmeler basık; iki satırlık yazı da sığar)
   const fit = () => { label.setScale(1); label.setScale(Math.min(1, (width * 0.74) / label.width, (bg.displayHeight * 0.74) / label.height)); };
   fit();
@@ -152,9 +152,10 @@ window.GameUI = class GameUI {
       .setDepth(95).setAlpha(alpha).setInteractive({ useHandCursor: true }));
     const ps = 96 / punchBtn.height;
     punchBtn.setScale(ps);
-    punchBtn.on('pointerdown', () => { punchBtn.setScale(ps * 0.9); this.touchState.punchJustPressed = true; });
-    punchBtn.on('pointerup', () => punchBtn.setScale(ps));
-    punchBtn.on('pointerout', () => punchBtn.setScale(ps));
+    const pUp = () => { punchBtn.setTexture('btn_punch').setScale(ps); };
+    punchBtn.on('pointerdown', () => { punchBtn.setTexture('btn_punch_p').setScale(ps * 0.94); this.touchState.punchJustPressed = true; });
+    punchBtn.on('pointerup', pUp);
+    punchBtn.on('pointerout', pUp);
     this.touch.punch = punchBtn;
   }
 
@@ -167,13 +168,13 @@ window.GameUI = class GameUI {
     const press = (pointer) => {
       this.activePointers.set(pointer.id, stateKey);
       this.touchState[stateKey] = true;
-      btn.setScale(baseScale * 0.9);
+      btn.setTexture(texKey + '_p').setScale(baseScale * 0.94);
       btn.setAlpha(1);
     };
     const release = (pointer) => {
       if (this.activePointers.get(pointer.id) === stateKey) this.activePointers.delete(pointer.id);
       this.touchState[stateKey] = Array.from(this.activePointers.values()).includes(stateKey);
-      btn.setScale(baseScale);
+      btn.setTexture(texKey).setScale(baseScale);
       btn.setAlpha(alpha);
     };
     btn.on('pointerdown', press);
