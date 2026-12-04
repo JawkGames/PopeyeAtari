@@ -127,9 +127,11 @@ window.GameUI = class GameUI {
     this.livesLeft = livesRight - 2 * 38 - 20;
     this.versionText.setPosition(W - 12, 72);
     const P = this.touch;
-    P.left.setPosition(92, H - 92); P.right.setPosition(218, H - 92);
-    P.up.setPosition(W - 218, H - 185); P.down.setPosition(W - 218, H - 78);
-    P.punch.setPosition(W - 92, H - 122);
+    // v0.072: büyük dokunmatik düğmeler (eski oyundaki oran; telefonda rahat basılsın)
+    const d = window.TOUCH_SIZE.dir, r = d / 2 + 6, pr = window.TOUCH_SIZE.punch / 2 + 6;
+    P.left.setPosition(r, H - r); P.right.setPosition(r * 3 + 8, H - r);
+    P.punch.setPosition(W - pr, H - pr - 70);
+    P.up.setPosition(W - pr * 2 - r - 4, H - r * 3 - 8); P.down.setPosition(W - pr * 2 - r - 4, H - r);
     this.pausePanel.setPosition(W / 2, H / 2);
   }
 
@@ -142,6 +144,8 @@ window.GameUI = class GameUI {
   createUtilityButton(key, onClick) { return window.UtilButton(this.scene, key, onClick); }
 
   createTouchControls() {
+    // Düğme çapları (oyun birimi, ekran yüksekliği 720)
+    window.TOUCH_SIZE = window.TOUCH_SIZE || { dir: 150, punch: 165 };
     const alpha = 0.78;
     this.touch = {
       left: this.makeHoldButton('btn_left', 'left', alpha),
@@ -151,7 +155,7 @@ window.GameUI = class GameUI {
     };
     const punchBtn = window.Layout.fixed(this.scene.add.image(0, 0, 'btn_punch')
       .setDepth(95).setAlpha(alpha).setInteractive({ useHandCursor: true }));
-    const ps = 96 / punchBtn.height;
+    const ps = window.TOUCH_SIZE.punch / punchBtn.height;
     punchBtn.setScale(ps);
     const pUp = () => { punchBtn.setTexture('btn_punch').setScale(ps); };
     punchBtn.on('pointerdown', () => { punchBtn.setTexture('btn_punch_p').setScale(ps * 0.94); this.touchState.punchJustPressed = true; });
@@ -163,7 +167,7 @@ window.GameUI = class GameUI {
   makeHoldButton(texKey, stateKey, alpha) {
     const btn = window.Layout.fixed(this.scene.add.image(0, 0, texKey)
       .setDepth(95).setAlpha(alpha).setInteractive({ useHandCursor: true }));
-    const baseScale = 88 / btn.height;
+    const baseScale = window.TOUCH_SIZE.dir / btn.height;
     btn.setScale(baseScale);
 
     const press = (pointer) => {

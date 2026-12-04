@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.072)
+- Dokunmatik düğmeler büyüdü: window.TOUCH_SIZE {dir:150, punch:165} (eski 88/96). Sol alt ← →, sağ altta ↑ ↓ sütunu + en sağda yumruk.
+
 ## Değişiklik Notu (v0.071)
 - 16. sıradaki bölüm (key 19) LEVEL_ORDER'dan çıkarıldı: oyun 19 bölüm. Progress.unlocked toplamla sınırlı.
 
