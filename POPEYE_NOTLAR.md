@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.088)
+- Toplama sesi (Safinaz'ın attığı her şey, tüm bölümler): kullanıcının verdiği ses → orig_heart.mp3 (sfx_heart / sfx_heart2).
+
 ## Değişiklik Notu (v0.087)
 - SNES müzikleri geri alındı: bölüm müzikleri v0.084'teki hâline döndü (key10-12 yine music_level1/2/3).
 - Kaybetme ekranı: BENİ KURTAR kartı küçük (440 → 290) ve TRY AGAIN'in altında (y 650).
