@@ -969,7 +969,7 @@ window.LEVEL_DATA = {
 // OYNANIŞ SIRASI (v0.062, kullanıcı isteği): 1-3 orijinal bölümler; sonra Claude'un tasarladığı bölümler (13-19)
 // ile Gemini'nin bölümleri (4-12) dönüşümlü, Gemini'nin en iyi bölümü (4) erkenden; Deniz Cadısı boss (20) en sonda.
 // LEVEL_DATA anahtarları (iç numara) değişmez; oyuncunun gördüğü bölüm numarası = bu listedeki sıra.
-window.LEVEL_ORDER = [1, 2, 3, 13, 4, 14, 5, 15, 6, 16, 7, 17, 8, 18, 9, 19, 10, 11, 12, 20];
+window.LEVEL_ORDER = [1, 2, 3, 13, 4, 14, 5, 15, 6, 16, 7, 17, 8, 18, 9, 10, 11, 12, 20];   // v0.071: 16. sıradaki (key 19) çıkarıldı, 19 bölüm
 // Oynanan sıra numarasından (tur dahil) -> { pos: 1..N sıra, key: LEVEL_DATA anahtarı, loop: tur }
 window.stageOf = (levelNum) => {
   const order = window.LEVEL_ORDER, n = order.length;

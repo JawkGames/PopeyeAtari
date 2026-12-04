@@ -17,7 +17,7 @@ window.Progress = (() => {
       set(KEY.unlocked, String(total()));
       if (window.Ads) window.Ads.banner(false);
     },
-    unlocked() { return this.premium() ? total() : Math.max(FREE, parseInt(get(KEY.unlocked) || '0', 10) || 0); },
+    unlocked() { return this.premium() ? total() : Math.min(total(), Math.max(FREE, parseInt(get(KEY.unlocked) || '0', 10) || 0)); },
     isOpen(pos) { return pos <= this.unlocked(); },
     unlock(pos) { if (pos > this.unlocked()) set(KEY.unlocked, String(Math.min(total(), pos))); },
     // Bölüm tablosu ilk 3 bölüm bitince görünür olur (menüdeki BÖLÜMLER düğmesi de o zaman çıkar)
