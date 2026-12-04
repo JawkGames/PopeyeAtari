@@ -304,6 +304,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.heartsCollected = 0;
     this.levelWon = false;
     this.introLock = false;
+    this.introMusicOn = false;
     this.ladderReady = false;
     this.currentMusicMode = null;
     this.boosts = { double: 0, slow: 0 };
@@ -575,11 +576,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
       let musicOn = false, musicLen = 0;
       this.introLock = true;
       {   // v0.081: giriş müziği açılış sahnesi olan her bölümde çalar
-        musicOn = true;
+        musicOn = true; this.introMusicOn = true;
         window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, () => {
-          musicOn = false;
+          musicOn = false; this.introMusicOn = false;
           if (!this.introLock) this.syncMusic();
         });
+        this.introSnd = window.AudioManager.music;
         const m = window.AudioManager.music;
         musicLen = (m && m.duration) || 0;
       }
@@ -681,11 +683,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     // v0.082: sahne kaçırma müziğinin süresine yayılır; oyun ve bölüm müziği müzik bitince başlar
     // v0.083: sahne 5 sn; bitince oyun başlar, kaçırma müziği sonuna kadar çalar, bölüm müziği onun ardından gelir
-    let musicOn = true;
+    let musicOn = true; this.introMusicOn = true;
     window.AudioManager.playMusicOnce(this, this.levelDef.music?.kidnapped || 'music_kidnapped', 0.52, () => {
-      musicOn = false;
+      musicOn = false; this.introMusicOn = false;
       if (!this.introLock) this.syncMusic();
     });
+    this.introSnd = window.AudioManager.music;
     const finish = () => {
       this.introLock = false;
       this.olive.paused = false;
@@ -737,6 +740,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
     } else if (this.olive && this.olive.hasSinkingItem()) {
       mode = 'sinking';
       key = this.levelDef.music?.sinking || 'music_sinking';
+    }
+    // v0.084: giriş / kaçırma müziği çalarken bölüm müziği beklesin (ıspanak vb. yine araya girer)
+    if (mode === 'stage' && this.introMusicOn) {
+      const s = this.introSnd;
+      if (s && s.isPlaying && window.AudioManager.music === s) return;
+      this.introMusicOn = false;   // durdurulduysa (ölüm vb.) beklemeyi bırak
     }
     if (this.currentMusicMode !== mode) {
       this.currentMusicMode = mode;

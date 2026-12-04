@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.084)
+- syncMusic her karede çağrıldığı için sahne bitince giriş/kaçırma müziği kesiliyordu: introMusicOn + introSnd ile bölüm müziği giriş müziği bitene kadar bekler (ıspanak vb. araya girer; müzik durdurulursa bekleme biter).
+
 ## Değişiklik Notu (v0.083)
 - 3. bölüm kaçırma sahnesi 5 sn (k = 5000/3500). Sahne bitince oyun başlar; kaçırma müziği sonuna kadar çalar, bölüm müziği o bitince başlar.
 
