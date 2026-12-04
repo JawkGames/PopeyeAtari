@@ -556,10 +556,8 @@ window.LEVEL_DATA = {
     ]
   },
   10: {
-    // v0.057 Ekstra 10. Bölüm: Antik Mısır Limanı (1. bölümün eski müziği burada çalar!)
+    // v0.089 Ekstra 10. Bölüm: Antik Mısır Limanı (özgün 8-bit NES Mısır müziği: music_level10)
     bgKey: 'bg_level10',
-    musicKey: 'music_level1',
-    clearMusicKey: 'music_clear1',
     collectibleType: 'egypt',
     collectionMode: 'emblem',
     emblem: { x: 640, y: 112, key: 'sun_emblem', spin: false },
@@ -592,10 +590,8 @@ window.LEVEL_DATA = {
     ]
   },
   11: {
-    // v0.057 Ekstra 11. Bölüm: Gece Panayırı İskelesi (2. bölümün eski müziği burada çalar!)
+    // v0.089 Ekstra 11. Bölüm: Gece Panayırı İskelesi (özgün 8-bit NES ragtime panayır müziği: music_level11)
     bgKey: 'bg_level11',
-    musicKey: 'music_level2',
-    clearMusicKey: 'music_clear2',
     collectibleType: 'carnival',
     collectionMode: 'emblem',
     emblem: { x: 640, y: 120, key: 'carnival_star', spin: true },
@@ -628,10 +624,8 @@ window.LEVEL_DATA = {
     ]
   },
   12: {
-    // v0.057 Ekstra 12. Bölüm (Galaktik Final): Ay Üssü / Uzay İstasyonu (3. bölümün eski müziği burada çalar!)
+    // v0.089 Ekstra 12. Bölüm: Ay Üssü / Uzay İstasyonu (özgün 8-bit NES uzay müziği: music_level12)
     bgKey: 'bg_level12',
-    musicKey: 'music_level3',
-    clearMusicKey: 'music_clear3',
     collectibleType: 'space',
     collectionMode: 'emblem',
     emblem: { x: 640, y: 120, key: 'rocket_glow', spin: false },
