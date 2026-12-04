@@ -47,9 +47,9 @@ window.BootScene = class BootScene extends Phaser.Scene {
     // v0.068 ahşap dokunmatik düğmeler: basılı hâli _p
     ['up', 'down', 'left', 'right', 'punch'].forEach((k) => this.load.image(`btn_${k}_p`, `assets/ui/btn_${k}_p.png`));
     // v0.020 denizci arayüz seti (yazılar kodla, 17 dil)
-    ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_play', 'ic_home', 'ic_fullscreen', 'ic_globe', 'ic_restart',
+    ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_fullscreen', 'ic_globe',
       'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble',
-      'w_lock', 'w_frame', 'w_banner', 'w_btn', 'w_tag', 'g_bar']
+      'w_lock', 'w_frame', 'w_banner', 'g_bar']
       .forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
     Object.keys(window.AD_CARDS).forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
 
@@ -107,10 +107,10 @@ window.BootScene = class BootScene extends Phaser.Scene {
     // v0.029: orijinal Nintendo Popeye eksik sprite'ları (notalar, H-E-L-P, şişe, merdiven basamağı, porte, Wimpy, Swee'Pea, Bernard, ara sahne)
     ['note_0', 'note_1', 'note_2', 'letter_H', 'letter_E', 'letter_L', 'letter_P',
       'bottle_0', 'bottle_break_0', 'bottle_break_1', 'bottle_break_2',
-      'ladder_rung', 'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff', 'bonus_heart', 'alert_badge',
+      'l3_ladder_piece', 'music_staff', 'splash_0', 'pipe_puff', 'bonus_heart', 'alert_badge',
       'wimpy_sit', 'wimpy_jump', 'sweepea_0', 'popeye_face_0', 'popeye_face_1',
-      'star_0', 'star_1', 'star_2', 'bell_0', 'bell_ring', 'shockwave', 'bulb_off', 'bulb_on', 'beacon_glow',
-      'ice_0', 'ice_1', 'ice_2', 'frost_lever_0', 'frost_lever_1', 'frost_wave', 'aurora_glow', 'ice_cube',
+      'star_0', 'star_1', 'star_2', 'bell_0', 'bell_ring', 'shockwave', 'bulb_off', 'bulb_on',
+      'ice_0', 'ice_1', 'ice_2', 'frost_lever_0', 'frost_lever_1', 'frost_wave', 'ice_cube',
       'gem_0', 'gem_1', 'gem_2', 'cannon_0', 'cannon_fire', 'cannonball', 'chest_closed', 'chest_open',
       'flower_0', 'flower_1', 'flower_2', 'bongo_0', 'bongo_hit', 'lotus_glow',
       'pearl_0', 'pearl_1', 'pearl_2', 'geyser_0', 'geyser_burst', 'trident_glow',
@@ -406,13 +406,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
 
     // 5. bölüm (Buzul Liman): Aurora ışıkları + Buz Çapası + donma sayacı
-    this.auroraSprite = null;
     this.frostHouse = this.levelDef.frostHouse ? new window.FrostHouse(this, this.levelDef.frostHouse) : null;
-    if (this.levelDef.collectionMode === 'aurora' && this.levelDef.auroraPos) {
-      const ap = this.levelDef.auroraPos;
-      this.auroraSprite = this.add.image(ap.x, ap.y, 'aurora_glow').setDepth(4).setAlpha(0.08);
-      this.auroraSprite.setDisplaySize(ap.w, 120);
-    }
     this.frostSprite = null;
     this.frostCooldown = 0;
     this.freezeTimer = 0;
@@ -493,7 +487,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.initConveyor();
     this.initWind();
     this.initAntiGrav();
-    this.initTrain();
     this.initBoss();
 
     this.extraEnemies = [];
@@ -887,18 +880,12 @@ window.GameScene = class GameScene extends Phaser.Scene {
     this.updateMover(dt);
     this.updateFerris(dt);
     const invG = !!this.gravInverted;
-    if (this.levelDef.train) {
-      this.player.ducking = !!(down && this.player.state === 'ground' && this.player.y <= this.levelDef.train.roofY + 8);
-    } else {
-      this.player.ducking = false;
-    }
     this.player.update(dt, { dirX, up: invG ? down : up, down: invG ? up : down });
     this.updateFlood(dt);
     this.updateBlackout(dt);
     this.updateConveyor(dt);
     this.updateWind(dt);
     this.updateAntiGrav(dt);
-    this.updateTrain(dt);
     this.updateBoss(dt);
     if (this.handrailsOverlay) {
       const sideClimb = this.player.state === 'climb' && this.player.activeLadder &&
@@ -1296,8 +1283,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
               if (!this.ladderReady) this.enableRescueLadder();
             } else if (this.levelDef.collectionMode === 'ferris') {
               if (!this.ferrisReady) this.enableFerrisRescue();
-            } else if (this.levelDef.collectionMode === 'train') {
-              if (!this.trainStopped) this.enableTrainStop();
             } else {
               this.winLevel();
               return;
@@ -1390,8 +1375,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
   // ===== 13. BÖLÜM: FIRTINALI DENİZ / SU ALAN GEMİ =====
   initFlood() {
     this.floodY = null;
-    this.floodRect = null;
-    this.floodWaves = [];
     this.floodTime = 0;
     this.lightningTimer = 7;
     this.lightningFlash = null;
@@ -1966,92 +1949,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
   }
 
-  // ===== 19. BÖLÜM: VAHŞİ BATI TRENİ (KAYAN BÖLÜM + TÜNELLER) =====
-  initTrain() {
-    this.trainBgTile = null;
-    this.trainCacti = [];
-    this.trainSpeed = 0;
-    this.trainStopped = false;
-    this.trainTunnelTimer = 6.0;
-    this.trainTunnelSprite = null;
-    this.trainTunnelWarn = null;
-    const tr = this.levelDef.train;
-    if (!tr) return;
-    this.trainSpeed = tr.baseSpeed;
-    // Paralaks kayan çöl arka planı
-    this.trainBgTile = this.add.tileSprite(640, 360, 1280, 720, 'bg_level19').setDepth(1);
-    // 3 ahşap vagon + 1 öndeki lokomotif
-    [195, 505, 815].forEach((wx) => {
-      const w = this.add.image(wx, 565, 'train_wagon').setOrigin(0.5, 1).setDepth(5);
-      w.setDisplaySize(295, 195);
-    });
-    const loco = this.add.image(tr.locoX, 565, 'train_loco').setOrigin(0.5, 1).setDepth(6);
-    loco.setDisplaySize(265, 220);
-    // Ön plan kaktüsleri
-    for (let i = 0; i < 4; i++) {
-      const c = this.add.image(200 + i * 340, 690, 'desert_cactus').setOrigin(0.5, 1).setDepth(28);
-      c.setScale(Phaser.Math.FloatBetween(0.65, 1.0));
-      this.trainCacti.push(c);
-    }
-    this.trainTunnelWarn = this.add.text(640, 148, window.I18N.t('tunnelWarn'), {
-      fontSize: '34px', fontFamily: window.FONT_TITLE, color: '#ff4757', stroke: '#07111e', strokeThickness: 7
-    }).setOrigin(0.5).setDepth(62).setVisible(false);
-  }
-
-  updateTrain(dt) {
-    const tr = this.levelDef.train;
-    if (!tr || !this.trainBgTile) return;
-    const frac = this.trainStopped ? 0 : Math.max(0.15, 1 - (this.heartsCollected / window.GAME_CONFIG.targetHearts) * 0.85);
-    this.trainSpeed = this.trainStopped ? 0 : tr.baseSpeed * frac;
-    if (this.trainSpeed > 0) {
-      this.trainBgTile.tilePositionX += this.trainSpeed * 0.45 * dt;
-      this.trainCacti.forEach((c) => {
-        c.x -= this.trainSpeed * 1.45 * dt;
-        if (c.x < -80) c.x = 1360 + Phaser.Math.Between(0, 160);
-      });
-      // Geride kalma basıncı: soldan düşerse can gider
-      if (!this.player.isDead && this.player.state === 'ground') {
-        this.player.sprite.x -= tr.scrollDrift * frac * dt;
-        if (this.player.sprite.x < 24) this.player.kill();
-      }
-      // Tüneller gelir: çatıda eğilmezse ya da vagon içine inmezse çarpar!
-      if (!this.trainTunnelSprite) {
-        this.trainTunnelTimer -= dt;
-        if (this.trainTunnelTimer <= 1.8 && this.trainTunnelWarn) this.trainTunnelWarn.setVisible(true);
-        if (this.trainTunnelTimer <= 0) {
-          this.trainTunnelTimer = tr.tunnelEvery;
-          if (this.trainTunnelWarn) this.trainTunnelWarn.setVisible(false);
-          this.trainTunnelSprite = this.add.image(1420, tr.roofY + 28, 'train_tunnel').setOrigin(0.5, 1).setDepth(26);
-          this.trainTunnelSprite.setDisplaySize(230, 210);
-        }
-      } else {
-        this.trainTunnelSprite.x -= this.trainSpeed * 1.85 * dt;
-        if (!this.player.isDead && Math.abs(this.player.x - this.trainTunnelSprite.x) < 72 &&
-            this.player.y <= tr.roofY + 18 && !this.player.ducking) {
-          this.player.kill();
-        }
-        if (this.trainTunnelSprite.x < -160) {
-          this.trainTunnelSprite.destroy();
-          this.trainTunnelSprite = null;
-        }
-      }
-    } else if (this.trainStopped && !this.player.isDead) {
-      if (this.trainTunnelSprite) { this.trainTunnelSprite.destroy(); this.trainTunnelSprite = null; }
-      if (this.trainTunnelWarn) this.trainTunnelWarn.setVisible(false);
-      // Tren durdu: Popeye lokomotifteki Safinaz'a ulaşınca kazanır
-      if (this.player.x >= tr.locoX - 105) this.winLevel();
-    }
-  }
-
-  enableTrainStop() {
-    this.trainStopped = true;
-    window.AudioManager.play(this, 'sfx_pipe_toot', 0.85);
-    const hint = this.add.text(this.levelDef.train.locoX - 40, 290, window.I18N.t('reachOlive'), {
-      fontSize: '32px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 6
-    }).setOrigin(0.5).setDepth(75);
-    this.tweens.add({ targets: hint, y: hint.y - 10, duration: 420, yoyo: true, repeat: -1 });
-  }
-
   // ===== 20. BÖLÜM: DENİZ CADISI BOSS SAVAŞI (3 AŞAMA) =====
   initBoss() {
     this.boss = null;
@@ -2301,10 +2198,6 @@ window.GameScene = class GameScene extends Phaser.Scene {
       return;
     }
     if (this.frostHouse) this.frostHouse.setLevel(Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1));
-    if (this.levelDef.collectionMode === 'aurora' && this.auroraSprite) {
-      const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
-      this.tweens.add({ targets: this.auroraSprite, alpha: 0.12 + frac * 0.88, duration: 300 });
-    }
     if (this.levelDef.collectionMode === 'chest' && this.chestSprite) {
       const done = (index + 1) >= window.GAME_CONFIG.targetHearts;
       if (done) {

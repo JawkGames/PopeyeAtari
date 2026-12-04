@@ -216,6 +216,13 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.090) — temizlik + AAB hazırlığı
+- Silinen tren bölümü (key 19) tamamen kaldırıldı: LEVEL_DATA[19], COLLECTIBLE train, initTrain/updateTrain/enableTrainStop, eğilme (ducking), görsel/ses/arka plan/küçük resim.
+- Kullanılmayan dosyalar silindi (botla 19 bölüm × 2 mod oynatılıp hiç istenmeyenler bulundu): ORIG_SOUNDS ile değişen eski sesler (heart, die, step*, punch*, splash, seesaw, land, climb, bottle_throw, music_menu/game_start/kidnapped/spinach/sinking), music_level1-3, music_clear1-3 ve 19, barrel*, bluto_crouch, note_balloon, beacon_glow, aurora_glow, ladder_rung, popeye_dizzy, ic_play/ic_home/ic_restart, w_btn, w_tag, nunito 700 fontları, android-ayar/__pycache__.
+- Ölü kod: aurora ışığı, floodRect/floodWaves.
+- PNG'ler (sprites + ui) kayıpsıza yakın 256 renk palete indirildi (libimagequant): 9.4 MB → 4.2 MB. www toplam 31 MB → 22 MB.
+- Yeni görsel eklerken: aynı sıkıştırma istenirse imagequant ile (min_quality 75).
+
 ## Değişiklik Notu (v0.088)
 - Toplama sesi (Safinaz'ın attığı her şey, tüm bölümler): kullanıcının verdiği ses → orig_heart.mp3 (sfx_heart / sfx_heart2).
 

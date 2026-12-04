@@ -35,7 +35,7 @@ window.PopeyePlayer = class PopeyePlayer {
     else if (key === 'popeye_climb_01') th = 75;
     // Yeni poz kareleri (v0.017) ayakta duruş ölçeğiyle kesildi: hepsi aynı oranla basılır (çömelme kısa görünür)
     const s = window.POPEYE_POSES.includes(key) ? this.targetHeight / 178 : th / (this.sprite.height || 178);
-    const sy = this.inverted ? -s : (this.ducking ? s * 0.62 : s);
+    const sy = this.inverted ? -s : s;
     this.sprite.setOrigin(0.5, this.inverted ? 0.04 : 0.96);
     this.sprite.setScale(this.facing * s, sy);
   }

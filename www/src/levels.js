@@ -180,16 +180,6 @@ window.COLLECTIBLE_TYPES = {
     color: '#4ade80',
     catchKey: 'catchTubes',
     breakEffect: 'splash'
-  },
-  train: {
-    textures: ['train_star'],
-    anim: null,
-    hudIcon: 'train_star',
-    dropSize: 28,
-    slotSize: 26,
-    color: '#ffd32a',
-    catchKey: 'catchTrain',
-    breakEffect: 'splash'
   }
 };
 
@@ -884,46 +874,6 @@ window.LEVEL_DATA = {
       { xTop: 905, yTop: 355, xBot: 1070, yBot: 465 },
       { xTop: 55,  yTop: 465, xBot: 195, yBot: 635 },
       { xTop: 1205, yTop: 465, xBot: 1205, yBot: 635 }
-    ]
-  },
-  19: {
-    // v0.061 19. Bölüm: Vahşi Batı Treni (Kayan çöl + vagon çatısı/içi + tüneller + treni yavaşlatıp Safinaz'a ulaş)
-    bgKey: 'bg_level19',
-    collectibleType: 'train',
-    collectionMode: 'train',
-    train: {
-      baseSpeed: 210,
-      scrollDrift: 34,
-      tunnelEvery: 7.5,
-      roofY: 396,
-      insideY: 544,
-      locoX: 1105
-    },
-    waterY: 660,
-    oliveY: 368,
-    oliveBounds: [1060, 1135],
-    playerSpawn: { x: 460, y: 544 },
-    blutoSpawn: { x: 150, y: 544 },
-    hasHag: false,
-    hasHagAlways: false,
-    hasVulture: true,
-    spinachSpots: [{ x: 350, y: 516 }, { x: 760, y: 516 }],
-    heartSlots: [
-      { x: 92, y: 92 }, { x: 136, y: 92 }, { x: 180, y: 92 }, { x: 224, y: 92 }, { x: 268, y: 92 }, { x: 312, y: 92 },
-      { x: 968, y: 92 }, { x: 1012, y: 92 }, { x: 1056, y: 92 }, { x: 1100, y: 92 }, { x: 1144, y: 92 }, { x: 1188, y: 92 }
-    ],
-    platforms: [
-      { id: 'roof1', y: 396, x1: 60,  x2: 330 },
-      { id: 'roof2', y: 396, x1: 370, x2: 640 },
-      { id: 'roof3', y: 396, x1: 680, x2: 950 },
-      { id: 'loco',  y: 396, x1: 985, x2: 1220 },
-      { id: 'in1',   y: 544, x1: 40,  x2: 1220 }
-    ],
-    ladders: [
-      { xTop: 200, yTop: 396, xBot: 200, yBot: 544 },
-      { xTop: 505, yTop: 396, xBot: 505, yBot: 544 },
-      { xTop: 815, yTop: 396, xBot: 815, yBot: 544 },
-      { xTop: 1030, yTop: 396, xBot: 1030, yBot: 544 }
     ]
   },
   20: {

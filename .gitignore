@@ -4,3 +4,4 @@ node_modules/
 android/
 *.keystore
 package-lock.json.bak
+__pycache__/

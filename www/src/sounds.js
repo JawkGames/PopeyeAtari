@@ -19,16 +19,13 @@ window.SOUNDS = [
   'bluto_ko', 'barrel_break', 'seesaw', 'mover_slide', 'bell_gong', 'frost_blast', 'cannon_boom',
   'bongo_boom', 'geyser_whoosh', 'steam_blast', 'bucket_hit', 'bucket_drop', 'splash',
   'music_menu', 'music_game_start', 'music_kidnapped', 'music_sinking', 'music_spinach',
-  'music_clear1', 'music_clear2', 'music_clear3', 'music_clear4', 'music_clear5', 'music_clear6',
+  'music_clear4', 'music_clear5', 'music_clear6',
   'music_clear7', 'music_clear8', 'music_clear9',
   'music_clear13', 'music_clear14', 'music_clear15',
   'music_orig_clear1', 'music_orig_clear2', 'music_orig_clear3', 'music_orig_bucket', 'music_bottle'
 ].map((k) => ({ key: k.startsWith('music') ? k : 'sfx_' + k, files: [`assets/audio/${window.ORIG_SOUNDS[k] || k}.mp3`] }));
 
 window.MUSIC_LAZY = {
-  music_level1: 'assets/audio/music_level1.mp3',
-  music_level2: 'assets/audio/music_level2.mp3',
-  music_level3: 'assets/audio/music_level3.mp3',
   music_level4: 'assets/audio/music_level4.mp3',
   music_level5: 'assets/audio/music_level5.mp3',
   music_level6: 'assets/audio/music_level6.mp3',
@@ -44,7 +41,6 @@ window.MUSIC_LAZY = {
   music_level16: 'assets/audio/music_level16.mp3',
   music_level17: 'assets/audio/music_level17.mp3',
   music_level18: 'assets/audio/music_level18.mp3',
-  music_level19: 'assets/audio/music_level19.mp3',
   music_level20: 'assets/audio/music_level20.mp3',
   music_clear10: 'assets/audio/music_clear10.mp3',
   music_clear11: 'assets/audio/music_clear11.mp3',
@@ -52,7 +48,6 @@ window.MUSIC_LAZY = {
   music_clear16: 'assets/audio/music_clear16.mp3',
   music_clear17: 'assets/audio/music_clear17.mp3',
   music_clear18: 'assets/audio/music_clear18.mp3',
-  music_clear19: 'assets/audio/music_clear19.mp3',
   music_clear20: 'assets/audio/music_clear20.mp3',
   // Orijinal Popeye (NES) bölüm müzikleri: 1-3. bölüm
   music_orig_stage1: 'assets/audio/music_orig_stage1.mp3',
@@ -80,14 +75,6 @@ window.STAGE_IMAGES_LAZY = {
     ['grav_btn', 'assets/sprites/grav_btn.png'],
     ['lab_tube', 'assets/sprites/lab_tube.png']
   ],
-  19: [
-    ['bg_level19', 'assets/bg/level19.jpg'],
-    ['train_loco', 'assets/sprites/train_loco.png'],
-    ['train_wagon', 'assets/sprites/train_wagon.png'],
-    ['train_tunnel', 'assets/sprites/train_tunnel.png'],
-    ['desert_cactus', 'assets/sprites/desert_cactus.png'],
-    ['train_star', 'assets/sprites/train_star.png']
-  ],
   20: [
     ['bg_level20', 'assets/bg/level20.jpg'],
     ['bg_victory_cove', 'assets/bg/victory_cove.jpg'],
@@ -105,4 +92,4 @@ window.SOUND_BAGS = [
 ];
 
 // Popeye'nin sonradan eklenen poz kareleri (ayakta duruş ölçeğinde kesildi; player.setFacing bunları sabit oranla basar)
-window.POPEYE_POSES = ['popeye_jump_0', 'popeye_jump_1', 'popeye_drop_0', 'popeye_land_0', 'popeye_hurt_0', 'popeye_dizzy_0', 'popeye_victory_0', 'popeye_power_0'];
+window.POPEYE_POSES = ['popeye_jump_0', 'popeye_jump_1', 'popeye_drop_0', 'popeye_land_0', 'popeye_hurt_0', 'popeye_victory_0', 'popeye_power_0'];
