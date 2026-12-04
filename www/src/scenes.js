@@ -49,7 +49,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
     // v0.020 denizci arayüz seti (yazılar kodla, 17 dil)
     ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_play', 'ic_home', 'ic_fullscreen', 'ic_globe', 'ic_restart',
       'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble',
-      'w_lock', 'w_frame', 'w_banner', 'w_btn', 'w_tag']
+      'w_lock', 'w_frame', 'w_banner', 'w_btn', 'w_tag', 'g_bar']
       .forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
     Object.keys(window.AD_CARDS).forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
 
@@ -1123,12 +1123,15 @@ window.GameScene = class GameScene extends Phaser.Scene {
   checkCollisions() {
     const px = this.player.x;
     const py = this.player.y - 34;
+    // v0.074 kalp alma eski oyundaki gibi: Popeye'nin bütün vücuduna (baştan ayağa kutu) değince alınır
+    const pb = this.player.sprite.getBounds();
+    const hitBody = (s, r) => s.x > pb.left - r && s.x < pb.right + r && s.y > pb.top - r && s.y < pb.bottom + r;
 
     // Toplanan nesneler (1: kalp, 2: nota, 3: H-E-L-P harfi) — ortak kod!
     for (let i = this.olive.items.length - 1; i >= 0; i--) {
       const it = this.olive.items[i];
       const catchRadius = (it.sinking || it.floating) ? 74 : 46;
-      if (Math.hypot(it.sprite.x - px, it.sprite.y - py) < catchRadius) {
+      if (hitBody(it.sprite, Math.min(it.sprite.displayWidth, it.sprite.displayHeight) * 0.35) || Math.hypot(it.sprite.x - px, it.sprite.y - py) < catchRadius) {
         if (it.type === 'collectible') {
           window.AudioManager.playBag(this, 'heart', 0.7);
           const pts = it.sprite.y < 360 ? 300 : (it.sprite.y < 490 ? 200 : 100);

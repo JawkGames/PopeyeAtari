@@ -27,13 +27,14 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
 // Reklam kartı (v0.028): kullanıcının yazısız kart görseli + üstüne kodla yazılar (17 dil). Kartların hepsi
 // AD_CARDS tablosundan: x / y kart içinde oran (0-1), s yazı boyu (kart eninin oranı), w en geniş yazı (oran).
 window.AD_CARDS = {
-  // v0.066 ahşap kartlar: oynat düğmesi görselin içinde (yazı yok); rozet / yıldız görselde
+  // v0.074 cam kartlar: solda cam yuva (simge), ortada yazı, sağda oynat üçgeni görselin içinde
   card_speed: [
-    { k: 'speedTitle', x: 0.585, y: 0.47, s: 0.068, w: 0.50, c: '#ffd88a', st: '#2a1405' },
-    { k: 'adBadge', x: 0.940, y: 0.15, s: 0.036, w: 0.08, c: '#ffe9b8', st: '#3a1d0a' }
+    { img: 'badge_x2', x: 0.22, y: 0.51, h: 0.62 },
+    { k: 'speedTitle', x: 0.525, y: 0.5, s: 0.075, w: 0.36, c: '#ffffff', st: '#07111e' }
   ],
   card_saveme: [
-    { k: 'saveMe', x: 0.470, y: 0.50, s: 0.090, w: 0.34, c: '#ffd88a', st: '#2a1405' }
+    { img: 'badge_life', x: 0.22, y: 0.51, h: 0.62 },
+    { k: 'saveMe', x: 0.525, y: 0.5, s: 0.09, w: 0.36, c: '#ffffff', st: '#07111e' }
   ]
 };
 window.AdCard = (scene, key, width, fn) => {
@@ -41,7 +42,12 @@ window.AdCard = (scene, key, width, fn) => {
   const bg = scene.add.image(0, 0, key);
   bg.setScale(width / bg.width).setInteractive({ useHandCursor: true });
   const W = bg.displayWidth, H = bg.displayHeight;
-  const labels = (window.AD_CARDS[key] || []).map((d) => {
+  const defs = window.AD_CARDS[key] || [];
+  const icons = defs.filter((d) => d.img).map((d) => {
+    const im = scene.add.image((d.x - 0.5) * W, (d.y - 0.5) * H, d.img);
+    return im.setScale((d.h * H) / im.height);
+  });
+  const labels = defs.filter((d) => d.k).map((d) => {
     const t = scene.add.text((d.x - 0.5) * W, (d.y - 0.5) * H, '', {
       fontSize: Math.round(d.s * W) + 'px', fontFamily: window.FONT_TITLE, color: d.c, stroke: d.st,
       strokeThickness: Math.max(3, Math.round(d.s * W * 0.18)), align: 'center', lineSpacing: -4
@@ -55,7 +61,7 @@ window.AdCard = (scene, key, width, fn) => {
     if (t.width > m) t.setScale(m / t.width);
   });
   refresh();
-  c.add([bg, ...labels]);
+  c.add([bg, ...icons, ...labels]);
   c.refresh = refresh;
   c.once('destroy', () => scene.tweens.killTweensOf(c));
   bg.on('pointerdown', (p) => { p.event?.stopPropagation?.(); fn(); if (c.active) scene.tweens.add({ targets: bg, scale: bg.scale * 0.96, duration: 70, yoyo: true }); });
@@ -86,8 +92,9 @@ window.GameUI = class GameUI {
     const txt = (size, color) => ({ fontSize: size, fontFamily: window.FONT_TITLE, color, stroke: '#07111e', strokeThickness: 4 });
 
     // ---- sol üst HUD kaldırıldı (v0.041); sadece ıspanak çubuğu ve aktif ödül süreleri ----
-    this.spinachBarBg = F(scene.add.rectangle(70, 26, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
-    this.spinachBarFill = F(scene.add.rectangle(73, 26, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
+    // v0.074 ıspanak süresi: cam tüp (g_bar) içinde yeşil dolgu
+    this.spinachBarFill = F(scene.add.rectangle(80, 28, 204, 12, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(91).setVisible(false));
+    this.spinachBarBg = F(scene.add.image(68, 28, 'g_bar').setOrigin(0, 0.5).setDepth(92).setDisplaySize(228, 40).setVisible(false));
     this.boostText = F(scene.add.text(70, 44, '', txt('17px', '#ffd32a')).setDepth(91));
 
     // ---- sağ üst: düğmeler (sağdan sola) + canlar ----

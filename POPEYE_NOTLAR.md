@@ -211,6 +211,12 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.074)
+- Bütün arayüz cam tarzı (aynı dosya adlarının üstüne yazıldı): ic_* simgeler, badge_*, medal_popeye (çapa+kalp can), w_lock (altın kilit), panel_board, btn_green/btn_red/w_btn (cam hap düğme, 3.2:1'e uzatıldı), w_frame (altın cam çerçeve), w_banner, w_tag, bubble, card_speed/card_saveme (sarı cam kart: solda simge yuvası, sağda oynat). Yeni: g_bar (ıspanak süresi cam tüpü).
+- AD_CARDS: {img, x, y, h} ile kart yuvasına simge (hız: badge_x2, kurtar: badge_life).
+- Kalp alma eski oyundaki gibi: Popeye'nin bütün vücut kutusu (getBounds) + nesne yarıçapı.
+- Ispanak müziği eski oyunun ispanak.mp3'ü (music_orig_spinach.mp3).
+
 ## Değişiklik Notu (v0.073)
 - Dokunmatik düğmeler saydam cam kubbe + füme kabartma simge (btn_*.png, basılı btn_*_p.png). Ahşap düğmeler kaldırıldı.
 
