@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.079)
+- v0.078'deki Kabasakal yön değişikliği geri alındı: görseller sola bakıyor, setFacing = setScale(-facing*base) (oyunda doğruydu). Açılış sahnesinde bluto_love_0 / bluto_punchup_0 ölçek +1 (sola bakar).
+
 ## Değişiklik Notu (v0.078)
 - Kabasakal görselleri sağa bakıyor: BlutoEnemy.setFacing artık setScale(facing*base) (eskiden ters, geri geri yürüyordu).
 - Açılış: Popeye solda (playerSpawn x 380), Kabasakal hep üst katlarda başlar (key 15: 1150,392; key 18: 1150,465); sahne sonunda zıplayıp bir alt kata iner.

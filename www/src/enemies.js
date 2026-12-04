@@ -33,7 +33,7 @@ window.BlutoEnemy = class BlutoEnemy {
 
   setFacing(dir) {
     this.facing = dir >= 0 ? 1 : -1;
-    this.sprite.setScale(this.facing * this.baseScale, this.baseScale);   // v0.078: Kabasakal görselleri sağa bakıyor
+    this.sprite.setScale(-this.facing * this.baseScale, this.baseScale);   // Kabasakal görselleri sola bakıyor
   }
 
   putBucketOnHead(duration = 4.5) {

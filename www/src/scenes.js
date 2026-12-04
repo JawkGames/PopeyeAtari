@@ -594,7 +594,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     const setH = (sp, key, h, dir) => { sp.setTexture(key); const s = h / sp.height; sp.setScale(dir * s, s); };
     const bh = B.targetHeight;
     // v0.077: Kabasakal sola (kalbi sola açar), Popeye sağa (çiçeği sağa uzatır) bakar
-    setH(bs, 'bluto_love_0', bh, -1);                             // görsel sağa bakıyor
+    setH(bs, 'bluto_love_0', bh, 1);                              // görseller sola bakıyor: 1 = sola
     const hx = bs.x, hy = bs.y - bh - 26;
     const heart = this.add.image(hx, hy, 'heart_0').setDepth(41).setScale(0);
     const at = (ms, fn) => this.time.delayedCall(ms, fn);
@@ -614,7 +614,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: h, x: h.x + (i ? 16 : -16), y: y + 28, angle: i ? 25 : -25, alpha: 0, delay: 300, duration: 600, onComplete: () => h.destroy() });
       });
     });
-    at(3000, () => setH(bs, 'bluto_punchup_0', bh, -1));         // bluto görselleri sağa bakıyor: -1 = sola
+    at(3000, () => setH(bs, 'bluto_punchup_0', bh, 1));          // 1 = sola
     // Sinirlenip zıplar ve bir alt kata iner (alt kat yoksa yerine)
     at(3500, () => {
       const dn = B.findNearestPlatformBelow(bs.x, bs.y), y0 = bs.y, ty = dn ? dn.y : y0;
