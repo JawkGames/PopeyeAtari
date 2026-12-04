@@ -679,13 +679,24 @@ window.GameScene = class GameScene extends Phaser.Scene {
     carry.setScale(S);
     carry.play('vulture_carry');
 
-    window.AudioManager.playMusicOnce(this, this.levelDef.music?.kidnapped || 'music_kidnapped', 0.52);
+    // v0.082: sahne kaçırma müziğinin süresine yayılır; oyun ve bölüm müziği müzik bitince başlar
+    let wait = 2;
+    const finish = () => {
+      if (--wait > 0) return;
+      this.introLock = false;
+      this.olive.paused = false;
+      if (this.vulture) this.vulture.sprite.setVisible(true);
+      this.syncMusic();
+    };
+    window.AudioManager.playMusicOnce(this, this.levelDef.music?.kidnapped || 'music_kidnapped', 0.52, finish);
+    const mm = window.AudioManager.music, mlen = (mm && mm.duration) ? mm.duration * 1000 : 3500;
+    const k = Phaser.Math.Clamp((mlen - 200) / 3500, 1, 2.2);   // 2000 + 1500 ms'lik sahne müziğe yayılır
 
     this.tweens.add({
       targets: carry,
       x: dropX - oliveOff.x,
       y: dropY - oliveOff.y,
-      duration: 2000,
+      duration: 2000 * k,
       ease: 'Sine.easeInOut',
       onComplete: () => {
         // Olive geminin tepesine bırakılır, Bernard aynı kanat çırpışıyla (boyundan sabit) uzaklaşır
@@ -697,14 +708,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
           targets: carry,
           x: 1400,
           y: 70,
-          duration: 1500,
+          duration: 1500 * k,
           ease: 'Sine.easeIn',
           onComplete: () => {
             carry.destroy();
-            this.introLock = false;
-            this.olive.paused = false;
-            if (this.vulture) this.vulture.sprite.setVisible(true);
-            this.syncMusic();
+            finish();
           }
         });
       }
