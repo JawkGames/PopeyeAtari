@@ -211,6 +211,10 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.085)
+- Gemini bölümlerine SNES "Popeye: Ijiwaru Majo Sea Hag no Maki" müzikleri (sonundaki sönme kesildi, mono 64k): key4 deniz feneri = Field, key5 karlı = Cave, key6 volkan kalesi = Castle, key7 orman = Woods, key8 su altı = Water, key9 zeplin = Map Screen, key10 çöl = Desert, key11 lunapark = House 2, key12 uzay = House 1. key10-12 musicKey artık music_level10/11/12 (MUSIC_LAZY'ye eklendi).
+- Boss Battle henüz kullanılmadı (key20 boss bölümü için öneri).
+
 ## Değişiklik Notu (v0.084)
 - syncMusic her karede çağrıldığı için sahne bitince giriş/kaçırma müziği kesiliyordu: introMusicOn + introSnd ile bölüm müziği giriş müziği bitene kadar bekler (ıspanak vb. araya girer; müzik durdurulursa bekleme biter).
 
