@@ -46,7 +46,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('btn_punch', 'assets/ui/btn_punch.png');
     // v0.020 denizci arayüz seti (yazılar kodla, 17 dil)
     ['ic_sound_on', 'ic_sound_off', 'ic_pause', 'ic_play', 'ic_home', 'ic_fullscreen', 'ic_globe', 'ic_restart',
-      'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble']
+      'badge_x2', 'badge_slow', 'badge_life', 'badge_ad', 'btn_green', 'btn_red', 'panel_board', 'medal_popeye', 'bubble',
+      'w_lock', 'w_frame', 'w_banner', 'w_btn', 'w_tag']
       .forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
     Object.keys(window.AD_CARDS).forEach((k) => this.load.image(k, `assets/ui/${k}.png`));
 
@@ -2363,10 +2364,12 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
     this.busy = false;
 
     this.add.image(640, 360, 'bg_start').setDisplaySize(1280, 720).setDepth(-2);
-    this.add.rectangle(640, 360, 1280, 720, 0x06101e).setAlpha(0.72).setDepth(-1);
-    this.add.text(640, 78, window.I18N.t('levelsTitle'), {
-      fontSize: '48px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 8
+    this.add.rectangle(640, 360, 1280, 720, 0x06101e).setAlpha(0.8).setDepth(-1);
+    const ban = this.add.image(640, 52, 'w_banner'); ban.setScale(240 / ban.width);      // iple asılı ahşap tabela
+    const ttl = this.add.text(640, 84, window.I18N.t('levelsTitle'), {
+      fontSize: '40px', fontFamily: window.FONT_TITLE, color: '#ffe9a8', stroke: '#3a1d0a', strokeThickness: 7
     }).setOrigin(0.5);
+    if (ttl.width > 190) ttl.setScale(190 / ttl.width);
 
     const loop = this.nextData ? window.stageOf(this.nextData.level).loop : 0;
     const nextPos = this.nextData ? window.stageOf(this.nextData.level).pos : 0;
@@ -2376,7 +2379,7 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
     };
 
     // Kartlar: 6 sütun, ortalı satırlar
-    const COLS = 6, CW = 168, CH = 122, GX = 196, GY = 138, Y0 = 178;
+    const COLS = 6, CW = 168, CH = 122, GX = 196, GY = 138, Y0 = 190;
     const list = [];
     for (let pos = FREE + 1; pos <= total; pos++) list.push(pos);
     this.cards = [];
@@ -2424,14 +2427,16 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
     const def = window.LEVEL_DATA[key];
     const open = P.isOpen(pos), adNext = !open && pos === P.unlocked() + 1;
     const c = this.add.container(x, y);
-    const frame = this.add.rectangle(0, 0, w + 8, h + 8, pos === nextPos ? 0xffd32a : 0x1c3d63, 1).setStrokeStyle(3, 0x07111e);
+    // Dokunma alanı + sıradaki bölüm için altın parıltı; görünen çerçeve ahşap resim çerçevesi (w_frame)
+    const frame = this.add.rectangle(0, 0, w + 14, h + 10, 0xffd32a, pos === nextPos ? 0.4 : 0.001);
     const tk = 'thumb_' + def.bgKey;
-    const th = this.add.image(0, -10, this.textures.exists(tk) ? tk : 'bg_start').setDisplaySize(w, w * 9 / 16);
+    const th = this.add.image(0, -10, this.textures.exists(tk) ? tk : 'bg_start').setDisplaySize(w - 14, (w - 14) * 9 / 16);
+    const wf = this.add.image(0, -10, 'w_frame').setDisplaySize(w + 6, (w - 14) * 9 / 16 + 24);
     if (!open) th.setTint(adNext ? 0x8a8a8a : 0x3a3a3a);
     const label = this.add.text(0, h / 2 - 9, `${I.t('level')} ${pos}`, {
       fontSize: '20px', fontFamily: window.FONT_TITLE, color: open ? '#ffffff' : '#9fb3c8', stroke: '#07111e', strokeThickness: 4
     }).setOrigin(0.5);
-    c.add([frame, th, label]);
+    c.add([frame, th, wf, label]);
     if (def.boss) {
       c.add(this.add.text(w / 2 - 6, -h / 2 + 4, 'BOSS', {
         fontSize: '16px', fontFamily: window.FONT_TITLE, color: '#ff5252', stroke: '#07111e', strokeThickness: 4
@@ -2446,11 +2451,8 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
       c.add([b, tx]);
       this.tweens.add({ targets: b, scale: b.scale * 1.12, duration: 460, yoyo: true, repeat: -1 });
     } else if (!open) {
-      // Asma kilit (kodla çizilir)
-      const g = this.add.graphics();
-      g.lineStyle(5, 0xd8d8d8, 1).beginPath().arc(0, -30, 11, Math.PI, 0).strokePath();
-      g.fillStyle(0xd8a520, 1).fillRoundedRect(-16, -30, 32, 26, 5);
-      c.add(g);
+      const lk = this.add.image(0, -12, 'w_lock'); lk.setScale(54 / lk.height);
+      c.add(lk);
     }
     if (pos === nextPos && open) this.tweens.add({ targets: frame, alpha: 0.45, duration: 420, yoyo: true, repeat: -1 });
 

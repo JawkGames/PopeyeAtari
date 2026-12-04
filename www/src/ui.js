@@ -8,7 +8,8 @@ window.ImgButton = (scene, key, text, width, fn, opts = {}) => {
     fontSize: (opts.size || 26) + 'px', fontFamily: window.FONT_TITLE, color: opts.color || '#ffffff',
     stroke: '#07111e', strokeThickness: 5, align: 'center', lineSpacing: -6
   }).setOrigin(0.5);
-  const fit = () => { label.setScale(1); const m = width * 0.70; label.setScale(label.width > m ? m / label.width : 1); };
+  // Yazı düğmeye sığsın: en ve boy (v0.065 ahşap düğmeler basık; iki satırlık yazı da sığar)
+  const fit = () => { label.setScale(1); label.setScale(Math.min(1, (width * 0.74) / label.width, (bg.displayHeight * 0.74) / label.height)); };
   fit();
   c.add([bg, label]);
   if (opts.ad) {

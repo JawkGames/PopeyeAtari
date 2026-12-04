@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.061`
+- **Değişiklik Notu (v0.065):** Ahşap arayüz seti (kullanıcının görselleri): aynı dosya adlarına yazıldı, kod değişmeden her yerde geçerli: `panel_board`, `btn_green`, `btn_red`, `badge_ad` (TV rozeti), `ic_pause/play/home/restart/sound_on/sound_off/globe`, `medal_popeye` (can simgesi). Yeni: `w_frame` (bölüm kartı çerçevesi), `w_lock` (kilit), `w_banner` (iple asılı başlık tabelası), `w_btn`, `w_tag`. `ImgButton` yazısı en ve boya göre sığar. `ic_fullscreen` eski hâlinde (uygulamada görünmez).
 - **Değişiklik Notu (v0.064):** 13. bölümün (oyunda 4.) yükselen suyu görselsiz, kodla çiziliyor: `scenes.js` `WaterSurface` (arka dalga, derinlik bantları, köpük çizgisi, tepe köpükleri, parıltı, kabarcık). `wave_tile.png` silindi.
 - **Değişiklik Notu (v0.063):** PC testi: M tuşu bölüm tablosunu (reklamla aç + satın alma) açar (`bindLevelKeys`, uygulamada kapalı).
 - **Değişiklik Notu (v0.062):**
