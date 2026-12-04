@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.061`
+- **Değişiklik Notu (v0.064):** 13. bölümün (oyunda 4.) yükselen suyu görselsiz, kodla çiziliyor: `scenes.js` `WaterSurface` (arka dalga, derinlik bantları, köpük çizgisi, tepe köpükleri, parıltı, kabarcık). `wave_tile.png` silindi.
 - **Değişiklik Notu (v0.063):** PC testi: M tuşu bölüm tablosunu (reklamla aç + satın alma) açar (`bindLevelKeys`, uygulamada kapalı).
 - **Değişiklik Notu (v0.062):**
   - **Oynanış sırası** `levels.js` `LEVEL_ORDER` = [1,2,3,13,4,14,5,15,6,16,7,17,8,18,9,19,10,11,12,20]: 1-3 orijinal, sonra Claude'un bölümleri (13-19) ile Gemini'ninkiler (4-12) dönüşümlü, boss (20) en sonda. LEVEL_DATA anahtarları değişmedi; `stageOf(levelNum)` -> {pos, key, loop}. Oyuncunun gördüğü numara = sıra (pos). GameScene: `stagePos` (sıra), `mapIdx` (iç anahtar). PC tuşları sırayı izler.

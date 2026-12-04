@@ -113,7 +113,7 @@ window.BootScene = class BootScene extends Phaser.Scene {
       'egypt_0', 'egypt_1', 'egypt_2', 'obelisk_0', 'obelisk_lit', 'sun_emblem',
       'carnival_0', 'carnival_1', 'carnival_2', 'striker_0', 'striker_hit', 'carnival_star',
       'space_0', 'space_1', 'rocket_glow', 'tesla_0',
-      'pump_part_0', 'pump_part_1', 'hand_pump_0', 'hand_pump_1', 'wave_tile',
+      'pump_part_0', 'pump_part_1', 'hand_pump_0', 'hand_pump_1',
       'bulb_drop_0', 'streetlamp_off', 'streetlamp_on', 'generator_0', 'generator_on',
       'ferris_wheel', 'ferris_cabin', 'ferris_lever_0', 'ferris_lever_1', 'ferris_bulb_0', 'ferris_bulb_1']
       .forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
@@ -1248,12 +1248,8 @@ window.GameScene = class GameScene extends Phaser.Scene {
     if (!fl) return;
     this.floodY = fl.startY;
     this.levelDef.waterY = this.floodY;
-    this.floodRect = this.add.rectangle(640, this.floodY, 1280, 720, 0x0ea5e9, 0.42).setOrigin(0.5, 0).setDepth(32);
-    for (let i = 0; i < 10; i++) {
-      const w = this.add.image(i * 150, this.floodY, 'wave_tile').setOrigin(0.5, 0.72).setDepth(33).setAlpha(0.78);
-      w.setScale(160 / w.width);
-      this.floodWaves.push(w);
-    }
+    // v0.064: su görselsiz, kodla çizilir (dalga katmanları + köpük + parıltı + kabarcık)
+    this.floodWater = new window.WaterSurface(this, 32);
     this.lightningFlash = this.add.rectangle(640, 360, 1280, 720, 0xe0f2fe, 0).setDepth(44);
     this.handPumpSprite = this.add.image(fl.pumpX, fl.pumpY, 'hand_pump_0').setOrigin(0.5, 1).setDepth(16);
     this.handPumpSprite.setScale(66 / this.handPumpSprite.height);
@@ -1269,13 +1265,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
     }
     this.floodY = Math.max(fl.minY, this.floodY - fl.riseRate * dt);
     this.levelDef.waterY = this.floodY;
-    const bob = Math.sin(this.floodTime * 3.2) * 3.5;
-    if (this.floodRect) this.floodRect.y = this.floodY + bob;
-    const shift = (this.floodTime * 42) % 150;
-    this.floodWaves.forEach((w, i) => {
-      w.x = i * 150 - shift;
-      w.y = this.floodY + Math.sin(this.floodTime * 4 + i * 0.9) * 4;
-    });
+    if (this.floodWater) this.floodWater.draw(this.floodY, this.floodTime, dt);
     // Şimşek parlaması
     this.lightningTimer -= dt;
     if (this.lightningTimer <= 0 && this.lightningFlash) {
@@ -2293,6 +2283,65 @@ window.alphaPadBottom = (() => {
     return (cache[k] = frac);
   };
 })();
+
+// Kodla çizilen yükselen su (v0.064, 13. bölüm): arka dalga, katmanlı derinlik, ön dalga, köpük çizgisi,
+// tepelerde köpük, yüzey parıltıları ve yükselen kabarcıklar. Görsel dosyası yok; her karede tek Graphics'e çizilir.
+window.WaterSurface = class WaterSurface {
+  constructor(scene, depth) {
+    this.g = scene.add.graphics().setDepth(depth);
+    this.fx = scene.add.graphics().setDepth(depth + 1);
+    this.X0 = -420; this.X1 = 1700; this.STEP = 14;
+    this.bubbles = Array.from({ length: 18 }, () => this.newBubble(true));
+  }
+  newBubble(anyY) {
+    return { x: Phaser.Math.Between(this.X0 + 300, this.X1 - 300), y: anyY ? Phaser.Math.Between(400, 760) : 760,
+      r: Phaser.Math.FloatBetween(1.5, 4.2), v: Phaser.Math.FloatBetween(28, 70), ph: Math.random() * 6 };
+  }
+  // y: su seviyesi, t: zaman (sn)
+  wave(x, y, t, a1, a2, s) {
+    return y + Math.sin(x * 0.018 + t * 2.1 * s) * a1 + Math.sin(x * 0.041 - t * 1.4 * s) * a2;
+  }
+  draw(level, t, dt) {
+    const g = this.g, fx = this.fx, B = 760;
+    g.clear(); fx.clear();
+    // Arka dalga (koyu, biraz yukarıda, ters yönde)
+    g.fillStyle(0x0b4f7a, 0.55).beginPath().moveTo(this.X0, B);
+    for (let x = this.X0; x <= this.X1; x += this.STEP) g.lineTo(x, this.wave(x + 60, level - 7, -t, 5, 2.5, 0.8));
+    g.lineTo(this.X1, B).closePath().fillPath();
+    // Ön su kütlesi: yukarıdan aşağı koyulaşan bantlar (derinlik)
+    const bands = [[0x2bb3e6, 0.50, 0], [0x1d8fca, 0.55, 22], [0x166fa8, 0.62, 60], [0x0f4f83, 0.70, 120], [0x0a3561, 0.78, 200]];
+    bands.forEach(([c, a, off]) => {
+      g.fillStyle(c, a).beginPath().moveTo(this.X0, B);
+      for (let x = this.X0; x <= this.X1; x += this.STEP) g.lineTo(x, Math.max(this.wave(x, level, t, 6, 3, 1), level - 8) + off);
+      g.lineTo(this.X1, B).closePath().fillPath();
+    });
+    // Köpük çizgisi (yüzey) + tepelerde köpük
+    fx.lineStyle(3, 0xe6f7ff, 0.9).beginPath();
+    for (let x = this.X0; x <= this.X1; x += this.STEP) {
+      const y = this.wave(x, level, t, 6, 3, 1);
+      if (x === this.X0) fx.moveTo(x, y); else fx.lineTo(x, y);
+    }
+    fx.strokePath();
+    for (let x = this.X0; x <= this.X1; x += this.STEP * 2) {
+      const y = this.wave(x, level, t, 6, 3, 1), yN = this.wave(x + this.STEP, level, t, 6, 3, 1);
+      if (y < level - 4 && yN >= y) fx.fillStyle(0xffffff, 0.8).fillCircle(x, y + 1, 2.6 + Math.sin(t * 6 + x) * 0.8);
+    }
+    // Yüzey parıltıları (kayan kısa çizgiler)
+    fx.lineStyle(2, 0xffffff, 0.45);
+    for (let i = 0; i < 16; i++) {
+      const x = ((i * 137 + t * 38) % (this.X1 - this.X0)) + this.X0;
+      const y = this.wave(x, level, t, 6, 3, 1) + 12 + (i % 4) * 14;
+      const len = 10 + (i % 3) * 8, a = 0.25 + 0.25 * Math.sin(t * 3 + i);
+      fx.lineStyle(2, 0xffffff, a).lineBetween(x, y, x + len, y);
+    }
+    // Kabarcıklar: dipten yüzeye çıkar, yüzeyde yeniden doğar
+    this.bubbles.forEach((b, i) => {
+      b.y -= b.v * dt; b.x += Math.sin(t * 3 + b.ph) * 12 * dt;
+      if (b.y < level + 6) this.bubbles[i] = this.newBubble(false);
+      else fx.lineStyle(1.5, 0xd9f4ff, 0.75).strokeCircle(b.x, b.y, b.r);
+    });
+  }
+};
 
 // BÖLÜM TABLOSU (v0.062): ilk 3 bölüm bitince açılır ve sonraki her bölüm sonunda yeniden gelir.
 // 4-20. bölümler görselleriyle yan yana; açık bölüme dokununca oynanır, sıradaki kilitli bölüm ödüllü reklamla açılır,
