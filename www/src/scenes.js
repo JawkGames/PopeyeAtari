@@ -7,6 +7,8 @@ window.bindLevelKeys = (scene, dataFor) => {
   window.LEVEL_KEYS.slice(0, count).forEach((k, i) => {
     scene.input.keyboard.on('keydown-' + k, () => scene.scene.start('GameScene', dataFor(i + 1)));
   });
+  // M: bölüm tablosu (reklamla kilit açma + satın alma sayfası) — PC testi
+  scene.input.keyboard.on('keydown-M', () => scene.scene.start('LevelSelectScene', {}));
 };
 
 window.BootScene = class BootScene extends Phaser.Scene {

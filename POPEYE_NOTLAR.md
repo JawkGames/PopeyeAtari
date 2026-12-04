@@ -1,6 +1,7 @@
 # Popeye Atari (Phaser 4) — Proje Notları
 
 - **Sürüm:** `v0.061`
+- **Değişiklik Notu (v0.063):** PC testi: M tuşu bölüm tablosunu (reklamla aç + satın alma) açar (`bindLevelKeys`, uygulamada kapalı).
 - **Değişiklik Notu (v0.062):**
   - **Oynanış sırası** `levels.js` `LEVEL_ORDER` = [1,2,3,13,4,14,5,15,6,16,7,17,8,18,9,19,10,11,12,20]: 1-3 orijinal, sonra Claude'un bölümleri (13-19) ile Gemini'ninkiler (4-12) dönüşümlü, boss (20) en sonda. LEVEL_DATA anahtarları değişmedi; `stageOf(levelNum)` -> {pos, key, loop}. Oyuncunun gördüğü numara = sıra (pos). GameScene: `stagePos` (sıra), `mapIdx` (iç anahtar). PC tuşları sırayı izler.
   - **Bölüm tablosu** `LevelSelectScene`: 3. bölüm bitince açılır, sonraki her bölüm sonunda da gelir (tablodan giderken geçiş reklamı yok). 4-20 küçük resimli kartlar (`assets/thumbs/levelN.jpg`, `thumb_<bgKey>`), açık bölüm oynanır, sıradaki kilitli bölüm ödüllü reklamla açılır, diğerleri sırayla. Menüde ilk kez görüldükten sonra "BÖLÜMLER" düğmesi.
