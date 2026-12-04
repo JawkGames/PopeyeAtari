@@ -211,6 +211,10 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.087)
+- SNES müzikleri geri alındı: bölüm müzikleri v0.084'teki hâline döndü (key10-12 yine music_level1/2/3).
+- Kaybetme ekranı: BENİ KURTAR kartı küçük (440 → 290) ve TRY AGAIN'in altında (y 650).
+
 ## Değişiklik Notu (v0.086)
 - SNES müzikleri bütün bölümlere en uygun yere: key4 Field, key5 (karlı, kulübe) House 1, key6 Castle, key7 Woods, key8 (su altı) Cave, key9 Map Screen, key10 Desert, key11 House 2, key13 (su yükselen) Water, key20 (boss) Boss Battle. key12 eski müziğine döndü (music_level3). SNES müziği olmayanlar: key12, 14, 15, 16, 17, 18 (+ ilk 3 orijinal).
 - Gizli bölüm atlama (bindSecretSkip): boş ekrana 3 dokunuş + 3 sağa kaydırma (5 sn içinde), düğmeler sayılmaz; sonraki bölümün kilidi de açılır.

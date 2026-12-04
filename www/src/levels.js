@@ -558,7 +558,7 @@ window.LEVEL_DATA = {
   10: {
     // v0.057 Ekstra 10. Bölüm: Antik Mısır Limanı (1. bölümün eski müziği burada çalar!)
     bgKey: 'bg_level10',
-    musicKey: 'music_level10',
+    musicKey: 'music_level1',
     clearMusicKey: 'music_clear1',
     collectibleType: 'egypt',
     collectionMode: 'emblem',
@@ -594,7 +594,7 @@ window.LEVEL_DATA = {
   11: {
     // v0.057 Ekstra 11. Bölüm: Gece Panayırı İskelesi (2. bölümün eski müziği burada çalar!)
     bgKey: 'bg_level11',
-    musicKey: 'music_level11',
+    musicKey: 'music_level2',
     clearMusicKey: 'music_clear2',
     collectibleType: 'carnival',
     collectionMode: 'emblem',

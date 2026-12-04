@@ -2879,14 +2879,14 @@ window.LoseScene = class LoseScene extends Phaser.Scene {
     });
 
     // Beni kurtar: ödüllü reklam izlenirse kaldığı bölümden 3 canla devam
-    const saveCard = window.AdCard(this, 'card_saveme', 440, () => {
+    const saveCard = window.AdCard(this, 'card_saveme', 290, () => {   // v0.087: küçük, TRY AGAIN'in altında
       window.Ads.rewarded((ok) => {
         if (!ok) { window.toast(this, window.I18N.t('adNotReady')); return; }
         this.scene.start('GameScene', {
           level: this.lastLevel, score: this.lastScore, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost
         });
       });
-    }).setPosition(640, 644);
+    }).setPosition(640, 650);
     this.tweens.add({ targets: saveCard, scale: 1.05, duration: 500, yoyo: true, repeat: -1 });
 
     const ver = window.Layout.fixed(this.add.text(0, 20, window.GAME_CONFIG.version, {

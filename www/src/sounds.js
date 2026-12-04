@@ -35,8 +35,6 @@ window.MUSIC_LAZY = {
   music_level7: 'assets/audio/music_level7.mp3',
   music_level8: 'assets/audio/music_level8.mp3',
   music_level9: 'assets/audio/music_level9.mp3',
-  music_level10: 'assets/audio/music_level10.mp3',
-  music_level11: 'assets/audio/music_level11.mp3',
   music_level13: 'assets/audio/music_level13.mp3',
   music_level14: 'assets/audio/music_level14.mp3',
   music_level15: 'assets/audio/music_level15.mp3',
