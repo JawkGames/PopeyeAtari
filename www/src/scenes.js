@@ -680,17 +680,19 @@ window.GameScene = class GameScene extends Phaser.Scene {
     carry.play('vulture_carry');
 
     // v0.082: sahne kaçırma müziğinin süresine yayılır; oyun ve bölüm müziği müzik bitince başlar
-    let wait = 2;
+    // v0.083: sahne 5 sn; bitince oyun başlar, kaçırma müziği sonuna kadar çalar, bölüm müziği onun ardından gelir
+    let musicOn = true;
+    window.AudioManager.playMusicOnce(this, this.levelDef.music?.kidnapped || 'music_kidnapped', 0.52, () => {
+      musicOn = false;
+      if (!this.introLock) this.syncMusic();
+    });
     const finish = () => {
-      if (--wait > 0) return;
       this.introLock = false;
       this.olive.paused = false;
       if (this.vulture) this.vulture.sprite.setVisible(true);
-      this.syncMusic();
+      if (!musicOn) this.syncMusic();
     };
-    window.AudioManager.playMusicOnce(this, this.levelDef.music?.kidnapped || 'music_kidnapped', 0.52, finish);
-    const mm = window.AudioManager.music, mlen = (mm && mm.duration) ? mm.duration * 1000 : 3500;
-    const k = Phaser.Math.Clamp((mlen - 200) / 3500, 1, 2.2);   // 2000 + 1500 ms'lik sahne müziğe yayılır
+    const k = 5000 / 3500;   // 2000 + 1500 ms'lik sahne 5 sn'ye
 
     this.tweens.add({
       targets: carry,
