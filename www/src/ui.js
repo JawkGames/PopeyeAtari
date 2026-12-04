@@ -86,13 +86,14 @@ window.GameUI = class GameUI {
     const txt = (size, color) => ({ fontSize: size, fontFamily: window.FONT_TITLE, color, stroke: '#07111e', strokeThickness: 4 });
 
     // ---- sol üst HUD kaldırıldı (v0.041); sadece ıspanak çubuğu ve aktif ödül süreleri ----
-    this.spinachBarBg = F(scene.add.rectangle(16, 26, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
-    this.spinachBarFill = F(scene.add.rectangle(19, 26, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
-    this.boostText = F(scene.add.text(16, 44, '', txt('17px', '#ffd32a')).setDepth(91));
+    this.spinachBarBg = F(scene.add.rectangle(70, 26, 210, 16, 0x000000, 0.75).setOrigin(0, 0.5).setDepth(91).setVisible(false));
+    this.spinachBarFill = F(scene.add.rectangle(73, 26, 204, 10, 0x2ed573, 1).setOrigin(0, 0.5).setDepth(92).setVisible(false));
+    this.boostText = F(scene.add.text(70, 44, '', txt('17px', '#ffd32a')).setDepth(91));
 
     // ---- sağ üst: düğmeler (sağdan sola) + canlar ----
     this.utilBtns = [];
-    if (!window.PLATFORM.app) this.utilBtns.push(this.createUtilityButton('ic_fullscreen', () => window.Fullscreen.toggle()));
+    // v0.070: tam ekran düğmesi sol üstte (sağ üst sadece oyun düğmeleri)
+    if (!window.PLATFORM.app) this.createUtilityButton('ic_fullscreen', () => window.Fullscreen.toggle()).setPosition(36, 40);
     this.pauseBtn = this.createUtilityButton('ic_pause', () => this.setPaused(true));
     this.utilBtns.push(this.pauseBtn);
     const soundKey = () => (window.AudioManager.muted ? 'ic_sound_off' : 'ic_sound_on');

@@ -264,7 +264,7 @@ window.SeaHagEnemy = class SeaHagEnemy {
     this.dir = fromLeft ? 1 : -1;
     const x = fromLeft ? Math.max(36, p.x1 + 28) : Math.min(1244, p.x2 - 28);
     this.sprite.setPosition(x, p.y);
-    this.sprite.setScale(this.dir * this.baseScale, this.baseScale);
+    this.sprite.setScale(-this.dir * this.baseScale, this.baseScale);   // v0.070: attığı yöne baksın (görsel sola bakıyor)
     this.sprite.setTexture('hag_0');
     this.sprite.setAlpha(0);
     this.sprite.setVisible(true);

@@ -211,6 +211,18 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.070)
+- Tam ekran düğmesi sol üstte (oyun + menü); ıspanak çubuğu x 70'e kaydı.
+- 5. bölüm fener ışığı: sert halka/çizgi yok, yumuşak gradyan dokular (bl_glow, bl_beam).
+- 6. bölüm karanlık: sarı noktalar kalktı; mermi ve nesneler karanlığın üstünde kendileri görünür (depth 48).
+- 7. bölüm (key 5): kutup ışığı görseli kaldırıldı; FrostHouse — tepedeki ev aşağıdan yukarı kristal buzla kaplanır (l5_ice_house.png, frostHouse tanımı).
+- ACELE ET süresi (itemSinkSec) 5.5 → 11; ıspanak süresi 6 → 12.
+- 8. bölüm lunapark: itemFloorY 598 (düşen nesne iskele hizasında yüzer).
+- Cadı attığı yöne bakıyor.
+- 9. bölüm (key 6): katlar -50..1330 (THRU, karşıdan çıkış); kenar duvarları önde (frontLayers l6_wall_l/r).
+- 10. bölüm fabrika: konserve pres ile yok olmuyor; bant ucunda alt banda iner, onun ucunda üste çıkar (döngü). Bantta kalma süresi: itemFloatSec sakin + itemSinkSec uyarı, sonra kaybolur.
+- 12. bölüm rüzgâr (key 17): itemXRange [140,1120]; sol altta Wimpy tahterevallisi (targetY 260, airSpeed 2.4); stopL/stopR kat uçları (alt kat iki uç, orta ve üst sağ uç); trabzanlar önde (l17_rail_top/mid). Ortak: frontLayers, stopL/stopR, itemXRange, itemFloorY.
+
 ## Değişiklik Notu (v0.069)
 - 5. bölüm (key 4, Deniz Feneri): fener ışığı kodla (window.BeaconLight, scenes.js). Toplanan oranla yumuşakça büyür: çekirdek, saçılan sarı hale, sağa-sola süpüren dönen huzme, ışın çizgileri, toz parıltıları, ekranı ısıtan ADD sarı ton. Eski üçgen huzme + beacon_glow görseli kullanılmıyor.
 

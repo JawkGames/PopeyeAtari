@@ -84,8 +84,11 @@ window.OliveManager = class OliveManager {
     }
   }
 
+  // Nesnelerin konduğu su/yer çizgisi: bölümde itemFloorY varsa o (v0.070 lunapark: aşağıda kalmasın)
+  itemY() { return this.levelDef.itemFloorY || this.levelDef.waterY; }
+
   hasSinkingItem() {
-    return this.items.some(it => it.type === 'collectible' && it.sinking);
+    return this.items.some(it => it.type === 'collectible' && (it.sinking || it.beltWarn));
   }
 
   clearSinkingItems() {
@@ -144,23 +147,41 @@ window.OliveManager = class OliveManager {
       it.t += dt;
       if (it.type === 'collectible') {
         if (!it.floating && !it.sinking) {
-          // 16. bölüm yürüyen bant: bant üstüne düşen konserve bantla akar, prese girerse ezilir!
+          // 16. bölüm yürüyen bant (v0.070): konserve bantla akar; bant ucunda alttaki banda iner, onun ucunda
+          // yine üste çıkar (şalter yönüne göre döngü). Prese çarpıp yok olmaz. Bantta kalma süresi sayılır:
+          // itemFloatSec sakin, sonra itemSinkSec uyarı (ACELE ET); süre biterse kaybolur.
           if (it.onBelt) {
-            const b = it.onBelt;
-            const spd = (this.scene.levelDef.conveyor.speed || 75) * (this.scene.conveyorSign || 1) * b.dir;
-            it.sprite.x += spd * dt;
-            it.sprite.y = b.y - 18;
-            if ((b.pressL && it.sprite.x <= b.pressL + 22) || (b.pressR && it.sprite.x >= b.pressR - 22)) {
-              const sx = it.sprite.x;
-              window.AudioManager.play(this.scene, 'sfx_barrel_break', 0.85);
+            const C = window.GAME_CONFIG, belts = this.levelDef.conveyor.belts;
+            it.beltT = (it.beltT || 0) + dt;
+            if (it.hop) {
+              const h = it.hop; h.t = Math.min(1, h.t + dt / 0.5);
+              it.sprite.x = Phaser.Math.Linear(h.x0, h.x1, h.t);
+              it.sprite.y = Phaser.Math.Linear(h.y0, h.y1, h.t) - Math.sin(h.t * Math.PI) * 46;
+              if (h.t >= 1) { it.onBelt = h.to; it.hop = null; }
+            } else {
+              const b = it.onBelt;
+              const spd = (this.levelDef.conveyor.speed || 75) * (this.scene.conveyorSign || 1) * b.dir;
+              it.sprite.x += spd * dt;
+              it.sprite.y = b.y - 18;
+              if ((spd > 0 && it.sprite.x >= b.x2 - 14) || (spd < 0 && it.sprite.x <= b.x1 + 14)) {
+                const o = belts.find((q) => q !== b);
+                if (o) {
+                  const x1 = spd > 0 ? Math.min(it.sprite.x, o.x2 - 18) : Math.max(it.sprite.x, o.x1 + 18);
+                  it.hop = { x0: it.sprite.x, y0: it.sprite.y, x1: Phaser.Math.Clamp(x1, o.x1 + 18, o.x2 - 18), y1: o.y - 18, to: o, t: 0 };
+                } else it.sprite.x = Phaser.Math.Clamp(it.sprite.x, b.x1 + 14, b.x2 - 14);
+              }
+            }
+            if (!it.beltWarn && it.beltT > C.itemFloatSec) {
+              it.beltWarn = true;
+              it.warnText = this.scene.add.image(it.sprite.x, it.sprite.y - 34, 'alert_badge').setDepth(27);
+              it.warnText.setScale(28 / it.warnText.height);
+            }
+            if (it.warnText) it.warnText.setPosition(it.sprite.x, it.sprite.y - 34);
+            if (it.beltT >= C.itemFloatSec + C.itemSinkSec) {
+              const sx = it.sprite.x, sy = it.sprite.y;
               this.destroyItemVisuals(it);
               this.items.splice(i, 1);
-              if (this.onItemSunk) this.onItemSunk(sx, b.y);
-              continue;
-            }
-            if (it.sprite.x < b.x1 - 16 || it.sprite.x > b.x2 + 16) {
-              it.onBelt = null;
-              it.baseX = it.sprite.x;
+              if (this.onItemSunk) this.onItemSunk(sx, sy);
             }
             continue;
           }
@@ -168,10 +189,11 @@ window.OliveManager = class OliveManager {
           const inv = !!this.scene.gravInverted;
           it.sprite.y += (inv ? -it.vy * 1.2 : it.vy) * dt;
           if (inv && it.sprite.y < 126) it.sprite.y = 126;
+          const xr = this.levelDef.itemXRange || [55, 1225];   // v0.070: bölüm izin verirse nesne bu aralıkta kalır
           if (this.scene.windForceX) {
-            it.baseX = Phaser.Math.Clamp(it.baseX + this.scene.windForceX * dt, 55, 1225);
+            it.baseX = Phaser.Math.Clamp(it.baseX + this.scene.windForceX * dt, xr[0], xr[1]);
           } else if (it.driftVx) {
-            it.baseX = Phaser.Math.Clamp(it.baseX + it.driftVx * dt, 70, 1210);
+            it.baseX = Phaser.Math.Clamp(it.baseX + it.driftVx * dt, Math.max(70, xr[0]), Math.min(1210, xr[1]));
           }
           it.sprite.x = it.baseX + Math.sin(it.t * 2.6) * 26;
           // 16. bölüm: banda değdiyse banda bin
@@ -183,11 +205,11 @@ window.OliveManager = class OliveManager {
               }
             }
           }
-          if (it.sprite.y >= this.levelDef.waterY - 26) {
+          if (it.sprite.y >= this.itemY() - 26) {
             // 1. aşama: önce su yüzeyinde sakin bekler (itemFloatSec), henüz alarm/batma başlamaz
             it.floating = true;
             it.floatTimer = window.GAME_CONFIG.itemFloatSec;
-            it.sinkBaseY = this.levelDef.waterY - 26;
+            it.sinkBaseY = this.itemY() - 26;
             it.sprite.setDepth(26);
             it.sprite.setScale((this.cDef.dropSize * 1.35) / it.sprite.height);
           }
@@ -229,10 +251,10 @@ window.OliveManager = class OliveManager {
           else it.sprite.clearTint();
           if (it.sinkTimer <= 0) {
             const sx = it.sprite.x;
-            this.spawnSinkEffect(sx, this.levelDef.waterY - 6);
+            this.spawnSinkEffect(sx, this.itemY() - 6);
             this.destroyItemVisuals(it);
             this.items.splice(i, 1);
-            if (this.onItemSunk) this.onItemSunk(sx, this.levelDef.waterY - 10);
+            if (this.onItemSunk) this.onItemSunk(sx, this.itemY() - 10);
           }
         }
       } else if (it.type === 'spinach') {
@@ -245,7 +267,7 @@ window.OliveManager = class OliveManager {
               break;
             }
           }
-          if (it.sprite.y >= this.levelDef.waterY - 6) {
+          if (it.sprite.y >= this.itemY() - 6) {
             it.sprite.destroy();
             this.items.splice(i, 1);
           }

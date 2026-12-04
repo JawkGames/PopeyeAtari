@@ -374,7 +374,8 @@ window.LEVEL_DATA = {
     bgKey: 'bg_level5',
     collectibleType: 'ice',
     collectionMode: 'aurora',
-    auroraPos: { x: 640, y: 78, w: 720 },
+    // v0.070: üstteki kutup ışığı görseli kaldırıldı; toplandıkça tepedeki ev aşağıdan yukarı kristal buzla kaplanır
+    frostHouse: { x: 470, y: 0, w: 350, h: 215 },
     frostLever: { x: 468, y: 318, cooldown: 20, freezeSec: 6 },
     waterY: 648,
     oliveY: 222,
@@ -428,10 +429,13 @@ window.LEVEL_DATA = {
       { x: 938, y: 266 }, { x: 984, y: 266 }, { x: 1030, y: 266 }, { x: 1076, y: 266 }, { x: 1122, y: 266 }, { x: 1168, y: 266 }
     ],
     platforms: [
-      { id: 'f3', y: 332, x1: 72, x2: 1208 },
-      { id: 'f2', y: 472, x1: 72, x2: 1208 },
-      { id: 'f1', y: 616, x1: 72, x2: 1208 }
+      // v0.070: kenardan düşme yok; duvarın arkasından geçip karşı taraftan çıkar (THRU)
+      { id: 'f3', y: 332, x1: -50, x2: 1330 },
+      { id: 'f2', y: 472, x1: -50, x2: 1330 },
+      { id: 'f1', y: 616, x1: -50, x2: 1330 }
     ],
+    // Oyuncunun önünde duran katmanlar (x, en; tam boy): kenar duvarlarının arkasından geçilir
+    frontLayers: [{ key: 'l6_wall_l', x: 0, w: 60 }, { key: 'l6_wall_r', x: 1220, w: 60 }],
     ladders: [
       { xTop: 192, yTop: 332, xBot: 318, yBot: 472 },
       { xTop: 1088, yTop: 332, xBot: 962, yBot: 472 },
@@ -749,6 +753,7 @@ window.LEVEL_DATA = {
       leverX: 130, leverY: 392, leverCooldown: 12, stopSec: 4
     },
     waterY: 642,
+    itemFloorY: 598,   // v0.070: düşen nesneler iskele hizasında yüzer (642'de yakalanamıyordu)
     oliveY: 268,
     oliveBounds: [600, 680],
     playerSpawn: { x: 280, y: 568 },
@@ -829,12 +834,19 @@ window.LEVEL_DATA = {
       { x: 92, y: 96 }, { x: 136, y: 96 }, { x: 180, y: 96 }, { x: 224, y: 96 }, { x: 268, y: 96 }, { x: 312, y: 96 },
       { x: 968, y: 96 }, { x: 1012, y: 96 }, { x: 1056, y: 96 }, { x: 1100, y: 96 }, { x: 1144, y: 96 }, { x: 1188, y: 96 }
     ],
+    // v0.070: rüzgâr nesneleri sadece alt katın üstüne savurur (boşluğa atmaz)
+    itemXRange: [140, 1120],
+    // Sol altta Wimpy tahterevallisi: Popeye'yi çatıya (Safinaz'a yakın) fırlatır, havada hızlı sağa kaçılır
+    seesaw: { x: 130, y: 625, targetY: 260, wimpy: true, airSpeed: 2.4 },
     platforms: [
-      { id: 'f3',  y: 260, x1: 500, x2: 1330 },
-      { id: 'f2',  y: 445, x1: 720, x2: 1170 },
+      // stopL/stopR: o uçta duvar var gibi durur, düşmez (v0.070)
+      { id: 'f3',  y: 260, x1: 500, x2: 1250, stopR: true },
+      { id: 'f2',  y: 445, x1: 720, x2: 1170, stopR: true },
       { id: 'f2b', y: 540, x1: -50, x2: 240 },
-      { id: 'f1',  y: 625, x1: 95,  x2: 1165 }
+      { id: 'f1',  y: 625, x1: 95,  x2: 1165, stopL: true, stopR: true }
     ],
+    // Trabzanlar Popeye'nin önünde (arka plandan kesildi, saydam)
+    frontLayers: [{ key: 'l17_rail_top', x: 500, y: 202, w: 680, h: 56 }, { key: 'l17_rail_mid', x: 708, y: 392, w: 468, h: 76 }],
     ladders: [
       { xTop: 648, yTop: 260, xBot: 648, yBot: 625 },
       { xTop: 1085, yTop: 260, xBot: 825, yBot: 445 },

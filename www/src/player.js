@@ -54,9 +54,10 @@ window.PopeyePlayer = class PopeyePlayer {
     return true;
   }
 
-  launchTo(targetY) {
+  launchTo(targetY, airSpeed) {
     if (this.state === 'dead') return;
     this.state = 'launch';
+    this.launchAir = airSpeed || 0.75;   // havada yatay hız çarpanı (rüzgâr bölümü: hızlı kaçış)
     this.launchTargetY = targetY;
     const dy = Math.max(80, this.sprite.y - targetY);
     this.vy = -Math.sqrt(2 * window.GAME_CONFIG.gravity * (dy + 42));
@@ -243,7 +244,7 @@ window.PopeyePlayer = class PopeyePlayer {
       if (this.vy <= 0 && this.vy + window.GAME_CONFIG.gravity * dt > 0) { this.sprite.play('popeye_drop', true); this.setFacing(this.facing); }
       if (input.dirX !== 0) {
         this.setFacing(input.dirX);
-        this.sprite.x += input.dirX * moveSpeed * 0.75 * dt;
+        this.sprite.x += input.dirX * moveSpeed * (this.launchAir || 0.75) * dt;
       }
       this.vy += window.GAME_CONFIG.gravity * dt;
       this.sprite.y += this.vy * dt;
@@ -395,6 +396,12 @@ window.PopeyePlayer = class PopeyePlayer {
       }
     }
 
+    // v0.070: stopL/stopR uçlu katlarda duvar gibi durur (yürüme + rüzgâr itmesi)
+    for (const p of this.plats) {
+      if ((!p.stopL && !p.stopR) || Math.abs(p.y - this.sprite.y) > 3) continue;
+      if (p.stopL && this.sprite.x < p.x1 + 14 && this.sprite.x > p.x1 - 70) this.sprite.x = p.x1 + 14;
+      if (p.stopR && this.sprite.x > p.x2 - 14 && this.sprite.x < p.x2 + 70) this.sprite.x = p.x2 - 14;
+    }
     // Screen wrap (THRU): kameradan tamamen çıkınca karşı tarafın az içerisinden gelir
     if (this.sprite.x < -22) this.sprite.x = 1255;
     else if (this.sprite.x > 1302) this.sprite.x = 25;

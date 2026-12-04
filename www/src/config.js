@@ -2,7 +2,7 @@
 window.FONT_TITLE = "Bangers, 'Arial Black', Impact, sans-serif";
 window.FONT_BODY = "Nunito, 'Segoe UI', Arial, sans-serif";
 window.GAME_CONFIG = {
-  version: 'v0.069',
+  version: 'v0.070',
   width: 1280,
   height: 720,
   targetHearts: 12,
@@ -11,9 +11,9 @@ window.GAME_CONFIG = {
   speedBoostBonus: 35,
   climbSpeed: 95,
   gravity: 650,
-  spinachDuration: 6.0,
+  spinachDuration: 12.0,   // v0.070: 2 kat (6 -> 12)
   itemFloatSec: 5.5,         // suya inen nesnenin önce su üstünde sakin bekleme süresi
-  itemSinkSec: 5.5,          // beklemeden sonra batma + uyarı müziği süresi; kurtarılmazsa can gider
+  itemSinkSec: 11.0, // v0.070 2 kat;        // beklemeden sonra batma + uyarı müziği süresi; kurtarılmazsa can gider
   spinachSize: 44,          // ıspanak boyu (px)
   spinachSpawnSec: [30, 45], // direkte ıspanak çıkma süresi (rastgele aralık; alınınca yeniden sayar, ekrandayken saymaz)
   spinachMaxPerLevel: 3,     // bölüm başına en çok 3 kez çıkar, sonra bitti (ödüllü ıspanak teklifi değerli kalsın)

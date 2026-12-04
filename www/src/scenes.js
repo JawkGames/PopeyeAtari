@@ -99,6 +99,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
     this.load.image('l3_mover', 'assets/sprites/l3_mover.png');
     this.load.image('l3_handrails', 'assets/sprites/l3_handrails.png');
     this.load.image('l3_top_rail', 'assets/sprites/l3_top_rail.png');
+    this.load.image('l5_ice_house', 'assets/sprites/l5_ice_house.png');
+    ['l6_wall_l', 'l6_wall_r', 'l17_rail_top', 'l17_rail_mid'].forEach((k) => this.load.image(k, `assets/sprites/${k}.png`));
     this.load.image('l4_handrails', 'assets/sprites/l4_handrails.png');
     this.load.image('l4_top_rail', 'assets/sprites/l4_top_rail.png');
 
@@ -222,7 +224,7 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     };
 
     const btns = [];
-    if (!window.PLATFORM.app) btns.push(window.UtilButton(this, 'ic_fullscreen', () => window.Fullscreen.toggle()));
+    if (!window.PLATFORM.app) window.UtilButton(this, 'ic_fullscreen', () => window.Fullscreen.toggle()).setPosition(36, 40);   // v0.070 sol üst
     const langBtn = window.UtilButton(this, 'ic_globe', () => {
       const l = window.I18N.toggle();
       langCode.setText(l.toUpperCase());
@@ -327,6 +329,10 @@ window.GameScene = class GameScene extends Phaser.Scene {
       // Tepe korkuluğu Safinaz'ın (depth:17) önünde durur ki arkada yürüyormuş gibi görünsün
       this.add.image(640, 360, this.levelDef.topRailKey).setDisplaySize(1280, 720).setDepth(18);
     }
+    // v0.070 ortak ön katmanlar: Popeye ve Kabasakal'ın önünde (arkasından geçilir)
+    (this.levelDef.frontLayers || []).forEach((l) => {
+      this.add.image(l.x, l.y || 0, l.key).setOrigin(0, 0).setDisplaySize(l.w || 1280, l.h || 720).setDepth(l.depth || 30);
+    });
 
     // 2. bölüm (Sokak): notaların dizileceği nota çizgisi (porte)
     if (this.levelDef.collectionMode === 'staff' && this.levelDef.staffPos) {
@@ -364,6 +370,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
 
     // 5. bölüm (Buzul Liman): Aurora ışıkları + Buz Çapası + donma sayacı
     this.auroraSprite = null;
+    this.frostHouse = this.levelDef.frostHouse ? new window.FrostHouse(this, this.levelDef.frostHouse) : null;
     if (this.levelDef.collectionMode === 'aurora' && this.levelDef.auroraPos) {
       const ap = this.levelDef.auroraPos;
       this.auroraSprite = this.add.image(ap.x, ap.y, 'aurora_glow').setDepth(4).setAlpha(0.08);
@@ -645,6 +652,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
   update(time, delta) {
     const dt = Math.min(delta / 1000, 0.05);
     if (this.beaconLight && !this.ui.paused) this.beaconLight.update(dt);
+    if (this.frostHouse && !this.ui.paused) this.frostHouse.update(dt);
     if (this.levelWon || this.ui.paused || this.introLock) return;
 
     if (this.seesawCooldown > 0) this.seesawCooldown -= dt;
@@ -1107,7 +1115,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.seesawSprite.setTexture('seesaw_R');
         this.time.delayedCall(350, () => this.seesawSprite?.setTexture('seesaw_L'));
         if (this.wimpy) this.wimpy.bounce();
-        this.player.launchTo(this.levelDef.seesaw.targetY);
+        this.player.launchTo(this.levelDef.seesaw.targetY, this.levelDef.seesaw.airSpeed);
       }
     }
   }
@@ -1397,16 +1405,9 @@ window.GameScene = class GameScene extends Phaser.Scene {
         g.fillCircle(ex + s, ey, r);
       }
     }
-    for (const pr of this.projectiles.items) {
-      g.fillStyle(0xffe066, 0.85);
-      g.fillCircle(pr.sprite.x, pr.sprite.y, 6);
-    }
-    for (const it of this.olive.items) {
-      if (it.type === 'collectible') {
-        g.fillStyle(0xfef08a, 0.72);
-        g.fillCircle(it.sprite.x, it.sprite.y, 9);
-      }
-    }
+    // v0.070: sarı nokta yok; mermiler ve Safinaz'ın attıkları karanlığın üstünde kendileri görünür
+    for (const pr of this.projectiles.items) if (pr.sprite.depth < 48) pr.sprite.setDepth(48);
+    for (const it of this.olive.items) if (it.sprite && it.sprite.depth < 48) it.sprite.setDepth(48);
   }
 
   punchGenerator(px, py) {
@@ -2152,6 +2153,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       rl.limitY = frac >= 1 ? rl.yTop : Math.min(rl.yBot, topY + 30);
       return;
     }
+    if (this.frostHouse) this.frostHouse.setLevel(Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1));
     if (this.levelDef.collectionMode === 'aurora' && this.auroraSprite) {
       const frac = Phaser.Math.Clamp((index + 1) / window.GAME_CONFIG.targetHearts, 0, 1);
       this.tweens.add({ targets: this.auroraSprite, alpha: 0.12 + frac * 0.88, duration: 300 });
@@ -2350,56 +2352,120 @@ window.WaterSurface = class WaterSurface {
 // DENİZ FENERİ IŞIĞI (v0.069): kodla çizilen yoğun sarı ışık. setLevel(0..1) toplanan oran; ışık yumuşakça
 // büyür: çekirdek + saçılan hale + dönen çift huzme (fener gibi sağa-sola süpürür) + çevreyi aydınlatan sıcak ton.
 window.BeaconLight = class BeaconLight {
+  // v0.070: sert halka / çizgi yok; hepsi yumuşak (blur) gradyan dokularla: hale, iç ışık, huzme, toz
+  static textures(scene) {
+    const T = scene.textures;
+    if (!T.exists('bl_glow')) {
+      const c = T.createCanvas('bl_glow', 256, 256), x = c.context;
+      const g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+      [[0, 1], [0.18, 0.78], [0.4, 0.42], [0.65, 0.16], [0.85, 0.04], [1, 0]].forEach(([o, a]) => g.addColorStop(o, `rgba(255,255,255,${a})`));
+      x.fillStyle = g; x.fillRect(0, 0, 256, 256); c.refresh();
+    }
+    if (!T.exists('bl_beam')) {
+      const W = 512, H = 256, c = T.createCanvas('bl_beam', W, H), x = c.context, im = x.createImageData(W, H), d = im.data;
+      for (let i = 0; i < W; i++) {
+        const u = i / W, half = 6 + u * 116, fade = Math.pow(1 - u, 1.4) * Math.min(1, u * 14);
+        for (let j = 0; j < H; j++) {
+          const v = (j - H / 2) / half, a = Math.exp(-v * v * 2.2) * fade;
+          const k = (j * W + i) * 4; d[k] = d[k + 1] = d[k + 2] = 255; d[k + 3] = Math.round(a * 255);
+        }
+      }
+      x.putImageData(im, 0, 0); c.refresh();
+    }
+  }
   constructor(scene, x, y) {
+    window.BeaconLight.textures(scene);
     this.s = scene; this.x = x; this.y = y;
     this.target = 0; this.cur = 0; this.t = 0;
-    this.amb = scene.add.rectangle(640, 360, 1280, 720, 0xffd25a, 0).setDepth(12).setBlendMode(Phaser.BlendModes.ADD);
-    this.g = scene.add.graphics().setDepth(13).setBlendMode(Phaser.BlendModes.ADD);
-    this.motes = Array.from({ length: 22 }, () => ({ a: Math.random() * 6.283, d: Math.random(), sp: 0.15 + Math.random() * 0.35, ph: Math.random() * 6.283 }));
+    const ADD = Phaser.BlendModes.ADD;
+    const img = (k, tint, d) => scene.add.image(x, y, k).setTint(tint).setBlendMode(ADD).setDepth(d).setAlpha(0);
+    this.amb = scene.add.rectangle(640, 360, 1280, 720, 0xffd25a, 0).setDepth(12).setBlendMode(ADD);
+    this.halo = img('bl_glow', 0xffb43c, 13);
+    this.inner = img('bl_glow', 0xffe9a0, 13);
+    this.beamF = img('bl_beam', 0xffd650, 13).setOrigin(0, 0.5);
+    this.beamB = img('bl_beam', 0xffd650, 13).setOrigin(0, 0.5);
+    this.motes = Array.from({ length: 12 }, () => ({ im: img('bl_glow', 0xfff4c0, 13), a: Math.random() * 6.283, d: Math.random(), sp: 0.15 + Math.random() * 0.3, ph: Math.random() * 6.283 }));
   }
   setLevel(f) { this.target = Phaser.Math.Clamp(f, 0, 1); }
   update(dt) {
     this.t += dt;
     this.cur += (this.target - this.cur) * Math.min(1, dt * 2.2);
-    const k = this.cur, g = this.g;
-    g.clear();
-    if (k < 0.01) { this.amb.setAlpha(0); return; }
-    const x = this.x, y = this.y, t = this.t;
-    const pulse = 1 + Math.sin(t * 3.1) * 0.05;
+    const k = this.cur, t = this.t, x = this.x, y = this.y;
+    const pulse = 1 + Math.sin(t * 2.4) * 0.04;
     this.amb.setAlpha(k * 0.13 * pulse);
-    // Saçılan hale: iç içe yumuşak halkalar
-    const R = (70 + k * 330) * pulse;
-    for (let i = 14; i >= 1; i--) {
-      const r = R * (i / 14);
-      g.fillStyle(i > 9 ? 0xffb43c : 0xffe27a, 0.045 + k * 0.035).fillCircle(x, y, r);
-    }
-    // Dönen huzme: sin ile sağa/sola süpürür; uzunluk derinliğe göre kısalır (fener döner gibi)
-    const ang = t * 1.15, dir = Math.cos(ang), depth = Math.abs(dir);
-    const L = (260 + k * 1000) * (0.35 + 0.65 * depth);
-    const W = (40 + k * 120) * (0.55 + 0.45 * (1 - depth));
-    const beam = (sgn, aMul) => {
-      for (let j = 0; j < 5; j++) {
-        const w = W * (1 - j * 0.17), a = (0.07 + k * 0.07) * aMul;
-        g.fillStyle(j < 3 ? 0xffd650 : 0xfff6c8, a);
-        g.fillTriangle(x, y - 6 + j, x + sgn * L, y - w, x + sgn * L, y + w);
-      }
-    };
-    beam(Math.sign(dir) || 1, 1);
-    beam(-(Math.sign(dir) || 1), 0.35 * depth);   // arka huzme sönük
-    // Işın çizgileri (yıldız gibi)
-    for (let i = 0; i < 10; i++) {
-      const a = i * 0.6283 + t * 0.25, l = R * (0.75 + 0.25 * Math.sin(t * 2 + i * 1.7));
-      g.lineStyle(2 + k * 2, 0xfff0a0, 0.10 + k * 0.10).lineBetween(x, y, x + Math.cos(a) * l, y + Math.sin(a) * l);
-    }
-    // Çekirdek
-    g.fillStyle(0xffc63a, 0.55).fillCircle(x, y, (16 + k * 20) * pulse);
-    g.fillStyle(0xfff3b0, 0.85).fillCircle(x, y, (9 + k * 12) * pulse);
-    g.fillStyle(0xffffff, 0.95).fillCircle(x, y, (4 + k * 6) * pulse);
-    // Işıkta uçuşan toz parıltıları
+    const R = (90 + k * 380) * pulse;
+    this.halo.setScale((R * 2) / 256).setAlpha(Math.min(1, k * 1.2) * 0.75);
+    this.inner.setScale((R * 0.8) / 256).setAlpha(Math.min(1, k * 1.5) * 0.55);
+    // Dönen huzme: sağa/sola süpürür, yana dönünce uzar
+    const dir = Math.cos(t * 1.15), depth = Math.abs(dir), sg = dir >= 0 ? 1 : -1;
+    const L = (260 + k * 1000) * (0.35 + 0.65 * depth), Wd = (60 + k * 150) * (0.6 + 0.4 * (1 - depth));
+    this.beamF.setScale((sg * L) / 512, (Wd * 2) / 256).setAlpha(k * 0.6);
+    this.beamB.setScale((-sg * L * 0.8) / 512, (Wd * 2) / 256).setAlpha(k * 0.22 * depth);
     for (const m of this.motes) {
       m.d += m.sp * dt * 0.25; if (m.d > 1) { m.d = 0; m.a = Math.random() * 6.283; }
-      const r = R * (0.2 + m.d * 0.9), al = (1 - m.d) * k * (0.5 + 0.5 * Math.sin(t * 4 + m.ph));
-      g.fillStyle(0xffffe0, al * 0.8).fillCircle(x + Math.cos(m.a) * r, y + Math.sin(m.a) * r * 0.7, 1.6 + k);
+      const r = R * (0.15 + m.d * 0.7), al = (1 - m.d) * k * (0.5 + 0.5 * Math.sin(t * 3 + m.ph));
+      m.im.setPosition(x + Math.cos(m.a) * r, y + Math.sin(m.a) * r * 0.7).setScale((10 + k * 8) / 256).setAlpha(al * 0.7);
+    }
+  }
+};
+
+// BUZLANAN EV (v0.070, 7. bölüm): l5_ice_house (kristal buz dokusu, evin şekliyle saydam) aşağıdan yukarı,
+// tırtıklı bir buz cephesiyle yavaş yavaş evi sarar; 12/12'de tamamen kaplar. Tuval sadece büyürken yeniden çizilir.
+window.FrostHouse = class FrostHouse {
+  constructor(scene, d) {
+    this.s = scene; this.d = d; this.target = 0; this.cur = 0; this.t = 0; this.dirty = true;
+    window.BeaconLight.textures(scene);
+    const src = scene.textures.get('l5_ice_house').getSourceImage();
+    this.src = src; this.W = src.width; this.H = src.height;
+    if (scene.textures.exists('l5_frost')) scene.textures.remove('l5_frost');
+    this.tex = scene.textures.createCanvas('l5_frost', this.W, this.H);
+    this.img = scene.add.image(d.x, d.y, 'l5_frost').setOrigin(0, 0).setDisplaySize(d.w, d.h).setDepth(4);
+    this.seed = Array.from({ length: 64 }, () => Math.random());
+    scene.events.once('shutdown', () => { if (scene.textures.exists('l5_frost')) scene.textures.remove('l5_frost'); });
+    this.draw();
+  }
+  setLevel(f) { this.target = Phaser.Math.Clamp(f, 0, 1); }
+  frontY(x) {
+    const W = this.W, H = this.H, n = this.seed.length, u = (x / W) * (n - 1), i = Math.floor(u), f = u - i;
+    const a = this.seed[i], b = this.seed[Math.min(n - 1, i + 1)];
+    const jag = (a + (b - a) * f) * 2 - 1, spike = Math.abs(Math.sin(x * 0.11 + a * 6)) * 0.6;
+    const amp = this.cur >= 0.999 ? 0 : 26;
+    return H * (1 - this.cur) + jag * amp - spike * amp * 0.8;
+  }
+  draw() {
+    const x = this.tex.context, W = this.W, H = this.H;
+    x.clearRect(0, 0, W, H);
+    if (this.cur > 0.002) {
+      x.save();
+      x.beginPath(); x.moveTo(0, H + 2);
+      for (let px = 0; px <= W; px += 8) x.lineTo(px, this.frontY(px));
+      x.lineTo(W, H + 2); x.closePath(); x.clip();
+      x.drawImage(this.src, 0, 0);
+      x.restore();
+      if (this.cur < 0.999) {
+        // Buz cephesi: sadece evin üstünde parlayan ince kırağı çizgisi
+        x.save(); x.globalCompositeOperation = 'source-atop';
+        x.lineJoin = 'round';
+        x.strokeStyle = 'rgba(225,248,255,0.55)'; x.lineWidth = 9;
+        x.beginPath(); for (let px = 0; px <= W; px += 8) (px ? x.lineTo : x.moveTo).call(x, px, this.frontY(px) + 3); x.stroke();
+        x.strokeStyle = 'rgba(255,255,255,0.9)'; x.lineWidth = 2.5; x.stroke();
+        x.restore();
+      }
+    }
+    this.tex.refresh();
+  }
+  update(dt) {
+    this.t += dt;
+    if (Math.abs(this.target - this.cur) < 0.0005) { if (this.dirty) { this.cur = this.target; this.draw(); this.dirty = false; } return; }
+    this.cur += (this.target - this.cur) * Math.min(1, dt * 0.9);   // yavaş yavaş, çıtır çıtır büyür
+    this.dirty = true;
+    this.draw();
+    // Cephede buz parıltıları
+    if (Math.random() < dt * 10) {
+      const px = Math.random() * this.W, py = this.frontY(px), sx = this.d.w / this.W, sy = this.d.h / this.H;
+      const sp = this.s.add.image(this.d.x + px * sx, this.d.y + py * sy, 'bl_glow').setTint(0xe8f8ff)
+        .setBlendMode(Phaser.BlendModes.ADD).setDepth(5).setScale(0.07).setAlpha(0.9);
+      this.s.tweens.add({ targets: sp, scale: 0.02, alpha: 0, y: sp.y - 8, duration: 650, onComplete: () => sp.destroy() });
     }
   }
 };
