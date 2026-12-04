@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.076)
+- Bölüm seçme: başlık yazısı cam plakanın ortasında (y 52); Layout.setup ile geniş ekranda yanlar dolu (siyah boşluk yok).
+
 ## Değişiklik Notu (v0.075)
 - Eski Unity oyunundaki (badfatboy.cs badboyloveshow) açılış sahnesi: GameScene.playLoveIntro. Kaçırma sahnesi olan bölüm hariç her bölüm başında (~4.5 sn): bluto_love_0 + kalp → popeye_win_0 (çiçekli) → Safinaz balonu + kırık kalp, Safinaz Popeye'ye döner → bluto_punchup_0 + zıplama → normale döner. introLock hem sahne hem başlangıç müziği bitince açılır; sahne 3. kareden sonra başlar.
 

@@ -2533,10 +2533,12 @@ window.LevelSelectScene = class LevelSelectScene extends Phaser.Scene {
     window.Back.onHide = null;
     this.busy = false;
 
+    // v0.076: geniş ekranda sağ/sol siyah kalmasın (diğer sahneler gibi ortalı + yanlar arka planla dolu)
     this.add.image(640, 360, 'bg_start').setDisplaySize(1280, 720).setDepth(-2);
-    this.add.rectangle(640, 360, 1280, 720, 0x06101e).setAlpha(0.4).setDepth(-1);   // v0.068: karartma yarıya
-    const ban = this.add.image(640, 52, 'w_banner'); ban.setScale(240 / ban.width);      // iple asılı ahşap tabela
-    const ttl = this.add.text(640, 84, window.I18N.t('levelsTitle'), {
+    window.Layout.setup(this, 'bg_start');
+    this.add.rectangle(640, 360, 5000, 3000, 0x06101e).setAlpha(0.4).setDepth(-1);   // v0.068: karartma yarıya
+    const ban = this.add.image(640, 52, 'w_banner'); ban.setScale(240 / ban.width);      // cam başlık plakası
+    const ttl = this.add.text(640, 52, window.I18N.t('levelsTitle'), {
       fontSize: '40px', fontFamily: window.FONT_TITLE, color: '#ffe9a8', stroke: '#3a1d0a', strokeThickness: 7
     }).setOrigin(0.5);
     if (ttl.width > 190) ttl.setScale(190 / ttl.width);
