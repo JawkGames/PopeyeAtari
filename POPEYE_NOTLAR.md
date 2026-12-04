@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.077)
+- Açılış sahnesi: Kabasakal hep sola bakar (kalbi sola), Popeye sağa (çiçeği sağa). Kabasakal'ın solda başladığı bölümlerde (key 1,4,5,7,8) blutoSpawn sağa alındı (aynı kat). Bluto ekran dışındaysa (key 20) sahne yok, sadece balon.
+
 ## Değişiklik Notu (v0.076)
 - Bölüm seçme: başlık yazısı cam plakanın ortasında (y 52); Layout.setup ile geniş ekranda yanlar dolu (siyah boşluk yok).
 

@@ -552,12 +552,13 @@ window.GameScene = class GameScene extends Phaser.Scene {
   // Kabasakal sinirlenip zıplar → herkes normale döner. Bluto yoksa sadece balon gösterilir.
   playLoveIntro(done) {
     const B = this.bluto, P = this.player, O = this.olive;
-    if (!B || !B.active || !B.sprite.visible) { this.showCatchBubble(); this.time.delayedCall(600, done); return; }
+    if (!B || !B.active || !B.sprite.visible || B.sprite.x < 0 || B.sprite.x > 1280) { this.showCatchBubble(); this.time.delayedCall(600, done); return; }
     const bs = B.sprite, ps = P.sprite, os = O.sprite;
     const toO = (x) => (os.x >= x ? 1 : -1);
     const setH = (sp, key, h, dir) => { sp.setTexture(key); const s = h / sp.height; sp.setScale(dir * s, s); };
     const bh = B.targetHeight;
-    setH(bs, 'bluto_love_0', bh, toO(bs.x));                      // görsel sağa bakıyor
+    // v0.077: Kabasakal sola (kalbi sola açar), Popeye sağa (çiçeği sağa uzatır) bakar
+    setH(bs, 'bluto_love_0', bh, -1);                             // görsel sağa bakıyor
     const hx = bs.x, hy = bs.y - bh - 26;
     const heart = this.add.image(hx, hy, 'heart_0').setDepth(41).setScale(0);
     const at = (ms, fn) => this.time.delayedCall(ms, fn);
@@ -565,7 +566,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: heart, scale: 40 / heart.width, duration: 260, ease: 'Back.easeOut' });
       this.tweens.add({ targets: heart, y: hy - 6, duration: 420, yoyo: true, repeat: -1, ease: 'Sine.easeInOut', delay: 260 });
     });
-    at(1500, () => setH(ps, 'popeye_win_0', P.targetHeight * 190 / 178, toO(ps.x)));   // çiçek uzatan Popeye
+    at(1500, () => setH(ps, 'popeye_win_0', P.targetHeight * 190 / 178, 1));   // çiçek uzatan Popeye
     at(2500, () => {
       this.showCatchBubble();
       os.setScale(Math.sign(ps.x - os.x || 1) * Math.abs(os.scaleX), os.scaleY);   // Safinaz Popeye'ye döner
@@ -577,11 +578,11 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: h, x: h.x + (i ? 16 : -16), y: y + 28, angle: i ? 25 : -25, alpha: 0, delay: 300, duration: 600, onComplete: () => h.destroy() });
       });
     });
-    at(3000, () => setH(bs, 'bluto_punchup_0', bh, -toO(bs.x)));  // bluto görselleri sola bakıyor
-    at(3500, () => this.tweens.add({ targets: bs, y: bs.y - 70, x: bs.x - 24 * toO(bs.x), duration: 300, yoyo: true, ease: 'Quad.easeOut' }));
+    at(3000, () => setH(bs, 'bluto_punchup_0', bh, 1));          // bluto görselleri sola bakıyor
+    at(3500, () => this.tweens.add({ targets: bs, y: bs.y - 70, x: bs.x + 24, duration: 300, yoyo: true, ease: 'Quad.easeOut' }));
     at(4500, () => {
-      bs.setTexture('bluto_walk_0'); B.setFacing ? B.setFacing(B.facing || 1) : bs.setScale(B.baseScale);
-      ps.setTexture('popeye_idle_0'); P.setFacing(P.facing || 1);
+      bs.setTexture('bluto_walk_0'); B.setFacing(-1);
+      ps.setTexture('popeye_idle_0'); P.setFacing(1);
       done();
     });
   }

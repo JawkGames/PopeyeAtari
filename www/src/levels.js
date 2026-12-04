@@ -209,7 +209,7 @@ window.LEVEL_DATA = {
     oliveY: 227,                 // v0.024: ipin üstünde yürür, iki binanın arasında kalır (ip 323..975)
     oliveBounds: [345, 952],
     playerSpawn: { x: 640, y: 621 },
-    blutoSpawn: { x: 300, y: 525 },
+    blutoSpawn: { x: 980, y: 525 },   // v0.077: açılışta sağda (Popeye solda)
     punchBag: { x: 935, y: 226 },  // en üst zincir ipin üstüne taşmaz
     bucket: { x: 640, y: 222 },    // kova düğümü yeşil ipi tam kapatır
     hasHag: false,
@@ -343,7 +343,7 @@ window.LEVEL_DATA = {
     oliveY: 186,
     oliveBounds: [576, 706],
     playerSpawn: { x: 640, y: 590 },
-    blutoSpawn: { x: 340, y: 428 },
+    blutoSpawn: { x: 940, y: 428 },   // v0.077: açılışta sağda (Popeye solda)
     hasHag: true,
     hasVulture: true,
     spinachSpots: [{ x: 432, y: 562 }, { x: 848, y: 562 }],
@@ -381,7 +381,7 @@ window.LEVEL_DATA = {
     oliveY: 222,
     oliveBounds: [410, 910],
     playerSpawn: { x: 640, y: 604 },
-    blutoSpawn: { x: 350, y: 472 },
+    blutoSpawn: { x: 930, y: 472 },   // v0.077: açılışta sağda (Popeye solda)
     hasHag: true,
     hasHagAlways: true,
     hasVulture: false,
@@ -457,7 +457,7 @@ window.LEVEL_DATA = {
     oliveY: 224,
     oliveBounds: [460, 820],
     playerSpawn: { x: 640, y: 622 },
-    blutoSpawn: { x: 350, y: 486 },
+    blutoSpawn: { x: 930, y: 486 },   // v0.077: açılışta sağda (Popeye solda)
     hasHag: true,
     hasVulture: true,
     spinachSpots: [{ x: 420, y: 460 }, { x: 860, y: 460 }],
@@ -494,7 +494,7 @@ window.LEVEL_DATA = {
     oliveY: 168,
     oliveBounds: [440, 840],
     playerSpawn: { x: 640, y: 626 },
-    blutoSpawn: { x: 350, y: 464 },
+    blutoSpawn: { x: 930, y: 464 },   // v0.077: açılışta sağda (Popeye solda)
     hasHag: true,
     hasHagAlways: true,
     hasVulture: false,
