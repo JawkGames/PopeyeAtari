@@ -164,7 +164,8 @@ window.BootScene = class BootScene extends Phaser.Scene {
 
     this.anims.create({ key: 'bluto_walk', frames: seq('bluto_walk', 6), frameRate: 9, repeat: -1 });
     this.anims.create({ key: 'bluto_fall', frames: seq('bluto_fall', 5), frameRate: 8, repeat: -1 });
-    this.anims.create({ key: 'bluto_throw', frames: [{ key: 'bluto_throw_0' }], frameRate: 1, repeat: 0 });
+    // v0.078: hazırlık + atış = ~0.3 sn
+    this.anims.create({ key: 'bluto_throw', frames: [{ key: 'bluto_punchup_1' }, { key: 'bluto_throw_0' }], frameRate: 6.5, repeat: 0 });
     this.anims.create({ key: 'bluto_punchup', frames: [{ key: 'bluto_punchup_0' }, { key: 'bluto_punchup_1' }], frameRate: 6, repeat: -1 });
     this.anims.create({ key: 'bluto_punchdown', frames: [{ key: 'bluto_punchdown_0' }], frameRate: 1, repeat: -1 });
 
@@ -182,7 +183,42 @@ window.BootScene = class BootScene extends Phaser.Scene {
 window.MenuScene = class MenuScene extends Phaser.Scene {
   constructor() { super('MenuScene'); }
 
+  // v0.078 zorluk seçimi: PLAY'e basınca cam panel; ← → ile NORMAL / ZOR, BAŞLA ile oyun (seçim saklanır)
+  pickMode(onStart) {
+    if (this.modeBox) return;
+    const T = (k) => window.I18N.t(k);
+    const c = this.add.container(640, 360).setDepth(300);
+    const shade = this.add.rectangle(0, 0, 5000, 3000, 0x000000, 0.55).setInteractive();
+    const box = this.add.image(0, 0, 'panel_board'); box.setScale(540 / box.width);
+    const title = this.add.text(0, -118, T('modeTitle'), { fontSize: '40px', fontFamily: window.FONT_TITLE, color: '#ffd32a', stroke: '#07111e', strokeThickness: 7 }).setOrigin(0.5);
+    const name = this.add.text(0, -28, '', { fontSize: '54px', fontFamily: window.FONT_TITLE, color: '#ffffff', stroke: '#07111e', strokeThickness: 8 }).setOrigin(0.5);
+    const info = this.add.text(0, 30, '', { fontSize: '20px', fontFamily: window.FONT_TITLE, color: '#e8f4ff', stroke: '#07111e', strokeThickness: 4, align: 'center', wordWrap: { width: 330 } }).setOrigin(0.5);
+    const show = () => {
+      const hard = window.Mode.hard();
+      name.setText(T(hard ? 'modeHard' : 'modeNormal')).setColor(hard ? '#ff6b6b' : '#7bed9f');
+      info.setText(T(hard ? 'modeHardInfo' : 'modeNormalInfo'));
+    };
+    const arrow = (key, x) => {
+      const a = this.add.image(x, -10, key).setInteractive({ useHandCursor: true });
+      const s = 96 / a.width; a.setScale(s);
+      a.on('pointerdown', () => {
+        window.AudioManager.play(this, 'sfx_click');
+        window.Mode.set(window.Mode.hard() ? 'normal' : 'hard'); show();
+        this.tweens.add({ targets: a, scale: s * 0.9, duration: 70, yoyo: true });
+      });
+      return a;
+    };
+    const go = window.ImgButton(this, 'btn_green', T('startGame'), 240, () => {
+      window.AudioManager.play(this, 'sfx_click'); onStart();
+    }, { size: 30, depth: 301 }).setPosition(0, 118);
+    shade.on('pointerdown', () => { c.destroy(); this.modeBox = null; });
+    c.add([shade, box, title, arrow('btn_left', -200), arrow('btn_right', 200), name, info, go]);
+    show();
+    this.modeBox = c;
+  }
+
   create() {
+    this.modeBox = null;
     this.speedBoost = false;
     this.add.image(640, 360, 'bg_start').setDisplaySize(1280, 720);
     window.Loading.done();
@@ -194,9 +230,9 @@ window.MenuScene = class MenuScene extends Phaser.Scene {
     const playZone = this.add.zone(640, 582, 330, 120).setInteractive({ useHandCursor: true });
     playZone.on('pointerdown', () => {
       window.AudioManager.play(this, 'sfx_click');
-      this.scene.start('GameScene', {
+      this.pickMode(() => this.scene.start('GameScene', {
         level: 1, score: 0, lives: window.GAME_CONFIG.initialLives, speedBoost: this.speedBoost, freshStart: true
-      });
+      }));
     });
 
     // İlk 3 bölüm bir kez bitince menüde BÖLÜMLER düğmesi (bölüm tablosu)
@@ -578,8 +614,14 @@ window.GameScene = class GameScene extends Phaser.Scene {
         this.tweens.add({ targets: h, x: h.x + (i ? 16 : -16), y: y + 28, angle: i ? 25 : -25, alpha: 0, delay: 300, duration: 600, onComplete: () => h.destroy() });
       });
     });
-    at(3000, () => setH(bs, 'bluto_punchup_0', bh, 1));          // bluto görselleri sola bakıyor
-    at(3500, () => this.tweens.add({ targets: bs, y: bs.y - 70, x: bs.x + 24, duration: 300, yoyo: true, ease: 'Quad.easeOut' }));
+    at(3000, () => setH(bs, 'bluto_punchup_0', bh, -1));         // bluto görselleri sağa bakıyor: -1 = sola
+    // Sinirlenip zıplar ve bir alt kata iner (alt kat yoksa yerine)
+    at(3500, () => {
+      const dn = B.findNearestPlatformBelow(bs.x, bs.y), y0 = bs.y, ty = dn ? dn.y : y0;
+      this.tweens.add({ targets: bs, y: y0 - 70, duration: 300, ease: 'Quad.easeOut', onComplete: () => {
+        this.tweens.add({ targets: bs, y: ty, duration: 220 + (ty - y0) * 1.4, ease: 'Quad.easeIn', onComplete: () => { B.targetY = ty; } });
+      } });
+    });
     at(4500, () => {
       bs.setTexture('bluto_walk_0'); B.setFacing(-1);
       ps.setTexture('popeye_idle_0'); P.setFacing(1);

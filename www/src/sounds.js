@@ -22,7 +22,7 @@ window.SOUNDS = [
   'music_clear1', 'music_clear2', 'music_clear3', 'music_clear4', 'music_clear5', 'music_clear6',
   'music_clear7', 'music_clear8', 'music_clear9',
   'music_clear13', 'music_clear14', 'music_clear15',
-  'music_orig_clear1', 'music_orig_clear2', 'music_orig_clear3', 'music_orig_bucket'
+  'music_orig_clear1', 'music_orig_clear2', 'music_orig_clear3', 'music_orig_bucket', 'music_bottle'
 ].map((k) => ({ key: k.startsWith('music') ? k : 'sfx_' + k, files: [`assets/audio/${window.ORIG_SOUNDS[k] || k}.mp3`] }));
 
 window.MUSIC_LAZY = {

@@ -33,7 +33,7 @@ window.BlutoEnemy = class BlutoEnemy {
 
   setFacing(dir) {
     this.facing = dir >= 0 ? 1 : -1;
-    this.sprite.setScale(-this.facing * this.baseScale, this.baseScale);
+    this.sprite.setScale(this.facing * this.baseScale, this.baseScale);   // v0.078: Kabasakal görselleri sağa bakıyor
   }
 
   putBucketOnHead(duration = 4.5) {
@@ -102,6 +102,7 @@ window.BlutoEnemy = class BlutoEnemy {
   }
 
   update(dt, player, projectiles) {
+    this.updateBottleMusic(dt, projectiles);
     if (this.state === 'bucketed') {
       this.bucketTimer -= dt;
       this.sprite.x += Math.sin(this.bucketTimer * 28) * 1.1;
@@ -181,13 +182,56 @@ window.BlutoEnemy = class BlutoEnemy {
     }
 
     if (this.edgeT > 0) this.edgeT -= dt;
-    if (sameFloor && !player.isDead && !(this.edgeT > 0)) {
-      this.dir = player.x >= this.sprite.x ? 1 : -1;
-      if (player.hasSpinach) this.dir *= -1;
+    const hard = window.Mode.hard();
+
+    // Şişe yağmuru (v0.078): aynı katta oyuncuya dönüp ~0.3 sn'lik atış hareketiyle art arda 5 şişe atar
+    if (this.burst) {
+      const b = this.burst;
+      if (player.isDead || !sameFloor) { this.burst = null; return; }
+      this.setFacing(player.x >= this.sprite.x ? 1 : -1);
+      b.t -= dt;
+      if (b.t <= 0) {
+        if (b.left <= 0) { this.burst = null; this.throwTimer = Phaser.Math.FloatBetween(5, 8) / this.speedScale; return; }
+        b.left--; b.t = 0.36;
+        this.sprite.play('bluto_throw', true);
+        const d = this.facing;
+        this.scene.time.delayedCall(240, () => {
+          if (this.state !== 'patrol' || player.isDead) return;
+          projectiles.spawn(this.sprite.x + d * 28, this.sprite.y - 38, d * 135, 0, 'bottle');
+        });
+      }
+      return;
     }
 
+    // Normal mod (v0.078): Kabasakal etrafına bakınır, görünce gelir; uzun süre başka kattaysa bakınıp kat değiştirir
+    if (!hard && this.lookT > 0) {
+      this.lookT -= dt;
+      this.lookFlip = (this.lookFlip || 0) - dt;
+      if (this.lookFlip <= 0) { this.lookFlip = 0.45; this.setFacing(-this.facing); }
+      this.sprite.anims.stop(); this.sprite.setTexture('bluto_walk_0');
+      if (this.lookT <= 0 && this.afterLook) { const f = this.afterLook; this.afterLook = null; f(); }
+      return;
+    }
+    const look = (sec, then) => { this.lookT = sec; this.lookFlip = 0.2; this.afterLook = then || null; };
+
+    if (sameFloor && !player.isDead && !(this.edgeT > 0)) {
+      if (!hard && !this.alerted) {                 // gördü: önce sağa sola bakar, sonra yürür
+        this.alerted = true; this.offT = 0;
+        look(1.1, () => { this.dir = player.x >= this.sprite.x ? 1 : -1; });
+        return;
+      }
+      this.dir = player.x >= this.sprite.x ? 1 : -1;
+      if (player.hasSpinach) this.dir *= -1;
+    } else if (!hard) {
+      this.alerted = false;
+      this.offT = (this.offT || 0) + dt;
+      this.idleT = (this.idleT || Phaser.Math.FloatBetween(2, 4)) - dt;
+      if (this.idleT <= 0) { this.idleT = Phaser.Math.FloatBetween(2.5, 4.5); look(0.9); return; }
+    }
+
+    const sp = hard ? speed : speed * (sameFloor ? 0.85 : 0.55);
     this.setFacing(this.dir);
-    this.sprite.x += this.dir * speed * dt;
+    this.sprite.x += this.dir * sp * dt;
     this.sprite.play('bluto_walk', true);
 
     const plat = this.findCurrentPlatform(this.sprite.x, this.sprite.y);
@@ -204,41 +248,66 @@ window.BlutoEnemy = class BlutoEnemy {
       }
     }
 
-    this.actionTimer -= dt;
-    if (this.actionTimer <= 0 && !player.isDead) {
-      this.actionTimer = Phaser.Math.FloatBetween(2.4, 4.0);
+    // Kat değiştirme: zor modda 2.4-4 sn'de bir; normal modda 5 sn başka katta kalınca önce bakınıp sonra atlar
+    const changeFloor = () => {
       const dy = player.y - this.sprite.y;
       if (dy < -45) {
         const upPlat = this.findNearestPlatformAbove(this.sprite.x, this.sprite.y);
-        if (upPlat) {
-          this.targetY = upPlat.y;
-          this.vy = -440;
-          this.state = 'jump';
-          this.sprite.play('bluto_punchup', true);
-          return;
-        }
+        if (upPlat) { this.targetY = upPlat.y; this.vy = -440; this.state = 'jump'; this.sprite.play('bluto_punchup', true); return true; }
       } else if (dy > 45) {
         const dnPlat = this.findNearestPlatformBelow(this.sprite.x, this.sprite.y);
-        if (dnPlat) {
-          this.targetY = dnPlat.y;
-          this.vy = 75;
-          this.state = 'fall';
-          this.sprite.play('bluto_punchdown', true);
-          return;
-        }
+        if (dnPlat) { this.targetY = dnPlat.y; this.vy = 75; this.state = 'fall'; this.sprite.play('bluto_punchdown', true); return true; }
       }
+      return false;
+    };
+    if (hard) {
+      this.actionTimer -= dt;
+      if (this.actionTimer <= 0 && !player.isDead) {
+        this.actionTimer = Phaser.Math.FloatBetween(2.4, 4.0);
+        if (changeFloor()) return;
+      }
+    } else if (this.offT > 5 && !player.isDead) {
+      this.offT = 0;
+      look(1.0, () => changeFloor());
+      return;
     }
 
-    // Orijinaldeki gibi Kabasakal şişe fırlatır (yumrukla kırılır)
+    // Şişe: aynı katta ve oyuncuya dönükken 5'li seri başlar (oyun müziği yerine "Bottle Throw" çalar)
     this.throwTimer -= dt;
-    if (this.throwTimer <= 0 && sameFloor && !player.isDead) {
-      this.throwTimer = Phaser.Math.FloatBetween(3.4, 5.4) / this.speedScale;
-      const throwDir = player.x >= this.sprite.x ? 1 : -1;
-      this.setFacing(throwDir);
-      this.sprite.play('bluto_throw', true);
-      window.AudioManager.play(this.scene, 'sfx_bottle_throw', 0.65);
-      projectiles.spawn(this.sprite.x + throwDir * 28, this.sprite.y - 38, throwDir * 125, 0, 'bottle');
+    const facingPlayer = (player.x >= this.sprite.x ? 1 : -1) === this.facing;
+    if (this.throwTimer <= 0 && sameFloor && facingPlayer && !player.isDead && !player.hasSpinach && (hard || this.alerted)) {
+      this.burst = { left: 5, t: 0 };
+      this.startBottleMusic();
     }
+  }
+
+  // "Bottle Throw" müziği: seri başlayınca çalar (oyun müziği durur); seri bitip havada şişe kalmayınca az sonra susar
+  startBottleMusic() {
+    const s = this.scene, AM = window.AudioManager;
+    this.bottleGrace = 0.9;
+    if (this.bottleMusic) return;
+    if (!s.cache.audio.exists('music_bottle')) return;
+    if (AM.music && AM.music.isPlaying) { AM.music.pause(); this.pausedMusic = AM.music; }
+    this.bottleMusic = s.sound.add('music_bottle', { loop: true, volume: 0.55 });
+    this.bottleMusic.play();
+    s.events.once('shutdown', () => { if (this.bottleMusic) { this.bottleMusic.destroy(); this.bottleMusic = null; } });
+  }
+
+  updateBottleMusic(dt, projectiles) {
+    if (!this.bottleMusic) return;
+    const AM = window.AudioManager;
+    // oyun müziği başka bir şeye geçtiyse (ıspanak, ölüm, bölüm sonu) şişe müziği hemen susar
+    if ((this.pausedMusic && AM.music !== this.pausedMusic) || (AM.music && AM.music.isPlaying)) { this.pausedMusic = null; this.stopBottleMusic(); return; }
+    const flying = projectiles.items.some((p) => p.kind === 'bottle');
+    if (this.burst || flying) { this.bottleGrace = 0.9; return; }
+    this.bottleGrace -= dt;
+    if (this.bottleGrace <= 0) this.stopBottleMusic();
+  }
+
+  stopBottleMusic() {
+    if (this.bottleMusic) { this.bottleMusic.stop(); this.bottleMusic.destroy(); this.bottleMusic = null; }
+    const m = this.pausedMusic; this.pausedMusic = null;
+    if (m && window.AudioManager.music === m && !m.isDestroyed) m.resume();
   }
 };
 
@@ -413,6 +482,17 @@ window.ProjectilePool = class ProjectilePool {
       fx.setScale(46 / fx.height);
       fx.play(p.def.breakAnim);
       this.scene.tweens.add({ targets: fx, alpha: 0, delay: 220, duration: 220, onComplete: () => fx.destroy() });
+    } else if (broken) {
+      // v0.078: kırılma görseli olmayanlar (kuru kafa, büyü dalgası) 4 parçaya ayrılıp savrulur
+      const s = p.sprite, fr = s.frame, hw = fr.width / 2, hh = fr.height / 2;
+      [[0, 0, -1, -1], [hw, 0, 1, -1], [0, hh, -1, 1], [hw, hh, 1, 1]].forEach(([cx, cy, dx, dy]) => {
+        const pc = this.scene.add.image(s.x, s.y, s.texture.key, fr.name).setDepth(24).setScale(s.scaleX, s.scaleY).setAngle(s.angle);
+        pc.setCrop(cx, cy, hw, hh);
+        this.scene.tweens.add({
+          targets: pc, x: s.x + dx * Phaser.Math.Between(18, 34), y: s.y + dy * Phaser.Math.Between(10, 22) + 26,
+          angle: pc.angle + dx * Phaser.Math.Between(90, 220), alpha: 0, duration: 520, ease: 'Quad.easeOut', onComplete: () => pc.destroy()
+        });
+      });
     }
     p.sprite.destroy();
     this.items.splice(idx, 1);

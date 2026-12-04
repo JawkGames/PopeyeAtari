@@ -26,6 +26,13 @@ window.Progress = (() => {
   };
 })();
 
+// Zorluk (v0.078): 'normal' (varsayılan, Kabasakal bakınır, görünce gelir) / 'hard' (eski: durmadan kovalar)
+window.Mode = {
+  get() { try { return localStorage.getItem('popeye_mode') === 'hard' ? 'hard' : 'normal'; } catch (e) { return 'normal'; } },
+  set(m) { try { localStorage.setItem('popeye_mode', m === 'hard' ? 'hard' : 'normal'); } catch (e) {} },
+  hard() { return this.get() === 'hard'; }
+};
+
 // Google Play Billing (@capgo/native-purchases). Tarayıcıda yok: düğme "sadece Play Store sürümünde" der.
 // Ürün kimliği Play Console'da AYNI adla "uygulama içi ürün (tek seferlik)" olarak açılmalı.
 window.Store = (() => {

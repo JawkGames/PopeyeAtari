@@ -211,6 +211,13 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.078)
+- Kabasakal görselleri sağa bakıyor: BlutoEnemy.setFacing artık setScale(facing*base) (eskiden ters, geri geri yürüyordu).
+- Açılış: Popeye solda (playerSpawn x 380), Kabasakal hep üst katlarda başlar (key 15: 1150,392; key 18: 1150,465); sahne sonunda zıplayıp bir alt kata iner.
+- Zorluk: window.Mode ('normal' varsayılan / 'hard', localStorage popeye_mode). PLAY → cam panelde ← → ile seçim, BAŞLA. Zor = eski davranış. Normal: Kabasakal ara ara durup sağa sola bakar; oyuncuyu aynı katta görünce önce bakınır (1.1 sn) sonra gelir (hız %85, başka kattayken %55); 5 sn başka kattaysa bakınıp oyuncunun katına atlar. Ispanak iki modda aynı.
+- Şişe: aynı katta ve oyuncuya dönükken 5'li seri (her biri ~0.3 sn atış animasyonu: punchup_1 + throw_0), seri bitince 5-8 sn bekler. Seri başlayınca oyun müziği durur, music_bottle (kullanıcının verdiği "Bottle Throw", 10.65 sn döngü) çalar; seri bitip havada şişe kalmayınca 0.9 sn sonra susar, oyun müziği devam eder.
+- Kırılma görseli olmayan mermiler (kuru kafa, büyü dalgası) vurulunca 4 parçaya ayrılıp savrulur.
+
 ## Değişiklik Notu (v0.077)
 - Açılış sahnesi: Kabasakal hep sola bakar (kalbi sola), Popeye sağa (çiçeği sağa). Kabasakal'ın solda başladığı bölümlerde (key 1,4,5,7,8) blutoSpawn sağa alındı (aynı kat). Bluto ekran dışındaysa (key 20) sahne yok, sadece balon.
 
