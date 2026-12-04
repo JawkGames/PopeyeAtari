@@ -211,6 +211,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.081)
+- Giriş (başlangıç) müziği açılış sahnesi olan her bölümde çalar (sadece oyun başında değil); sahne müzik boyunca sürer.
+
 ## Değişiklik Notu (v0.080)
 - Normal mod şişe: seri 3 şişe, şişeler arası 0.72 sn (zor 0.36), seriler arası 10-16 sn (zor 5-8).
 - Açılış sahnesi başlangıç müziği boyunca yayılır (müzik süresi - 0.3 sn, 6-10 sn arası; müzik yoksa 6.5 sn). Sahne bitince oyun başlar; bölüm müziği başlangıç müziği bitince gelir.

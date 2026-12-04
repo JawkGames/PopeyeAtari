@@ -574,7 +574,7 @@ window.GameScene = class GameScene extends Phaser.Scene {
       // bölüm müziği başlangıç müziği bitince gelir
       let musicOn = false, musicLen = 0;
       this.introLock = true;
-      if (this.freshStart) {
+      {   // v0.081: giriş müziği açılış sahnesi olan her bölümde çalar
         musicOn = true;
         window.AudioManager.playMusicOnce(this, this.levelDef.music?.start || 'music_game_start', 0.50, () => {
           musicOn = false;
