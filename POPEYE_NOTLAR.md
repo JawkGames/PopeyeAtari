@@ -216,6 +216,9 @@
   - **Level 3:** Bina/Rıhtım (`level3.jpg`), tahterevalli, Kabasakal + Cadı + Akbaba.
   - 3. bölümden sonra döngüyle zorluk (`speedScale`) artarak devam eder.
 
+## Değişiklik Notu (v0.091)
+- Geniş ekranda oyun alanının (1280x720) dışı düz siyah: Layout.setup ayna dolgu yerine derinlik 89 siyah bantlar koyar (oyun nesnelerini örter). Layout.fixed nesneleri en az derinlik 90 (bantların üstünde). Kenardan çıkan Popeye/Kabasakal görünmez, karşı taraftan çıkar; duvarlı uçlar (stopL/stopR) aynen.
+
 ## Değişiklik Notu (v0.090) — temizlik + AAB hazırlığı
 - Silinen tren bölümü (key 19) tamamen kaldırıldı: LEVEL_DATA[19], COLLECTIBLE train, initTrain/updateTrain/enableTrainStop, eğilme (ducking), görsel/ses/arka plan/küçük resim.
 - Kullanılmayan dosyalar silindi (botla 19 bölüm × 2 mod oynatılıp hiç istenmeyenler bulundu): ORIG_SOUNDS ile değişen eski sesler (heart, die, step*, punch*, splash, seesaw, land, climb, bottle_throw, music_menu/game_start/kidnapped/spinach/sinking), music_level1-3, music_clear1-3 ve 19, barrel*, bluto_crouch, note_balloon, beacon_glow, aurora_glow, ladder_rung, popeye_dizzy, ic_play/ic_home/ic_restart, w_btn, w_tag, nunito 700 fontları, android-ayar/__pycache__.
